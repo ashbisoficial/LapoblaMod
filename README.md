@@ -1,0 +1,56 @@
+# La Pobla
+
+Mod del servidor **La Pobla** (roleplay tipo GTA en Minecraft) para **Forge 1.20.1**. Un solo jar con un paquete por sistema:
+
+| Paquete | Estado | Qué hace |
+|---|---|---|
+| `economy` | primera versión | Banco: saldo digital, depositar, retirar, transferir |
+| `jobs` | pendiente | Trabajos con sueldo conectados al banco |
+| `police` | pendiente | Esposas, arresto, cárcel, nivel de búsqueda |
+| `gm` | pendiente | Panel del game master: eventos, cronómetros, zonas, votación |
+| `npc` | pendiente | NPCs con tienda y misiones |
+
+> **Estado: el código aún no se ha probado en el juego.** Compila en GitHub Actions; si falla, el error sale en el paso "Compilar".
+
+## Obtener el .jar
+
+1. Pestaña **Actions** → workflow **Build La Pobla** (corre solo al subir cambios, o con *Run workflow*).
+2. Descarga el artefacto **lapobla-jar**, o el `.jar` más reciente en **Releases → latest**.
+3. Ponlo en la carpeta `mods` del servidor **y** de cada jugador, junto con **voranixmod** (obligatorio: de ahí salen las monedas). Forge 1.20.1 (47.x).
+
+## Dinero
+
+Las monedas son las de **voranixmod** (cada una vale 10 de la anterior):
+
+| Moneda | Valor |
+|---|---|
+| `coin_estano` | $1 |
+| `coin_silver` | $10 |
+| `coin_gold` | $100 |
+| `coin_mithril` | $1.000 |
+| `coin_oricalco` | $10.000 |
+| `coin_ajna` | $100.000 |
+
+- **Efectivo** = las monedas del inventario (se pueden robar o perder).
+- **Banco** = saldo digital, guardado con el mundo.
+
+La Pobla **no se compila contra el código de voranixmod**: solo busca las monedas por su ID (`voranixmod:coin_estano`, ...). Si algún día cambian los IDs de las monedas, hay que actualizar `economy/Coin.java`.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `/banco` o `/banco saldo` | Muestra saldo del banco y efectivo |
+| `/banco depositar <monto>` / `depositar todo` | Pasa efectivo al banco (da vuelto si hace falta) |
+| `/banco retirar <monto>` | Pasa saldo del banco a monedas |
+| `/banco transferir <jugador> <monto>` | Envía dinero a otro jugador conectado |
+| `/banco admin ver <jugador>` | Staff: ver banco y efectivo |
+| `/banco admin dar\|quitar\|fijar <jugador> <monto>` | Staff: ajustar saldo |
+
+Los comandos de `admin` piden permiso de operador (nivel 2).
+
+## Próximos pasos de economía
+
+- Cajero (bloque) con la misma lógica que los comandos.
+- Sueldos automáticos desde `jobs`.
+- Historial de movimientos y transferencias a jugadores desconectados.
