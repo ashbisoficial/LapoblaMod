@@ -1,24 +1,28 @@
 package com.voranix.lapobla.economy;
 
+import com.voranix.lapobla.wallet.Wallet;
+import com.voranix.lapobla.wallet.WalletItem;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Efectivo fisico: las monedas que el jugador lleva en el inventario. Es lo que se puede robar,
- * perder al morir o esconder; lo que esta en el banco ({@link BankData}) es dinero digital.
+ * Efectivo fisico: las monedas que el jugador lleva en el inventario o dentro de una billetera
+ * ({@link WalletItem}). Es lo que se puede robar, perder o esconder; lo que esta en el banco
+ * ({@link BankData}) es dinero digital.
  */
 public final class Cash {
     private Cash() {
     }
 
-    /** Valor total de las monedas en el inventario, en unidades de cuenta. */
-    public static long count(ServerPlayer player) {
-        Inventory inv = player.getInventory();
+    /** Valor de las monedas que hay dentro de un contenedor (inventario o billetera). */
+    public static long countIn(Container container) {
         long total = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
             for (Coin coin : Coin.values()) {
                 if (coin.matches(stack)) {
                     total += coin.units() * stack.getCount();
@@ -29,9 +33,49 @@ public final class Cash {
         return total;
     }
 
+    /** Valor total de las monedas sueltas y las guardadas en billeteras, en unidades de cuenta. */
+    public static long count(ServerPlayer player) {
+        Inventory inv = player.getInventory();
+        long total = countIn(inv);
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.getItem() instanceof WalletItem) {
+                total += Wallet.value(stack);
+            }
+        }
+        return total;
+    }
+
     /**
-     * Cobra {@code amount} en efectivo. Quita primero las monedas chicas y, si se pasa, devuelve el
-     * vuelto en monedas. Devuelve {@code false} (sin tocar nada) si no alcanza el efectivo.
+     * Quita monedas de un contenedor, de las chicas a las grandes, hasta cubrir {@code remaining}.
+     * Devuelve lo que aun falta por cubrir; si es negativo, se paso y hay que dar vuelto.
+     */
+    private static long removeFrom(Container container, long remaining) {
+        for (Coin coin : Coin.values()) {
+            if (remaining <= 0) {
+                break;
+            }
+            for (int i = 0; i < container.getContainerSize() && remaining > 0; i++) {
+                ItemStack stack = container.getItem(i);
+                if (!coin.matches(stack)) {
+                    continue;
+                }
+                long needed = (remaining + coin.units() - 1) / coin.units();
+                int take = (int) Math.min(stack.getCount(), needed);
+                stack.shrink(take);
+                if (stack.isEmpty()) {
+                    container.setItem(i, ItemStack.EMPTY);
+                }
+                remaining -= (long) take * coin.units();
+            }
+        }
+        return remaining;
+    }
+
+    /**
+     * Cobra {@code amount} en efectivo: primero las monedas sueltas y luego las de las billeteras,
+     * siempre de las chicas a las grandes. Si se pasa, devuelve el vuelto en monedas sueltas.
+     * Devuelve {@code false} (sin tocar nada) si no alcanza el efectivo.
      */
     public static boolean pay(ServerPlayer player, long amount) {
         if (amount <= 0) {
@@ -40,24 +84,14 @@ public final class Cash {
         if (count(player) < amount) {
             return false;
         }
-        long remaining = amount;
         Inventory inv = player.getInventory();
-        for (Coin coin : Coin.values()) {
-            if (remaining <= 0) {
-                break;
-            }
-            for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
-                ItemStack stack = inv.getItem(i);
-                if (!coin.matches(stack)) {
-                    continue;
-                }
-                long needed = (remaining + coin.units() - 1) / coin.units();
-                int take = (int) Math.min(stack.getCount(), needed);
-                stack.shrink(take);
-                if (stack.isEmpty()) {
-                    inv.setItem(i, ItemStack.EMPTY);
-                }
-                remaining -= (long) take * coin.units();
+        long remaining = removeFrom(inv, amount);
+        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.getItem() instanceof WalletItem) {
+                SimpleContainer wallet = Wallet.read(stack);
+                remaining = removeFrom(wallet, remaining);
+                Wallet.write(stack, wallet);
             }
         }
         inv.setChanged();

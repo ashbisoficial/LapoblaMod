@@ -54,3 +54,9 @@ Los comandos de `admin` piden permiso de operador (nivel 2).
 - Cajero (bloque) con la misma lógica que los comandos.
 - Sueldos automáticos desde `jobs`.
 - Historial de movimientos y transferencias a jugadores desconectados.
+
+## Cajero automático y billetera
+
+- **Cajero** (`lapobla:atm`): bloque de 1×2 (tamaño real de un cajero, ~0,9 × 1,8 m). Clic derecho abre el menú: saldo, retirar $1 … $100.000, depositar y depositar todo. Al entregar efectivo se abre la bandeja, asoman los billetes, suena y la pantalla cambia a "retire su efectivo" (estado `dispensing`, 2 segundos). La pantalla tiene animación propia (`.mcmeta`) y alumbra.
+- **Billetera** (`lapobla:billetera`): ítem de 9 espacios que solo acepta monedas de voranixmod. Clic derecho para abrirla. Sus monedas cuentan como efectivo: se pueden depositar y se cobra de ahí cuando faltan monedas sueltas. Si te la roban, se van las monedas.
+- Texturas y modelos salen de `tools/gen_assets.py` (`python3 -I tools/gen_assets.py`); se pueden cambiar colores o medidas y regenerar.

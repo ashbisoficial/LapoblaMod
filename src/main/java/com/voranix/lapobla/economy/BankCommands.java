@@ -83,36 +83,20 @@ public final class BankCommands {
     }
 
     private static int deposit(CommandContext<CommandSourceStack> ctx, long requested) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-        BankData bank = BankData.get(ctx.getSource().getServer());
-        long amount = requested < 0 ? Cash.count(player) : requested;
-        if (amount <= 0) {
-            fail(ctx, "No llevas efectivo para depositar.");
-            return 0;
-        }
-        if (bank.balance(player.getUUID()) + amount > BankData.MAX_BALANCE) {
-            fail(ctx, "Tu cuenta no puede guardar tanto dinero.");
-            return 0;
-        }
-        if (!Cash.pay(player, amount)) {
-            fail(ctx, "No tienes tanto efectivo. Llevas " + Money.format(Cash.count(player)) + ".");
-            return 0;
-        }
-        bank.deposit(player.getUUID(), amount);
-        ok(ctx, "Depositaste " + Money.format(amount) + ". Saldo: " + Money.format(bank.balance(player.getUUID())));
-        return Command.SINGLE_SUCCESS;
+        return run(ctx, BankOps.deposit(ctx.getSource().getPlayerOrException(), requested));
     }
 
     private static int withdraw(CommandContext<CommandSourceStack> ctx, long amount) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-        BankData bank = BankData.get(ctx.getSource().getServer());
-        if (!bank.withdraw(player.getUUID(), amount)) {
-            fail(ctx, "Saldo insuficiente. Tienes " + Money.format(bank.balance(player.getUUID())) + ".");
-            return 0;
+        return run(ctx, BankOps.withdraw(ctx.getSource().getPlayerOrException(), amount));
+    }
+
+    private static int run(CommandContext<CommandSourceStack> ctx, BankOps.Result result) {
+        if (result.ok()) {
+            ok(ctx, result.message());
+            return Command.SINGLE_SUCCESS;
         }
-        Cash.give(player, amount);
-        ok(ctx, "Retiraste " + Money.format(amount) + ". Saldo: " + Money.format(bank.balance(player.getUUID())));
-        return Command.SINGLE_SUCCESS;
+        fail(ctx, result.message());
+        return 0;
     }
 
     private static int transfer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

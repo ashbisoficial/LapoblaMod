@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "dispensing=false,facing=north,half=lower": {
+      "model": "lapobla:block/atm_lower"
+    },
+    "dispensing=false,facing=north,half=upper": {
+      "model": "lapobla:block/atm_upper"
+    },
+    "dispensing=false,facing=east,half=lower": {
+      "model": "lapobla:block/atm_lower",
+      "y": 90
+    },
+    "dispensing=false,facing=east,half=upper": {
+      "model": "lapobla:block/atm_upper",
+      "y": 90
+    },
+    "dispensing=false,facing=south,half=lower": {
+      "model": "lapobla:block/atm_lower",
+      "y": 180
+    },
+    "dispensing=false,facing=south,half=upper": {
+      "model": "lapobla:block/atm_upper",
+      "y": 180
+    },
+    "dispensing=false,facing=west,half=lower": {
+      "model": "lapobla:block/atm_lower",
+      "y": 270
+    },
+    "dispensing=false,facing=west,half=upper": {
+      "model": "lapobla:block/atm_upper",
+      "y": 270
+    },
+    "dispensing=true,facing=north,half=lower": {
+      "model": "lapobla:block/atm_lower_dispensing"
+    },
+    "dispensing=true,facing=north,half=upper": {
+      "model": "lapobla:block/atm_upper_active"
+    },
+    "dispensing=true,facing=east,half=lower": {
+      "model": "lapobla:block/atm_lower_dispensing",
+      "y": 90
+    },
+    "dispensing=true,facing=east,half=upper": {
+      "model": "lapobla:block/atm_upper_active",
+      "y": 90
+    },
+    "dispensing=true,facing=south,half=lower": {
+      "model": "lapobla:block/atm_lower_dispensing",
+      "y": 180
+    },
+    "dispensing=true,facing=south,half=upper": {
+      "model": "lapobla:block/atm_upper_active",
+      "y": 180
+    },
+    "dispensing=true,facing=west,half=lower": {
+      "model": "lapobla:block/atm_lower_dispensing",
+      "y": 270
+    },
+    "dispensing=true,facing=west,half=upper": {
+      "model": "lapobla:block/atm_upper_active",
+      "y": 270
+    }
+  }
+}
