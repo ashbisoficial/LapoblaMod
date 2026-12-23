@@ -1,5 +1,6 @@
 package com.voranix.lapobla.economy;
 
+import com.voranix.lapobla.cash.CashItems;
 import com.voranix.lapobla.wallet.Wallet;
 import com.voranix.lapobla.wallet.WalletItem;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,6 +9,10 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Efectivo fisico: las monedas que el jugador lleva en el inventario o dentro de una billetera
@@ -23,12 +28,7 @@ public final class Cash {
         long total = 0;
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
-            for (Coin coin : Coin.values()) {
-                if (coin.matches(stack)) {
-                    total += coin.units() * stack.getCount();
-                    break;
-                }
-            }
+            total += CashItems.valueOf(stack) * stack.getCount();
         }
         return total;
     }
@@ -51,23 +51,26 @@ public final class Cash {
      * Devuelve lo que aun falta por cubrir; si es negativo, se paso y hay que dar vuelto.
      */
     private static long removeFrom(Container container, long remaining) {
-        for (Coin coin : Coin.values()) {
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            if (CashItems.valueOf(container.getItem(i)) > 0) {
+                slots.add(i);
+            }
+        }
+        slots.sort(Comparator.comparingLong(i -> CashItems.valueOf(container.getItem(i))));
+        for (int i : slots) {
             if (remaining <= 0) {
                 break;
             }
-            for (int i = 0; i < container.getContainerSize() && remaining > 0; i++) {
-                ItemStack stack = container.getItem(i);
-                if (!coin.matches(stack)) {
-                    continue;
-                }
-                long needed = (remaining + coin.units() - 1) / coin.units();
-                int take = (int) Math.min(stack.getCount(), needed);
-                stack.shrink(take);
-                if (stack.isEmpty()) {
-                    container.setItem(i, ItemStack.EMPTY);
-                }
-                remaining -= (long) take * coin.units();
+            ItemStack stack = container.getItem(i);
+            long unit = CashItems.valueOf(stack);
+            long needed = (remaining + unit - 1) / unit;
+            int take = (int) Math.min(stack.getCount(), needed);
+            stack.shrink(take);
+            if (stack.isEmpty()) {
+                container.setItem(i, ItemStack.EMPTY);
             }
+            remaining -= (long) take * unit;
         }
         return remaining;
     }
@@ -100,6 +103,21 @@ public final class Cash {
             give(player, -remaining);
         }
         return true;
+    }
+
+    /** Entrega {@code count} unidades de un item al jugador; lo que no cabe cae al suelo. */
+    public static void giveItem(ServerPlayer player, Item item, int count) {
+        int left = count;
+        while (left > 0) {
+            int n = Math.min(left, item.getMaxStackSize());
+            ItemStack stack = new ItemStack(item, n);
+            player.getInventory().add(stack);
+            if (!stack.isEmpty()) {
+                player.drop(stack, false);
+            }
+            left -= n;
+        }
+        player.containerMenu.broadcastChanges();
     }
 
     /** Entrega {@code amount} en monedas (las mas grandes posibles). Lo que no cabe cae al suelo. */

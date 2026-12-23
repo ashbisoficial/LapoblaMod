@@ -1,6 +1,7 @@
 package com.voranix.lapobla.economy;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 
 /**
  * Operaciones del banco que comparten los comandos y el cajero, para que ambos se comporten igual.
@@ -31,19 +32,30 @@ public final class BankOps {
             return Result.fail("Tu cuenta no puede guardar tanto dinero.");
         }
         if (!Cash.pay(player, amount)) {
-            return Result.fail("No tienes tanto efectivo. Llevas " + Money.format(Cash.count(player)) + ".");
+            return Result.fail("No tienes tanto efectivo. Llevas " + Money.pesos(Cash.count(player)) + ".");
         }
         bank.deposit(player.getUUID(), amount);
-        return Result.ok("Depositaste " + Money.format(amount) + ". Saldo: " + Money.format(bank.balance(player.getUUID())));
+        return Result.ok("Depositaste " + Money.pesos(amount) + ". Saldo: " + Money.pesos(bank.balance(player.getUUID())));
     }
 
     /** Pasa saldo del banco a monedas en el inventario. */
     public static Result withdraw(ServerPlayer player, long amount) {
         BankData bank = BankData.get(player.server);
         if (!bank.withdraw(player.getUUID(), amount)) {
-            return Result.fail("Saldo insuficiente. Tienes " + Money.format(bank.balance(player.getUUID())) + ".");
+            return Result.fail("Saldo insuficiente. Tienes " + Money.pesos(bank.balance(player.getUUID())) + ".");
         }
         Cash.give(player, amount);
-        return Result.ok("Retiraste " + Money.format(amount) + ". Saldo: " + Money.format(bank.balance(player.getUUID())));
+        return Result.ok("Retiraste " + Money.pesos(amount) + ". Saldo: " + Money.pesos(bank.balance(player.getUUID())));
+    }
+
+    /** Retira {@code count} unidades de un item que vale {@code unitValue} cada una (billetes, fajos). */
+    public static Result withdrawItem(ServerPlayer player, Item item, long unitValue, int count) {
+        BankData bank = BankData.get(player.server);
+        long amount = unitValue * count;
+        if (!bank.withdraw(player.getUUID(), amount)) {
+            return Result.fail("Saldo insuficiente. Tienes " + Money.pesos(bank.balance(player.getUUID())) + ".");
+        }
+        Cash.giveItem(player, item, count);
+        return Result.ok("Retiraste " + Money.pesos(amount) + ". Saldo: " + Money.pesos(bank.balance(player.getUUID())));
     }
 }

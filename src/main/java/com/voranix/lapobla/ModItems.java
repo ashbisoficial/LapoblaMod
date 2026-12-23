@@ -1,11 +1,16 @@
 package com.voranix.lapobla;
 
+import com.voranix.lapobla.cash.CashBlockItem;
+import com.voranix.lapobla.economy.Money;
 import com.voranix.lapobla.wallet.WalletItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, LaPobla.MODID);
@@ -14,6 +19,20 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.ATM.get(), new Item.Properties()));
     public static final RegistryObject<Item> WALLET = ITEMS.register("billetera",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
+
+    /** Billetes de 1.000, 2.000, 5.000, 10.000 y 20.000 pesos, por valor. */
+    public static final Map<Long, RegistryObject<Item>> NOTES = new LinkedHashMap<>();
+    /** Fajos de 10 billetes, por valor del billete. */
+    public static final Map<Long, RegistryObject<Item>> BUNDLES = new LinkedHashMap<>();
+
+    static {
+        for (long value : Money.NOTE_VALUES) {
+            NOTES.put(value, ITEMS.register("billete_" + value,
+                    () -> new CashBlockItem(ModBlocks.NOTE_BLOCKS.get(value).get(), new Item.Properties().stacksTo(64), value)));
+            BUNDLES.put(value, ITEMS.register("fajo_" + value,
+                    () -> new CashBlockItem(ModBlocks.BUNDLE_BLOCKS.get(value).get(), new Item.Properties().stacksTo(16), value * 10)));
+        }
+    }
 
     private ModItems() {
     }

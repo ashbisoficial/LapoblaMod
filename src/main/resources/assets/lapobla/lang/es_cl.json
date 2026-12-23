@@ -1,5 +1,25 @@
 {
   "block.lapobla.atm": "Cajero automático",
   "item.lapobla.billetera": "Billetera",
-  "itemGroup.lapobla": "La Pobla"
+  "itemGroup.lapobla": "La Pobla",
+  "block.lapobla.billete_1000": "Billete de 1.000 pesos",
+  "item.lapobla.billete_1000": "Billete de 1.000 pesos",
+  "block.lapobla.fajo_1000": "Fajo de 10 billetes de 1.000 pesos",
+  "item.lapobla.fajo_1000": "Fajo de 10 billetes de 1.000 pesos",
+  "block.lapobla.billete_2000": "Billete de 2.000 pesos",
+  "item.lapobla.billete_2000": "Billete de 2.000 pesos",
+  "block.lapobla.fajo_2000": "Fajo de 10 billetes de 2.000 pesos",
+  "item.lapobla.fajo_2000": "Fajo de 10 billetes de 2.000 pesos",
+  "block.lapobla.billete_5000": "Billete de 5.000 pesos",
+  "item.lapobla.billete_5000": "Billete de 5.000 pesos",
+  "block.lapobla.fajo_5000": "Fajo de 10 billetes de 5.000 pesos",
+  "item.lapobla.fajo_5000": "Fajo de 10 billetes de 5.000 pesos",
+  "block.lapobla.billete_10000": "Billete de 10.000 pesos",
+  "item.lapobla.billete_10000": "Billete de 10.000 pesos",
+  "block.lapobla.fajo_10000": "Fajo de 10 billetes de 10.000 pesos",
+  "item.lapobla.fajo_10000": "Fajo de 10 billetes de 10.000 pesos",
+  "block.lapobla.billete_20000": "Billete de 20.000 pesos",
+  "item.lapobla.billete_20000": "Billete de 20.000 pesos",
+  "block.lapobla.fajo_20000": "Fajo de 10 billetes de 20.000 pesos",
+  "item.lapobla.fajo_20000": "Fajo de 10 billetes de 20.000 pesos"
 }

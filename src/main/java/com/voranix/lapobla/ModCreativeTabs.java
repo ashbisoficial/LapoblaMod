@@ -16,6 +16,8 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.ATM.get());
                 output.accept(ModItems.WALLET.get());
+                ModItems.NOTES.values().forEach(item -> output.accept(item.get()));
+                ModItems.BUNDLES.values().forEach(item -> output.accept(item.get()));
             })
             .build());
 

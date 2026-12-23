@@ -1,6 +1,6 @@
 package com.voranix.lapobla.wallet;
 
-import com.voranix.lapobla.economy.Coin;
+import com.voranix.lapobla.cash.CashItems;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -30,13 +30,9 @@ public class WalletMenu extends ChestMenu {
         container.addListener(changed -> Wallet.write(wallet, container));
     }
 
+    /** La billetera guarda monedas y billetes sueltos (no fajos: esos se dejan en una superficie). */
     private static boolean isCoin(ItemStack stack) {
-        for (Coin coin : Coin.values()) {
-            if (coin.matches(stack)) {
-                return true;
-            }
-        }
-        return false;
+        return CashItems.valueOf(stack) > 0 && !stack.getDescriptionId().contains("fajo_");
     }
 
     @Override

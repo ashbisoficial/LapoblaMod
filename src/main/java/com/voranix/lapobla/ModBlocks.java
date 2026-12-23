@@ -1,15 +1,36 @@
 package com.voranix.lapobla;
 
 import com.voranix.lapobla.atm.AtmBlock;
+import com.voranix.lapobla.cash.CashPileBlock;
+import com.voranix.lapobla.economy.Money;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, LaPobla.MODID);
 
     public static final RegistryObject<Block> ATM = BLOCKS.register("atm", AtmBlock::new);
+
+    private static final VoxelShape NOTE_SHAPE = Block.box(2, 0, 5, 14, 1, 11);
+    private static final VoxelShape BUNDLE_SHAPE = Block.box(3, 0, 4, 13, 4, 12);
+
+    /** Billete suelto sobre una superficie, por valor ({@code billete_1000}, ...). */
+    public static final Map<Long, RegistryObject<Block>> NOTE_BLOCKS = new LinkedHashMap<>();
+    /** Fajo de 10 billetes sobre una superficie, por valor del billete ({@code fajo_1000}, ...). */
+    public static final Map<Long, RegistryObject<Block>> BUNDLE_BLOCKS = new LinkedHashMap<>();
+
+    static {
+        for (long value : Money.NOTE_VALUES) {
+            NOTE_BLOCKS.put(value, BLOCKS.register("billete_" + value, () -> new CashPileBlock(NOTE_SHAPE)));
+            BUNDLE_BLOCKS.put(value, BLOCKS.register("fajo_" + value, () -> new CashPileBlock(BUNDLE_SHAPE)));
+        }
+    }
 
     private ModBlocks() {
     }

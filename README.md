@@ -60,3 +60,12 @@ Los comandos de `admin` piden permiso de operador (nivel 2).
 - **Cajero** (`lapobla:atm`): bloque de 1×2 (tamaño real de un cajero, ~0,9 × 1,8 m). Clic derecho abre el menú: saldo, retirar $1 … $100.000, depositar y depositar todo. Al entregar efectivo se abre la bandeja, asoman los billetes, suena y la pantalla cambia a "retire su efectivo" (estado `dispensing`, 2 segundos). La pantalla tiene animación propia (`.mcmeta`) y alumbra.
 - **Billetera** (`lapobla:billetera`): ítem de 9 espacios que solo acepta monedas de voranixmod. Clic derecho para abrirla. Sus monedas cuentan como efectivo: se pueden depositar y se cobra de ahí cuando faltan monedas sueltas. Si te la roban, se van las monedas.
 - Texturas y modelos salen de `tools/gen_assets.py` (`python3 -I tools/gen_assets.py`); se pueden cambiar colores o medidas y regenerar.
+
+## Billetes y fajos (pesos chilenos)
+
+- Billetes de **1.000, 2.000, 5.000, 10.000 y 20.000 pesos** y **fajos de 10 billetes** de cada uno. Solo existen con La Pobla: los demás eventos siguen con las monedas de voranixmod.
+- Son efectivo: el banco los cuenta, se pueden depositar, robar o esconder; caben en la billetera (los fajos no). Al pagar se usan primero las piezas más chicas y el vuelto se da en monedas.
+- Se pueden colocar sobre cualquier superficie sólida (billete suelto o fajo) y se recogen rompiéndolos a mano.
+- El cajero tiene un botón para retirar en **billetes** en vez de monedas (1.000 … 20.000 y un fajo de 20.000).
+- Texturas y modelos: `python3 -I tools/gen_money.py --mod`.
+- Pendiente: límite o desaparición de plata tirada por zona, y monedas sueltas colocables como bloque.
