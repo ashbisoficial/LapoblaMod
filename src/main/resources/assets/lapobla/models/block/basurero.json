@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "naranja": "lapobla:block/s_naranja",
+    "blanco": "lapobla:block/s_blanco",
+    "negro": "lapobla:block/s_negro",
+    "rojo": "lapobla:block/s_rojo",
+    "verde": "lapobla:block/s_verde",
+    "verdeo": "lapobla:block/s_verde_oscuro",
+    "gris": "lapobla:block/s_gris",
+    "cafe": "lapobla:block/s_cafe",
+    "metal": "lapobla:block/metal",
+    "franja": "lapobla:block/franja_roja_blanca"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#verdeo"
+        },
+        "up": {
+          "texture": "#verdeo"
+        },
+        "north": {
+          "texture": "#verdeo"
+        },
+        "south": {
+          "texture": "#verdeo"
+        },
+        "west": {
+          "texture": "#verdeo"
+        },
+        "east": {
+          "texture": "#verdeo"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        12,
+        3
+      ],
+      "to": [
+        13,
+        14,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#verde"
+        },
+        "up": {
+          "texture": "#verde"
+        },
+        "north": {
+          "texture": "#verde"
+        },
+        "south": {
+          "texture": "#verde"
+        },
+        "west": {
+          "texture": "#verde"
+        },
+        "east": {
+          "texture": "#verde"
+        }
+      }
+    }
+  ]
+}

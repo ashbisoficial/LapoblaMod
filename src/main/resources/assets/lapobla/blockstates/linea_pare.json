@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/linea_pare"
+    },
+    "facing=east": {
+      "model": "lapobla:block/linea_pare",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/linea_pare",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/linea_pare",
+      "y": 270
+    }
+  }
+}

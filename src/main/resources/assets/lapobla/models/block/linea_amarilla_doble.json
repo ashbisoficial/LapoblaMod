@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "lapobla:block/linea_amarilla_doble",
+    "side": "lapobla:block/asfalto",
+    "bottom": "lapobla:block/asfalto"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/socavon_en_vereda"
+    },
+    "facing=east": {
+      "model": "lapobla:block/socavon_en_vereda",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/socavon_en_vereda",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/socavon_en_vereda",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/bache_irregular"
+    },
+    "facing=east": {
+      "model": "lapobla:block/bache_irregular",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/bache_irregular",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/bache_irregular",
+      "y": 270
+    }
+  }
+}

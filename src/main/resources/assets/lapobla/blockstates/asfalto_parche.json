@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/asfalto_parche"
+    },
+    "facing=east": {
+      "model": "lapobla:block/asfalto_parche",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/asfalto_parche",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/asfalto_parche",
+      "y": 270
+    }
+  }
+}

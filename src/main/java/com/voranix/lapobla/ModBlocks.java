@@ -2,6 +2,8 @@ package com.voranix.lapobla;
 
 import com.voranix.lapobla.atm.AtmBlock;
 import com.voranix.lapobla.cash.CashPileBlock;
+import com.voranix.lapobla.city.CityBlock;
+import com.voranix.lapobla.city.CityCatalog;
 import com.voranix.lapobla.economy.Money;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -25,7 +27,13 @@ public final class ModBlocks {
     /** Fajo de 10 billetes sobre una superficie, por valor del billete ({@code fajo_1000}, ...). */
     public static final Map<Long, RegistryObject<Block>> BUNDLE_BLOCKS = new LinkedHashMap<>();
 
+    /** Bloques de ciudad (calles, veredas, huecos, señales, letreros, mobiliario), por id. */
+    public static final Map<String, RegistryObject<Block>> CITY = new LinkedHashMap<>();
+
     static {
+        for (CityCatalog.Entry e : CityCatalog.entries()) {
+            CITY.put(e.id(), BLOCKS.register(e.id(), () -> new CityBlock(e)));
+        }
         for (long value : Money.NOTE_VALUES) {
             NOTE_BLOCKS.put(value, BLOCKS.register("billete_" + value, () -> new CashPileBlock(NOTE_SHAPE)));
             BUNDLE_BLOCKS.put(value, BLOCKS.register("fajo_" + value, () -> new CashPileBlock(BUNDLE_SHAPE)));

@@ -1,0 +1,177 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "naranja": "lapobla:block/s_naranja",
+    "blanco": "lapobla:block/s_blanco",
+    "negro": "lapobla:block/s_negro",
+    "rojo": "lapobla:block/s_rojo",
+    "verde": "lapobla:block/s_verde",
+    "verdeo": "lapobla:block/s_verde_oscuro",
+    "gris": "lapobla:block/s_gris",
+    "cafe": "lapobla:block/s_cafe",
+    "metal": "lapobla:block/metal",
+    "franja": "lapobla:block/franja_roja_blanca"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        1,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#negro"
+        },
+        "up": {
+          "texture": "#negro"
+        },
+        "north": {
+          "texture": "#negro"
+        },
+        "south": {
+          "texture": "#negro"
+        },
+        "west": {
+          "texture": "#negro"
+        },
+        "east": {
+          "texture": "#negro"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        4
+      ],
+      "to": [
+        12,
+        5,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#naranja"
+        },
+        "up": {
+          "texture": "#naranja"
+        },
+        "north": {
+          "texture": "#naranja"
+        },
+        "south": {
+          "texture": "#naranja"
+        },
+        "west": {
+          "texture": "#naranja"
+        },
+        "east": {
+          "texture": "#naranja"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        8,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#blanco"
+        },
+        "up": {
+          "texture": "#blanco"
+        },
+        "north": {
+          "texture": "#blanco"
+        },
+        "south": {
+          "texture": "#blanco"
+        },
+        "west": {
+          "texture": "#blanco"
+        },
+        "east": {
+          "texture": "#blanco"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        8,
+        6
+      ],
+      "to": [
+        10,
+        12,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#naranja"
+        },
+        "up": {
+          "texture": "#naranja"
+        },
+        "north": {
+          "texture": "#naranja"
+        },
+        "south": {
+          "texture": "#naranja"
+        },
+        "west": {
+          "texture": "#naranja"
+        },
+        "east": {
+          "texture": "#naranja"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        7
+      ],
+      "to": [
+        9,
+        14,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#blanco"
+        },
+        "up": {
+          "texture": "#blanco"
+        },
+        "north": {
+          "texture": "#blanco"
+        },
+        "south": {
+          "texture": "#blanco"
+        },
+        "west": {
+          "texture": "#blanco"
+        },
+        "east": {
+          "texture": "#blanco"
+        }
+      }
+    }
+  ]
+}

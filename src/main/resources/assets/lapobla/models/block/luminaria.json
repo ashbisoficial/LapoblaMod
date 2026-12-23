@@ -1,0 +1,113 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "naranja": "lapobla:block/s_naranja",
+    "blanco": "lapobla:block/s_blanco",
+    "negro": "lapobla:block/s_negro",
+    "rojo": "lapobla:block/s_rojo",
+    "verde": "lapobla:block/s_verde",
+    "verdeo": "lapobla:block/s_verde_oscuro",
+    "gris": "lapobla:block/s_gris",
+    "cafe": "lapobla:block/s_cafe",
+    "metal": "lapobla:block/metal",
+    "franja": "lapobla:block/franja_roja_blanca"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        7
+      ],
+      "to": [
+        9,
+        14,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        10,
+        12
+      ],
+      "to": [
+        10,
+        12,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#blanco"
+        },
+        "up": {
+          "texture": "#blanco"
+        },
+        "north": {
+          "texture": "#blanco"
+        },
+        "south": {
+          "texture": "#blanco"
+        },
+        "west": {
+          "texture": "#blanco"
+        },
+        "east": {
+          "texture": "#blanco"
+        }
+      }
+    }
+  ]
+}

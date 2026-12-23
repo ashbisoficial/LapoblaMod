@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/lomo_de_toro"
+    },
+    "facing=east": {
+      "model": "lapobla:block/lomo_de_toro",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/lomo_de_toro",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/lomo_de_toro",
+      "y": 270
+    }
+  }
+}

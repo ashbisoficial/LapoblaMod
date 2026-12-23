@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/bache_con_agua"
+    },
+    "facing=east": {
+      "model": "lapobla:block/bache_con_agua",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/bache_con_agua",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/bache_con_agua",
+      "y": 270
+    }
+  }
+}

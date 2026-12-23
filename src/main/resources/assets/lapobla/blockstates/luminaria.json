@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/luminaria"
+    },
+    "facing=east": {
+      "model": "lapobla:block/luminaria",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/luminaria",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/luminaria",
+      "y": 270
+    }
+  }
+}

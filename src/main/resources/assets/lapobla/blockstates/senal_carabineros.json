@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/senal_carabineros"
+    },
+    "facing=east": {
+      "model": "lapobla:block/senal_carabineros",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/senal_carabineros",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/senal_carabineros",
+      "y": 270
+    }
+  }
+}

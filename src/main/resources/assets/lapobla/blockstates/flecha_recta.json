@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/flecha_recta"
+    },
+    "facing=east": {
+      "model": "lapobla:block/flecha_recta",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/flecha_recta",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/flecha_recta",
+      "y": 270
+    }
+  }
+}

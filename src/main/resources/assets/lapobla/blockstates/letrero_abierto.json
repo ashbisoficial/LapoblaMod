@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/letrero_abierto"
+    },
+    "facing=east": {
+      "model": "lapobla:block/letrero_abierto",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/letrero_abierto",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/letrero_abierto",
+      "y": 270
+    }
+  }
+}

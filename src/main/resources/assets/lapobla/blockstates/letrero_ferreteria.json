@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/letrero_ferreteria"
+    },
+    "facing=east": {
+      "model": "lapobla:block/letrero_ferreteria",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/letrero_ferreteria",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/letrero_ferreteria",
+      "y": 270
+    }
+  }
+}

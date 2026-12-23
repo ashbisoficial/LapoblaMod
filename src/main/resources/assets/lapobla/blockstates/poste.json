@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/poste"
+    },
+    "facing=east": {
+      "model": "lapobla:block/poste",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/poste",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/poste",
+      "y": 270
+    }
+  }
+}

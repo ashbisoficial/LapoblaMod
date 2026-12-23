@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/linea_amarilla_doble"
+    },
+    "facing=east": {
+      "model": "lapobla:block/linea_amarilla_doble",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/linea_amarilla_doble",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/linea_amarilla_doble",
+      "y": 270
+    }
+  }
+}

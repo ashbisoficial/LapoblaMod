@@ -81,3 +81,15 @@ Sistema genérico: sirve con cualquier mod de drogas (por ejemplo Bad Habits). E
 - Jugador: `/adiccion estado`, `/adiccion tratamiento` (cuesta $50.000 pesos del banco y lo deja limpio).
 - Staff: `/adiccion admin ver|poner|limpiar <jugador>`.
 - Pendiente: conectar con la policía (consumo/porte) cuando exista ese módulo.
+
+## Ciudad (señalética y ambientación chilena)
+
+Pestaña creativa **La Pobla - Ciudad**, 83 bloques:
+- **Calzada:** asfalto (liso, agrietado, gastado, con parche), línea amarilla doble y simple, línea blanca de borde y discontinua, paso de cebra, línea de detención, flecha, tapa de alcantarilla, sumidero, lomo de toro. Las marcas se giran según hacia dónde mires al ponerlas.
+- **Vereda:** vereda, vereda rota, baldosa podotáctil (amarilla), solera, losa baja, vereda hundida, vereda sin baldosas (tierra y escombros).
+- **Huecos (se puede caer o pasar por encima):** bache, bache irregular, bache con agua, socavón, socavón grande, alcantarilla abierta, y baches/socavones en vereda.
+- **Señales de tránsito (con poste):** PARE, Ceda el Paso, velocidades 30/40/50/60/80/100, prohibido estacionar, prohibido el ingreso, prohibido virar en U, estacionamiento, paradero, hospital, calle sin salida, cruce peatonal, zona escolar, lomo de toro, curva, siga recto/derecha/izquierda, sentido del tránsito, placa de calle, ciclovía, letrero Carabineros.
+- **Letreros de pared:** se arrienda, se vende, abierto, cerrado, farmacia, almacén, minimarket, botillería, panadería, carnicería, ferretería, peluquería, verdulería, cocinería, bomberos, no pasar; grafitis y afiches. Se pegan a cualquier pared (clic en la cara del muro).
+- **Mobiliario:** cono, valla de obra, basurero, grifo, poste, luminaria (da luz), banca.
+
+Todo sale de `tools/gen_city.py` (texturas, modelos, nombres y el catálogo que lee el mod). Para agregar un bloque se suma a ese script y se vuelve a correr.

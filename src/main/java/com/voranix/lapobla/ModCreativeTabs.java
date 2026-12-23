@@ -21,6 +21,13 @@ public final class ModCreativeTabs {
             })
             .build());
 
+    public static final RegistryObject<CreativeModeTab> CITY = TABS.register("lapobla_ciudad", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.lapobla_ciudad"))
+            .icon(() -> new ItemStack(ModItems.CITY.containsKey("senal_pare")
+                    ? ModItems.CITY.get("senal_pare").get() : ModItems.ATM.get()))
+            .displayItems((parameters, output) -> ModItems.CITY.values().forEach(item -> output.accept(item.get())))
+            .build());
+
     private ModCreativeTabs() {
     }
 }

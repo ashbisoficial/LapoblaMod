@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "naranja": "lapobla:block/s_naranja",
+    "blanco": "lapobla:block/s_blanco",
+    "negro": "lapobla:block/s_negro",
+    "rojo": "lapobla:block/s_rojo",
+    "verde": "lapobla:block/s_verde",
+    "verdeo": "lapobla:block/s_verde_oscuro",
+    "gris": "lapobla:block/s_gris",
+    "cafe": "lapobla:block/s_cafe",
+    "metal": "lapobla:block/metal",
+    "franja": "lapobla:block/franja_roja_blanca"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        10,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rojo"
+        },
+        "up": {
+          "texture": "#rojo"
+        },
+        "north": {
+          "texture": "#rojo"
+        },
+        "south": {
+          "texture": "#rojo"
+        },
+        "west": {
+          "texture": "#rojo"
+        },
+        "east": {
+          "texture": "#rojo"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        10,
+        4
+      ],
+      "to": [
+        12,
+        13,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rojo"
+        },
+        "up": {
+          "texture": "#rojo"
+        },
+        "north": {
+          "texture": "#rojo"
+        },
+        "south": {
+          "texture": "#rojo"
+        },
+        "west": {
+          "texture": "#rojo"
+        },
+        "east": {
+          "texture": "#rojo"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        6,
+        7
+      ],
+      "to": [
+        13,
+        8,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rojo"
+        },
+        "up": {
+          "texture": "#rojo"
+        },
+        "north": {
+          "texture": "#rojo"
+        },
+        "south": {
+          "texture": "#rojo"
+        },
+        "west": {
+          "texture": "#rojo"
+        },
+        "east": {
+          "texture": "#rojo"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        13,
+        6
+      ],
+      "to": [
+        10,
+        15,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#negro"
+        },
+        "up": {
+          "texture": "#negro"
+        },
+        "north": {
+          "texture": "#negro"
+        },
+        "south": {
+          "texture": "#negro"
+        },
+        "west": {
+          "texture": "#negro"
+        },
+        "east": {
+          "texture": "#negro"
+        }
+      }
+    }
+  ]
+}

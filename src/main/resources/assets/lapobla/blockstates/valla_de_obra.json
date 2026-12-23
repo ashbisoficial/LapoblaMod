@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/valla_de_obra"
+    },
+    "facing=east": {
+      "model": "lapobla:block/valla_de_obra",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/valla_de_obra",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/valla_de_obra",
+      "y": 270
+    }
+  }
+}

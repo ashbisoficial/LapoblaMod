@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/letrero_panaderia"
+    },
+    "facing=east": {
+      "model": "lapobla:block/letrero_panaderia",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/letrero_panaderia",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/letrero_panaderia",
+      "y": 270
+    }
+  }
+}

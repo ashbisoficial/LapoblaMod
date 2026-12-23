@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/letrero_almacen"
+    },
+    "facing=east": {
+      "model": "lapobla:block/letrero_almacen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/letrero_almacen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/letrero_almacen",
+      "y": 270
+    }
+  }
+}

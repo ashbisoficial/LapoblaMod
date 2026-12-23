@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/vereda"
+    },
+    "facing=east": {
+      "model": "lapobla:block/vereda",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/vereda",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/vereda",
+      "y": 270
+    }
+  }
+}

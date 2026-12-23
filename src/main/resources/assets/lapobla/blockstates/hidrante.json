@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/hidrante"
+    },
+    "facing=east": {
+      "model": "lapobla:block/hidrante",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/hidrante",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/hidrante",
+      "y": 270
+    }
+  }
+}

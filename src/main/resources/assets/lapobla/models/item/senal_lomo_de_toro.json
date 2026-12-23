@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lapobla:block/senal_lomo_de_toro"
+  }
+}

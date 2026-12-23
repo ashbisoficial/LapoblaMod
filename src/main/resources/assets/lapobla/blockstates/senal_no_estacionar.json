@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/senal_no_estacionar"
+    },
+    "facing=east": {
+      "model": "lapobla:block/senal_no_estacionar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/senal_no_estacionar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/senal_no_estacionar",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,2872 @@
+{
+  "blocks": [
+    {
+      "id": "asfalto",
+      "name": "Asfalto",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "asfalto_grieta",
+      "name": "Asfalto Agrietado",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "asfalto_gastado",
+      "name": "Asfalto Gastado",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "asfalto_parche",
+      "name": "Asfalto con Parche",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "linea_amarilla_doble",
+      "name": "Asfalto Línea Amarilla Doble",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "linea_amarilla_simple",
+      "name": "Asfalto Línea Amarilla",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "linea_blanca_borde",
+      "name": "Asfalto Línea Blanca de Borde",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "linea_blanca_discontinua",
+      "name": "Asfalto Línea Blanca Discontinua",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "paso_cebra",
+      "name": "Paso de Cebra",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "linea_pare",
+      "name": "Línea de Detención",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "flecha_recta",
+      "name": "Asfalto Flecha Recta",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "tapa_alcantarilla",
+      "name": "Tapa de Alcantarilla",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 2.0,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "sumidero",
+      "name": "Sumidero",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 2.0,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "vereda",
+      "name": "Vereda",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "vereda_rota",
+      "name": "Vereda Rota",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "vereda_podotactil",
+      "name": "Baldosa Podotáctil",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "solera",
+      "name": "Solera",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": true
+    },
+    {
+      "id": "vereda_hundida",
+      "name": "Vereda Hundida",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          12,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "vereda_losa",
+      "name": "Losa de Vereda (media)",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "vereda_faltante",
+      "name": "Vereda Sin Baldosas",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          10,
+          16
+        ],
+        [
+          2,
+          10,
+          3,
+          6,
+          12,
+          7
+        ],
+        [
+          9,
+          10,
+          8,
+          14,
+          13,
+          13
+        ],
+        [
+          4,
+          10,
+          10,
+          7,
+          11,
+          13
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "lomo_de_toro",
+      "name": "Lomo de Toro",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          5,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "bache",
+      "name": "Bache",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ],
+        [
+          0,
+          13,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          13,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          13,
+          4,
+          6,
+          16,
+          6
+        ],
+        [
+          10,
+          13,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          13,
+          6,
+          4,
+          16,
+          8
+        ],
+        [
+          12,
+          13,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          13,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          12,
+          13,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          13,
+          10,
+          6,
+          16,
+          12
+        ],
+        [
+          10,
+          13,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          13,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          13,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "bache_irregular",
+      "name": "Bache Irregular",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ],
+        [
+          0,
+          13,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          13,
+          2,
+          6,
+          16,
+          4
+        ],
+        [
+          8,
+          13,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          13,
+          4,
+          4,
+          16,
+          6
+        ],
+        [
+          12,
+          13,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          13,
+          6,
+          2,
+          16,
+          8
+        ],
+        [
+          12,
+          13,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          13,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          12,
+          13,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          13,
+          10,
+          6,
+          16,
+          12
+        ],
+        [
+          12,
+          13,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          13,
+          12,
+          8,
+          16,
+          14
+        ],
+        [
+          10,
+          13,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          13,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "bache_con_agua",
+      "name": "Bache con Agua",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ],
+        [
+          0,
+          13,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          13,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          13,
+          4,
+          6,
+          16,
+          6
+        ],
+        [
+          10,
+          13,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          13,
+          6,
+          4,
+          16,
+          8
+        ],
+        [
+          12,
+          13,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          13,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          12,
+          13,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          13,
+          10,
+          6,
+          16,
+          12
+        ],
+        [
+          10,
+          13,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          13,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          13,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "socavon",
+      "name": "Socavón",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          4,
+          16
+        ],
+        [
+          0,
+          4,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          4,
+          2,
+          4,
+          16,
+          4
+        ],
+        [
+          10,
+          4,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          4,
+          4,
+          2,
+          16,
+          6
+        ],
+        [
+          12,
+          4,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          4,
+          6,
+          2,
+          16,
+          8
+        ],
+        [
+          14,
+          4,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          4,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          14,
+          4,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          4,
+          10,
+          4,
+          16,
+          12
+        ],
+        [
+          12,
+          4,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          4,
+          12,
+          6,
+          16,
+          14
+        ],
+        [
+          10,
+          4,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          4,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "socavon_grande",
+      "name": "Socavón Grande",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          2,
+          16
+        ],
+        [
+          0,
+          2,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2,
+          16,
+          4
+        ],
+        [
+          14,
+          2,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          2,
+          4,
+          2,
+          16,
+          6
+        ],
+        [
+          14,
+          2,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          2,
+          6,
+          2,
+          16,
+          8
+        ],
+        [
+          14,
+          2,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          2,
+          8,
+          2,
+          16,
+          10
+        ],
+        [
+          14,
+          2,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          2,
+          10,
+          2,
+          16,
+          12
+        ],
+        [
+          14,
+          2,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          2,
+          12,
+          2,
+          16,
+          14
+        ],
+        [
+          14,
+          2,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          2,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "alcantarilla_abierta",
+      "name": "Alcantarilla Abierta",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          3,
+          16
+        ],
+        [
+          0,
+          3,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          3,
+          2,
+          6,
+          16,
+          4
+        ],
+        [
+          10,
+          3,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          3,
+          4,
+          4,
+          16,
+          6
+        ],
+        [
+          12,
+          3,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          3,
+          6,
+          4,
+          16,
+          8
+        ],
+        [
+          12,
+          3,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          3,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          12,
+          3,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          3,
+          10,
+          4,
+          16,
+          12
+        ],
+        [
+          12,
+          3,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          3,
+          12,
+          6,
+          16,
+          14
+        ],
+        [
+          10,
+          3,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          3,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "bache_en_vereda",
+      "name": "Bache en Vereda",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ],
+        [
+          0,
+          13,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          13,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          13,
+          4,
+          6,
+          16,
+          6
+        ],
+        [
+          10,
+          13,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          13,
+          6,
+          4,
+          16,
+          8
+        ],
+        [
+          12,
+          13,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          13,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          12,
+          13,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          13,
+          10,
+          6,
+          16,
+          12
+        ],
+        [
+          10,
+          13,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          13,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          13,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "socavon_en_vereda",
+      "name": "Socavón en Vereda",
+      "boxes": [
+        [
+          0,
+          0,
+          0,
+          16,
+          4,
+          16
+        ],
+        [
+          0,
+          4,
+          0,
+          16,
+          16,
+          2
+        ],
+        [
+          0,
+          4,
+          2,
+          4,
+          16,
+          4
+        ],
+        [
+          10,
+          4,
+          2,
+          16,
+          16,
+          4
+        ],
+        [
+          0,
+          4,
+          4,
+          2,
+          16,
+          6
+        ],
+        [
+          12,
+          4,
+          4,
+          16,
+          16,
+          6
+        ],
+        [
+          0,
+          4,
+          6,
+          2,
+          16,
+          8
+        ],
+        [
+          14,
+          4,
+          6,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          4,
+          8,
+          4,
+          16,
+          10
+        ],
+        [
+          14,
+          4,
+          8,
+          16,
+          16,
+          10
+        ],
+        [
+          0,
+          4,
+          10,
+          4,
+          16,
+          12
+        ],
+        [
+          12,
+          4,
+          10,
+          16,
+          16,
+          12
+        ],
+        [
+          0,
+          4,
+          12,
+          6,
+          16,
+          14
+        ],
+        [
+          10,
+          4,
+          12,
+          16,
+          16,
+          14
+        ],
+        [
+          0,
+          4,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "kind": "terrain",
+      "hard": 1.5,
+      "sound": "stone",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_pare",
+      "name": "Señal PARE",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_ceda_el_paso",
+      "name": "Señal Ceda el Paso",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_vel_30",
+      "name": "Señal Velocidad Máxima 30",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_vel_40",
+      "name": "Señal Velocidad Máxima 40",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_vel_50",
+      "name": "Señal Velocidad Máxima 50",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_vel_60",
+      "name": "Señal Velocidad Máxima 60",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_vel_80",
+      "name": "Señal Velocidad Máxima 80",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_vel_100",
+      "name": "Señal Velocidad Máxima 100",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_no_estacionar",
+      "name": "Señal Prohibido Estacionar",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_no_entrar",
+      "name": "Señal Prohibido el Ingreso",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_no_virar_u",
+      "name": "Señal Prohibido Virar en U",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_estacionamiento",
+      "name": "Señal Estacionamiento",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_paradero",
+      "name": "Señal Paradero",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_hospital",
+      "name": "Señal Hospital",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_sin_salida",
+      "name": "Señal Calle Sin Salida",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_cruce_peatonal",
+      "name": "Señal Cruce Peatonal",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_zona_escolar",
+      "name": "Señal Zona Escolar",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_lomo_de_toro",
+      "name": "Señal Lomo de Toro",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_curva",
+      "name": "Señal Curva",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_flecha_recto",
+      "name": "Señal Siga Recto",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_flecha_derecha",
+      "name": "Señal Gire a la Derecha",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_flecha_izquierda",
+      "name": "Señal Gire a la Izquierda",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_sentido_transito",
+      "name": "Señal Sentido del Tránsito",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_calle",
+      "name": "Placa de Calle",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_ciclovia",
+      "name": "Señal Ciclovía",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "senal_carabineros",
+      "name": "Letrero Carabineros",
+      "boxes": [
+        [
+          7,
+          0,
+          7.4,
+          9,
+          14,
+          9.4
+        ],
+        [
+          2,
+          4,
+          6.4,
+          14,
+          16,
+          7.4
+        ]
+      ],
+      "kind": "post",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "letrero_se_arrienda",
+      "name": "Letrero Se Arrienda",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_se_vende",
+      "name": "Letrero Se Vende",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_abierto",
+      "name": "Letrero Abierto",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_cerrado",
+      "name": "Letrero Cerrado",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_farmacia",
+      "name": "Letrero Farmacia",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_almacen",
+      "name": "Letrero Almacén",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_minimarket",
+      "name": "Letrero Minimarket",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_botilleria",
+      "name": "Letrero Botillería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_panaderia",
+      "name": "Letrero Panadería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_carniceria",
+      "name": "Letrero Carnicería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_ferreteria",
+      "name": "Letrero Ferretería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_peluqueria",
+      "name": "Letrero Peluquería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_verduleria",
+      "name": "Letrero Verdulería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_cocineria",
+      "name": "Letrero Cocinería",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_bomberos",
+      "name": "Letrero Bomberos",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "letrero_no_pasar",
+      "name": "Letrero No Pasar",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "grafiti_1",
+      "name": "Grafiti 1",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "grafiti_2",
+      "name": "Grafiti 2",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "grafiti_3",
+      "name": "Grafiti 3",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "afiche_concierto",
+      "name": "Afiche de Concierto",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "afiche_fiesta",
+      "name": "Afiche de Fiesta",
+      "boxes": [
+        [
+          1,
+          4,
+          15.4,
+          15,
+          11,
+          16
+        ]
+      ],
+      "kind": "plaque",
+      "hard": 0.5,
+      "sound": "wool",
+      "light": 0,
+      "wall": true,
+      "full": false
+    },
+    {
+      "id": "cono_transito",
+      "name": "Cono de Tránsito",
+      "boxes": [
+        [
+          3,
+          0,
+          3,
+          13,
+          1,
+          13
+        ],
+        [
+          4,
+          1,
+          4,
+          12,
+          5,
+          12
+        ],
+        [
+          5,
+          5,
+          5,
+          11,
+          8,
+          11
+        ],
+        [
+          6,
+          8,
+          6,
+          10,
+          12,
+          10
+        ],
+        [
+          7,
+          12,
+          7,
+          9,
+          14,
+          9
+        ]
+      ],
+      "kind": "prop",
+      "hard": 0.3,
+      "sound": "wool",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "valla_de_obra",
+      "name": "Valla de Obra",
+      "boxes": [
+        [
+          1,
+          0,
+          7,
+          3,
+          9,
+          9
+        ],
+        [
+          13,
+          0,
+          7,
+          15,
+          9,
+          9
+        ],
+        [
+          0,
+          5,
+          7.5,
+          16,
+          9,
+          8.5
+        ],
+        [
+          0,
+          10,
+          7.5,
+          16,
+          14,
+          8.5
+        ]
+      ],
+      "kind": "prop",
+      "hard": 0.5,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "basurero",
+      "name": "Basurero",
+      "boxes": [
+        [
+          4,
+          0,
+          4,
+          12,
+          12,
+          12
+        ],
+        [
+          3,
+          12,
+          3,
+          13,
+          14,
+          13
+        ]
+      ],
+      "kind": "prop",
+      "hard": 0.5,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "hidrante",
+      "name": "Grifo de Incendio",
+      "boxes": [
+        [
+          5,
+          0,
+          5,
+          11,
+          10,
+          11
+        ],
+        [
+          4,
+          10,
+          4,
+          12,
+          13,
+          12
+        ],
+        [
+          3,
+          6,
+          7,
+          13,
+          8,
+          9
+        ],
+        [
+          6,
+          13,
+          6,
+          10,
+          15,
+          10
+        ]
+      ],
+      "kind": "prop",
+      "hard": 1.5,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "poste",
+      "name": "Poste",
+      "boxes": [
+        [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
+      ],
+      "kind": "prop",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 0,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "luminaria",
+      "name": "Luminaria",
+      "boxes": [
+        [
+          7,
+          0,
+          7,
+          9,
+          12,
+          9
+        ],
+        [
+          7,
+          12,
+          7,
+          9,
+          14,
+          16
+        ],
+        [
+          6,
+          10,
+          12,
+          10,
+          12,
+          16
+        ]
+      ],
+      "kind": "prop",
+      "hard": 1.0,
+      "sound": "metal",
+      "light": 13,
+      "wall": false,
+      "full": false
+    },
+    {
+      "id": "banca",
+      "name": "Banca de Plaza",
+      "boxes": [
+        [
+          1,
+          7,
+          4,
+          15,
+          9,
+          12
+        ],
+        [
+          1,
+          9,
+          11,
+          15,
+          15,
+          12
+        ],
+        [
+          2,
+          0,
+          5,
+          4,
+          7,
+          11
+        ],
+        [
+          12,
+          0,
+          5,
+          14,
+          7,
+          11
+        ]
+      ],
+      "kind": "prop",
+      "hard": 1.0,
+      "sound": "wool",
+      "light": 0,
+      "wall": false,
+      "full": false
+    }
+  ]
+}

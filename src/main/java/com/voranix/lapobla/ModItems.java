@@ -25,7 +25,13 @@ public final class ModItems {
     /** Fajos de 10 billetes, por valor del billete. */
     public static final Map<Long, RegistryObject<Item>> BUNDLES = new LinkedHashMap<>();
 
+    /** Items de los bloques de ciudad, por id. */
+    public static final Map<String, RegistryObject<Item>> CITY = new LinkedHashMap<>();
+
     static {
+        for (String id : ModBlocks.CITY.keySet()) {
+            CITY.put(id, ITEMS.register(id, () -> new BlockItem(ModBlocks.CITY.get(id).get(), new Item.Properties())));
+        }
         for (long value : Money.NOTE_VALUES) {
             NOTES.put(value, ITEMS.register("billete_" + value,
                     () -> new CashBlockItem(ModBlocks.NOTE_BLOCKS.get(value).get(), new Item.Properties().stacksTo(64), value)));

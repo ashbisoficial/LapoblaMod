@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/letrero_se_vende"
+    },
+    "facing=east": {
+      "model": "lapobla:block/letrero_se_vende",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/letrero_se_vende",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/letrero_se_vende",
+      "y": 270
+    }
+  }
+}

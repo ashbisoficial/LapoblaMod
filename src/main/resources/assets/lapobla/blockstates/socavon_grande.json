@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/socavon_grande"
+    },
+    "facing=east": {
+      "model": "lapobla:block/socavon_grande",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/socavon_grande",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/socavon_grande",
+      "y": 270
+    }
+  }
+}

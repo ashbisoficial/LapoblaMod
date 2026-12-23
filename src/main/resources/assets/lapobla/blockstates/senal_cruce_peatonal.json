@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/senal_cruce_peatonal"
+    },
+    "facing=east": {
+      "model": "lapobla:block/senal_cruce_peatonal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/senal_cruce_peatonal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/senal_cruce_peatonal",
+      "y": 270
+    }
+  }
+}

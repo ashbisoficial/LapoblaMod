@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/senal_zona_escolar"
+    },
+    "facing=east": {
+      "model": "lapobla:block/senal_zona_escolar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/senal_zona_escolar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/senal_zona_escolar",
+      "y": 270
+    }
+  }
+}

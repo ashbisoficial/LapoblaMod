@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/senal_sin_salida"
+    },
+    "facing=east": {
+      "model": "lapobla:block/senal_sin_salida",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/senal_sin_salida",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/senal_sin_salida",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/letrero_farmacia"
+    },
+    "facing=east": {
+      "model": "lapobla:block/letrero_farmacia",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/letrero_farmacia",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/letrero_farmacia",
+      "y": 270
+    }
+  }
+}

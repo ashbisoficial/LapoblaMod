@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lapobla:block/tapa_alcantarilla"
+    },
+    "facing=east": {
+      "model": "lapobla:block/tapa_alcantarilla",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lapobla:block/tapa_alcantarilla",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lapobla:block/tapa_alcantarilla",
+      "y": 270
+    }
+  }
+}

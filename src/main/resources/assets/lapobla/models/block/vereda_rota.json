@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "lapobla:block/vereda_rota",
+    "side": "lapobla:block/vereda_lado",
+    "bottom": "lapobla:block/vereda_lado"
+  }
+}
