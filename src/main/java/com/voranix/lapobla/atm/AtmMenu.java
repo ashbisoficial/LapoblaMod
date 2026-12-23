@@ -40,14 +40,11 @@ public class AtmMenu extends ChestMenu {
     private static final int SLOT_BALANCE = 4;
     private static final int[] WITHDRAW_SLOTS = {10, 11, 12, 13, 14, 15};
     private static final long[] WITHDRAW_AMOUNTS = {1, 10, 100, 1_000, 10_000, 100_000};
-    private static final int[] DEPOSIT_SLOTS = {19, 20, 21};
+    private static final int[] DEPOSIT_SLOTS = {28, 29, 30};
     private static final long[] DEPOSIT_AMOUNTS = {100, 1_000, 10_000};
-    private static final int SLOT_DEPOSIT_ALL = 23;
-    private static final int SLOT_CLOSE = 25;
-    private static final int SLOT_MODE = 16;
-
-    /** false = retira monedas; true = retira billetes (1.000 a 20.000) y un fajo de 20.000. */
-    private boolean billMode = false;
+    private static final int SLOT_DEPOSIT_ALL = 32;
+    private static final int SLOT_CLOSE = 34;
+    private static final int[] NOTE_SLOTS = {19, 20, 21, 22, 23, 24};
 
     private final ServerPlayer player;
     private final ServerLevel level;
@@ -55,11 +52,11 @@ public class AtmMenu extends ChestMenu {
     private final SimpleContainer buttons;
 
     public AtmMenu(int id, Inventory inventory, ServerLevel level, BlockPos lowerPos) {
-        this(id, inventory, level, lowerPos, new SimpleContainer(27));
+        this(id, inventory, level, lowerPos, new SimpleContainer(36));
     }
 
     private AtmMenu(int id, Inventory inventory, ServerLevel level, BlockPos lowerPos, SimpleContainer buttons) {
-        super(MenuType.GENERIC_9x3, id, inventory, buttons, 3);
+        super(MenuType.GENERIC_9x4, id, inventory, buttons, 4);
         this.player = (ServerPlayer) inventory.player;
         this.level = level;
         this.pos = lowerPos;
@@ -70,28 +67,22 @@ public class AtmMenu extends ChestMenu {
     // ----------------------------------------------------------------------------- botones
 
     private void build() {
-        for (int i = 0; i < 27; i++) {
+        for (int i = 0; i < 36; i++) {
             buttons.setItem(i, named(Items.GRAY_STAINED_GLASS_PANE, " ", ChatFormatting.DARK_GRAY));
         }
-        if (!billMode) {
-            Coin[] coins = Coin.values();
-            for (int i = 0; i < WITHDRAW_SLOTS.length; i++) {
-                buttons.setItem(WITHDRAW_SLOTS[i], named(iconOf(coins[i]), "Retirar " + Money.pesos(WITHDRAW_AMOUNTS[i]),
-                        ChatFormatting.GOLD, "Pasa saldo del banco a monedas."));
-            }
-        } else {
-            for (int i = 0; i < Money.NOTE_VALUES.length; i++) {
-                long v = Money.NOTE_VALUES[i];
-                buttons.setItem(WITHDRAW_SLOTS[i], named(ModItems.NOTES.get(v).get(), "Retirar billete de " + Money.pesos(v),
-                        ChatFormatting.GREEN, "Pasa saldo del banco a un billete."));
-            }
-            long v = Money.NOTE_VALUES[Money.NOTE_VALUES.length - 1];
-            buttons.setItem(WITHDRAW_SLOTS[5], named(ModItems.BUNDLES.get(v).get(), "Retirar fajo de " + Money.pesos(v * 10),
-                    ChatFormatting.GREEN, "10 billetes de " + Money.pesos(v) + "."));
+        Coin[] coins = Coin.values();
+        for (int i = 0; i < WITHDRAW_SLOTS.length; i++) {
+            buttons.setItem(WITHDRAW_SLOTS[i], named(iconOf(coins[i]), "Retirar " + Money.pesos(WITHDRAW_AMOUNTS[i]) + " en moneda",
+                    ChatFormatting.GOLD, "Pasa saldo del banco a monedas."));
         }
-        buttons.setItem(SLOT_MODE, named(billMode ? Items.GOLD_NUGGET : Items.PAPER,
-                billMode ? "Retirando en billetes (clic: cambiar a monedas)" : "Retirando en monedas (clic: cambiar a billetes)",
-                ChatFormatting.YELLOW));
+        for (int i = 0; i < Money.NOTE_VALUES.length; i++) {
+            long v = Money.NOTE_VALUES[i];
+            buttons.setItem(NOTE_SLOTS[i], named(ModItems.NOTES.get(v).get(), "Retirar billete de " + Money.pesos(v),
+                    ChatFormatting.GREEN, "Pasa saldo del banco a un billete."));
+        }
+        long top = Money.NOTE_VALUES[Money.NOTE_VALUES.length - 1];
+        buttons.setItem(NOTE_SLOTS[5], named(ModItems.BUNDLES.get(top).get(), "Retirar fajo de " + Money.pesos(top * 10),
+                ChatFormatting.GREEN, "10 billetes de " + Money.pesos(top) + "."));
         for (int i = 0; i < DEPOSIT_SLOTS.length; i++) {
             buttons.setItem(DEPOSIT_SLOTS[i], named(Items.PAPER, "Depositar " + Money.pesos(DEPOSIT_AMOUNTS[i]),
                     ChatFormatting.GREEN, "Pasa efectivo al banco."));
@@ -132,7 +123,7 @@ public class AtmMenu extends ChestMenu {
 
     @Override
     public void clicked(int slotId, int button, ClickType type, Player clicker) {
-        if (slotId >= 0 && slotId < 27) {
+        if (slotId >= 0 && slotId < 36) {
             if (type == ClickType.PICKUP || type == ClickType.QUICK_MOVE) {
                 handle(slotId);
             }
@@ -148,24 +139,22 @@ public class AtmMenu extends ChestMenu {
         BankOps.Result result = null;
         for (int i = 0; i < WITHDRAW_SLOTS.length; i++) {
             if (slot == WITHDRAW_SLOTS[i]) {
-                if (!billMode) {
-                    result = BankOps.withdraw(player, WITHDRAW_AMOUNTS[i]);
-                } else if (i < Money.NOTE_VALUES.length) {
-                    long v = Money.NOTE_VALUES[i];
-                    result = BankOps.withdrawItem(player, ModItems.NOTES.get(v).get(), v, 1);
-                } else {
-                    long v = Money.NOTE_VALUES[Money.NOTE_VALUES.length - 1];
-                    result = BankOps.withdrawItem(player, ModItems.BUNDLES.get(v).get(), v * 10, 1);
-                }
+                result = BankOps.withdraw(player, WITHDRAW_AMOUNTS[i]);
                 if (result.ok()) {
                     AtmBlock.startDispensing(level, pos);
                 }
             }
         }
-        if (slot == SLOT_MODE) {
-            billMode = !billMode;
-            build();
-            return;
+        for (int i = 0; i < NOTE_SLOTS.length; i++) {
+            if (slot == NOTE_SLOTS[i]) {
+                long top = Money.NOTE_VALUES[Money.NOTE_VALUES.length - 1];
+                result = i < Money.NOTE_VALUES.length
+                        ? BankOps.withdrawItem(player, ModItems.NOTES.get(Money.NOTE_VALUES[i]).get(), Money.NOTE_VALUES[i], 1)
+                        : BankOps.withdrawItem(player, ModItems.BUNDLES.get(top).get(), top * 10, 1);
+                if (result.ok()) {
+                    AtmBlock.startDispensing(level, pos);
+                }
+            }
         }
         for (int i = 0; i < DEPOSIT_SLOTS.length; i++) {
             if (slot == DEPOSIT_SLOTS[i]) {

@@ -363,8 +363,21 @@ def write_mod(root):
                 "up": {"uv": [0, 0, 16, 16], "texture": "#top"}, "down": {"uv": [0, 0, 16, 16], "texture": "#top"},
                 "north": {"uv": [0, 0, 16, 4], "texture": "#side"}, "south": {"uv": [0, 0, 16, 4], "texture": "#side"},
                 "east": {"uv": [0, 0, 16, 4], "texture": "#side"}, "west": {"uv": [0, 0, 16, 4], "texture": "#side"}}}]})
+        _wj(f"{mod}/item/{n}.json", {
+            "textures": {"note": f"lapobla:block/{n}", "particle": f"lapobla:block/{n}"},
+            "elements": [{"from": [0, 4, 7.5], "to": [16, 12, 8.5], "faces": {
+                "north": {"uv": [0, 0, 16, 8], "texture": "#note"}, "south": {"uv": [16, 0, 0, 8], "texture": "#note"}}}],
+            "display": {
+                "gui": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+                "ground": {"rotation": [90, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+                "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]},
+                "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+                "firstperson_righthand": {"rotation": [0, -90, 0], "translation": [1, 2, 0], "scale": [0.8, 0.8, 0.8]}}})
+        _wj(f"{mod}/item/{f}.json", {"parent": f"lapobla:block/{f}", "display": {
+            "gui": {"rotation": [30, 225, 0], "scale": [1.4, 1.4, 1.4]},
+            "ground": {"scale": [0.5, 0.5, 0.5]}, "fixed": {"scale": [1.2, 1.2, 1.2]},
+            "thirdperson_righthand": {"scale": [0.5, 0.5, 0.5]}, "firstperson_righthand": {"scale": [0.6, 0.6, 0.6]}}})
         for nm in (n, f):
-            _wj(f"{mod}/item/{nm}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"lapobla:item/{nm}"}})
             variants = {f"facing={fc}": ({"model": f"lapobla:block/{nm}", "y": y} if y else {"model": f"lapobla:block/{nm}"})
                         for fc, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}
             _wj(f"{root}/assets/lapobla/blockstates/{nm}.json", {"variants": variants})
