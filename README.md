@@ -69,3 +69,15 @@ Los comandos de `admin` piden permiso de operador (nivel 2).
 - El cajero tiene un botón para retirar en **billetes** en vez de monedas (1.000 … 20.000 y un fajo de 20.000).
 - Texturas y modelos: `python3 -I tools/gen_money.py --mod`.
 - Pendiente: límite o desaparición de plata tirada por zona, y monedas sueltas colocables como bloque.
+
+## Adicción
+
+Sistema genérico: sirve con cualquier mod de drogas (por ejemplo Bad Habits). El staff marca qué items son sustancia:
+
+- `/adiccion sustancia agregar <potencia 1-100>` con el item en la mano (o con el id al final). Quitar: `/adiccion sustancia quitar`. Lista: `/adiccion sustancia lista`.
+- Cada vez que un jugador termina de usar ese item (comer, beber, fumar) sube su dependencia (0-100). Desde 20 es adicto.
+- Sin dosis por medio día de juego entra en abstinencia (debilidad, lentitud, fatiga, náuseas si es grave). Otra dosis la alivia. Limpio, el nivel baja 5 por día de juego.
+- 5 dosis seguidas en menos de un minuto: sobredosis (malestar, no mata).
+- Jugador: `/adiccion estado`, `/adiccion tratamiento` (cuesta $50.000 pesos del banco y lo deja limpio).
+- Staff: `/adiccion admin ver|poner|limpiar <jugador>`.
+- Pendiente: conectar con la policía (consumo/porte) cuando exista ese módulo.
