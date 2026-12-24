@@ -4,5 +4,5 @@
   "package": "com.voranix.lapobla.phone.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["PhoneCurrencyManagerMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": { "defaultRequire": 0 }
 }
