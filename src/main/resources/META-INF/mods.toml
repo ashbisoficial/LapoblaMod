@@ -30,3 +30,11 @@ mandatory=true
 versionRange="[0.1.0,)"
 ordering="AFTER"
 side="BOTH"
+
+# Opcional: telefono MRPhone. Si esta instalado, su app Banco usa el banco de La Pobla.
+[[dependencies.${mod_id}]]
+modId="newphone"
+mandatory=false
+versionRange="[0.9.4-beta,0.10)"
+ordering="AFTER"
+side="BOTH"

@@ -44,11 +44,20 @@ minecraft {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+repositories {
+    maven { url 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { url 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     // voranixmod NO se compila contra este proyecto: solo lo necesitamos en tiempo de ejecucion.
     // Las monedas se buscan por ID de item (ver economy/Coin.java), asi que cambiar su codigo
     // interno no rompe La Pobla mientras los IDs sigan iguales.
+
+    // Telefono MRPhone 0.9.4 beta: solo para compilar el conector del banco. No se empaqueta.
+    compileOnly 'curse.maven:mikasrevs-phone-2-1656896:9038864'
+    compileOnly 'org.spongepowered:mixin:0.8.5'
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -75,6 +84,7 @@ tasks.named('processResources', ProcessResources).configure {
 tasks.named('jar', Jar).configure {
     manifest {
         attributes([
+                'MixinConfigs'            : 'lapobla.mixins.json',
                 'Specification-Title'     : mod_id,
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1',
