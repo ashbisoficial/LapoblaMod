@@ -25,11 +25,20 @@ public final class PhoneItems {
         return ForgeRegistries.ITEMS.containsKey(id) ? ForgeRegistries.ITEMS.getValue(id) : null;
     }
 
+    /** El namespace real puede no ser "newphone": vale cualquier mod con phone/mikas en el id, o items con "phone" en el nombre. */
+    public static boolean isPhoneId(ResourceLocation id) {
+        String ns = id.getNamespace();
+        if ("minecraft".equals(ns) || "lapobla".equals(ns)) {
+            return false;
+        }
+        return MOD.equals(ns) || ns.contains("phone") || ns.contains("mikas") || id.getPath().contains("phone");
+    }
+
     /** Todos los items registrados por newphone, ordenados por id. */
     public static List<Item> allOfMod() {
         List<Item> out = new ArrayList<>();
         for (ResourceLocation id : ForgeRegistries.ITEMS.getKeys()) {
-            if (MOD.equals(id.getNamespace())) {
+            if (isPhoneId(id)) {
                 out.add(ForgeRegistries.ITEMS.getValue(id));
             }
         }
@@ -47,6 +56,11 @@ public final class PhoneItems {
         Item known = find(PHONE);
         if (known != null) {
             return List.of(known);
+        }
+        for (Item i : allOfMod()) {
+            if (has(i, "mikasrevs")) {
+                return List.of(i);
+            }
         }
         List<Item> out = new ArrayList<>();
         for (Item i : allOfMod()) {

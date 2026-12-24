@@ -60,7 +60,7 @@ public final class PhoneCommands {
     private static int ids(CommandContext<CommandSourceStack> ctx) {
         java.util.List<Item> all = PhoneItems.allOfMod();
         if (all.isEmpty()) {
-            ctx.getSource().sendFailure(Component.literal("No hay ítems del namespace newphone: MRPhone no está cargado."));
+            ctx.getSource().sendFailure(Component.literal("No encontré ítems de teléfono (namespace con phone/mikas). Mods cargados: " + net.minecraftforge.fml.ModList.get().getMods().stream().map(m -> m.getModId()).filter(m -> m.contains("phone") || m.contains("mikas")).toList()));
             return 0;
         }
         for (Item i : all) {
