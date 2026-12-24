@@ -22,6 +22,27 @@ public class BankData extends SavedData {
 
     private final Map<UUID, Long> balances = new HashMap<>();
 
+    /** Ultimos movimientos por cuenta, del mas nuevo al mas antiguo. */
+    public static final int HISTORY_SIZE = 20;
+    private final Map<UUID, java.util.ArrayDeque<Movement>> history = new HashMap<>();
+
+    public record Movement(long time, long amount, String label) {
+    }
+
+    public java.util.List<Movement> history(UUID id) {
+        var list = history.get(id);
+        return list == null ? java.util.List.of() : java.util.List.copyOf(list);
+    }
+
+    private void note(UUID id, long amount, String label) {
+        var list = history.computeIfAbsent(id, k -> new java.util.ArrayDeque<>());
+        list.addFirst(new Movement(System.currentTimeMillis(), amount, label));
+        while (list.size() > HISTORY_SIZE) {
+            list.removeLast();
+        }
+        setDirty();
+    }
+
     public static BankData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(BankData::load, BankData::new, NAME);
     }
@@ -32,7 +53,14 @@ public class BankData extends SavedData {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
             try {
-                data.balances.put(UUID.fromString(entry.getString("id")), Math.max(0L, entry.getLong("balance")));
+                UUID id = UUID.fromString(entry.getString("id"));
+                data.balances.put(id, Math.max(0L, entry.getLong("balance")));
+                ListTag moves = entry.getList("history", Tag.TAG_COMPOUND);
+                for (int j = 0; j < moves.size() && j < HISTORY_SIZE; j++) {
+                    CompoundTag m = moves.getCompound(j);
+                    data.history.computeIfAbsent(id, k -> new java.util.ArrayDeque<>())
+                            .addLast(new Movement(m.getLong("time"), m.getLong("amount"), m.getString("label")));
+                }
             } catch (IllegalArgumentException ignored) {
                 // cuenta con UUID corrupto: se omite
             }
@@ -47,6 +75,15 @@ public class BankData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putString("id", e.getKey().toString());
             entry.putLong("balance", e.getValue());
+            ListTag moves = new ListTag();
+            for (Movement movement : history(e.getKey())) {
+                CompoundTag m = new CompoundTag();
+                m.putLong("time", movement.time());
+                m.putLong("amount", movement.amount());
+                m.putString("label", movement.label());
+                moves.add(m);
+            }
+            entry.put("history", moves);
             list.add(entry);
         }
         tag.put("accounts", list);
@@ -59,6 +96,14 @@ public class BankData extends SavedData {
 
     /** Suma saldo. Devuelve {@code false} si superaria el tope. */
     public boolean deposit(UUID id, long amount) {
+        boolean done = add(id, amount);
+        if (done && amount > 0) {
+            note(id, amount, "Abono");
+        }
+        return done;
+    }
+
+    private boolean add(UUID id, long amount) {
         long next = balance(id) + amount;
         if (amount < 0 || next > MAX_BALANCE) {
             return false;
@@ -70,6 +115,14 @@ public class BankData extends SavedData {
 
     /** Resta saldo. Devuelve {@code false} (sin tocar nada) si no alcanza. */
     public boolean withdraw(UUID id, long amount) {
+        boolean done = take(id, amount);
+        if (done && amount > 0) {
+            note(id, -amount, "Cargo");
+        }
+        return done;
+    }
+
+    private boolean take(UUID id, long amount) {
         long current = balance(id);
         if (amount < 0 || current < amount) {
             return false;
@@ -90,8 +143,10 @@ public class BankData extends SavedData {
         if (amount <= 0 || balance(from) < amount || balance(to) + amount > MAX_BALANCE) {
             return false;
         }
-        withdraw(from, amount);
-        deposit(to, amount);
+        take(from, amount);
+        add(to, amount);
+        note(from, -amount, "Transferencia enviada");
+        note(to, amount, "Transferencia recibida");
         return true;
     }
 }

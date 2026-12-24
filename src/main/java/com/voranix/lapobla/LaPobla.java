@@ -22,6 +22,7 @@ public class LaPobla {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        com.voranix.lapobla.phone.apps.AppsNetwork.register();
         LOGGER.info("La Pobla cargado");
     }
 }

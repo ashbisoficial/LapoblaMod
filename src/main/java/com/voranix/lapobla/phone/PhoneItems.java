@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class PhoneItems {
     public static final String MOD = "newphone";
-    public static final String PHONE = "mikasrevs_phone_2";
+    public static final String PHONE = "z_phone";
     public static final List<String> CASE_STYLES =
             List.of("bunny_block", "bunny_blush", "carbon_guard", "forest_leather", "midnight_cyber");
 
