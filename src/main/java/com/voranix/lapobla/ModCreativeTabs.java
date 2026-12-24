@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WALLET.get());
                 ModItems.NOTES.values().forEach(item -> output.accept(item.get()));
                 ModItems.BUNDLES.values().forEach(item -> output.accept(item.get()));
+                com.voranix.lapobla.phone.PhoneItems.all().forEach(output::accept);
             })
             .build());
 

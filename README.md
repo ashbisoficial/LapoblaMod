@@ -99,3 +99,5 @@ Todo sale de `tools/gen_city.py` (texturas, modelos, nombres y el catálogo que 
 - La app Banco del teléfono usa el banco de La Pobla (mismo saldo que el cajero y `/banco`).
 - Estilo pixelado: íconos, marcos, teléfonos y 5 carcasas espumosas (reemplazan las del mod; se ponen y sacan igual).
 - Texturas propias, generadas con `python3 -I tools/gen_phone_pixel.py <código de MRPhone>`.
+
+Con MRPhone instalado, el teléfono y sus 5 carcasas aparecen también en la pestaña **La Pobla**, y el staff puede darlos con `/telefono dar [jugador]` y `/telefono carcasas [jugador]`.
