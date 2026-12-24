@@ -25,19 +25,56 @@ public final class PhoneItems {
         return ForgeRegistries.ITEMS.containsKey(id) ? ForgeRegistries.ITEMS.getValue(id) : null;
     }
 
-    /** El telefono y sus carcasas, solo los que existan. */
-    public static List<Item> all() {
+    /** Todos los items registrados por newphone, ordenados por id. */
+    public static List<Item> allOfMod() {
         List<Item> out = new ArrayList<>();
-        Item phone = find(PHONE);
-        if (phone != null) {
-            out.add(phone);
+        for (ResourceLocation id : ForgeRegistries.ITEMS.getKeys()) {
+            if (MOD.equals(id.getNamespace())) {
+                out.add(ForgeRegistries.ITEMS.getValue(id));
+            }
         }
-        for (String style : CASE_STYLES) {
-            Item c = find(style + "_phone_case");
-            if (c != null) {
-                out.add(c);
+        out.sort(java.util.Comparator.comparing(i -> String.valueOf(ForgeRegistries.ITEMS.getKey(i))));
+        return out;
+    }
+
+    private static boolean has(Item i, String part) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(i);
+        return id != null && id.getPath().contains(part);
+    }
+
+    /** Items del telefono: ids conocidos y, si no, los de newphone que digan phone/case; si no, todos los de newphone. */
+    public static List<Item> phones() {
+        Item known = find(PHONE);
+        if (known != null) {
+            return List.of(known);
+        }
+        List<Item> out = new ArrayList<>();
+        for (Item i : allOfMod()) {
+            if (has(i, "phone") && !has(i, "case")) {
+                out.add(i);
             }
         }
         return out;
+    }
+
+    public static List<Item> cases() {
+        List<Item> out = new ArrayList<>();
+        for (Item i : allOfMod()) {
+            if (has(i, "case")) {
+                out.add(i);
+            }
+        }
+        return out;
+    }
+
+    /** El telefono y sus carcasas (o todo lo de newphone si los nombres no coinciden). */
+    public static List<Item> all() {
+        List<Item> out = new ArrayList<>(phones());
+        for (Item i : cases()) {
+            if (!out.contains(i)) {
+                out.add(i);
+            }
+        }
+        return out.isEmpty() ? allOfMod() : out;
     }
 }

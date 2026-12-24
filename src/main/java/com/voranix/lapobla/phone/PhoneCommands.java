@@ -28,6 +28,7 @@ public final class PhoneCommands {
                         .executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), false))
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> give(ctx, EntityArgument.getPlayer(ctx, "jugador"), false))))
+                .then(Commands.literal("ids").executes(PhoneCommands::ids))
                 .then(Commands.literal("carcasas")
                         .executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), true))
                         .then(Commands.argument("jugador", EntityArgument.player())
@@ -37,29 +38,35 @@ public final class PhoneCommands {
     private static int give(CommandContext<CommandSourceStack> ctx, ServerPlayer target, boolean cases)
             throws CommandSyntaxException {
         int n = 0;
-        if (cases) {
-            for (String style : PhoneItems.CASE_STYLES) {
-                Item item = PhoneItems.find(style + "_phone_case");
-                if (item != null) {
-                    Cash.giveItem(target, item, 1);
-                    n++;
-                }
-            }
-        } else {
-            Item phone = PhoneItems.find(PhoneItems.PHONE);
-            if (phone != null) {
-                Cash.giveItem(target, phone, 1);
-                n = 1;
-            }
+        java.util.List<Item> list = cases ? PhoneItems.cases() : PhoneItems.phones();
+        if (list.isEmpty()) {
+            list = PhoneItems.allOfMod();
+        }
+        for (Item item : list) {
+            Cash.giveItem(target, item, 1);
+            n++;
         }
         if (n == 0) {
             ctx.getSource().sendFailure(Component.literal(
-                    "No encontré esos items de MRPhone. ¿Está instalado MikasRevs Phone 2 (newphone)?"));
+                    "No hay ningún ítem del mod newphone registrado. ¿Está instalado MikasRevs Phone 2 en el servidor? Usa /telefono ids para ver qué hay."));
             return 0;
         }
         int count = n;
         ctx.getSource().sendSuccess(() -> Component.literal("Entregado a " + target.getGameProfile().getName()
-                + ": " + count + (cases ? " carcasas." : " teléfono.")), true);
+                + ": " + count + " ítem(s) de MRPhone."), true);
         return n;
+    }
+
+    private static int ids(CommandContext<CommandSourceStack> ctx) {
+        java.util.List<Item> all = PhoneItems.allOfMod();
+        if (all.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal("No hay ítems del namespace newphone: MRPhone no está cargado."));
+            return 0;
+        }
+        for (Item i : all) {
+            ctx.getSource().sendSuccess(() -> Component.literal(String.valueOf(
+                    net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(i))), false);
+        }
+        return all.size();
     }
 }
