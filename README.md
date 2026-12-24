@@ -93,3 +93,9 @@ Pestaña creativa **La Pobla - Ciudad**, 83 bloques:
 - **Mobiliario:** cono, valla de obra, basurero, grifo, poste, luminaria (da luz), banca.
 
 Todo sale de `tools/gen_city.py` (texturas, modelos, nombres y el catálogo que lee el mod). Para agregar un bloque se suma a ese script y se vuelve a correr.
+
+## Teléfono (MRPhone 0.9.4 beta, opcional)
+
+- La app Banco del teléfono usa el banco de La Pobla (mismo saldo que el cajero y `/banco`).
+- Estilo pixelado: íconos, marcos, teléfonos y 5 carcasas espumosas (reemplazan las del mod; se ponen y sacan igual).
+- Texturas propias, generadas con `python3 -I tools/gen_phone_pixel.py <código de MRPhone>`.
