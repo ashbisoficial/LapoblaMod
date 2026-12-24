@@ -4,6 +4,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.voranix.lapobla.LaPobla;
 import com.voranix.lapobla.economy.Cash;
+import com.voranix.lapobla.phone.lock.PhoneLock;
+import com.voranix.lapobla.phone.lock.PhoneLockData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -23,13 +25,20 @@ public final class PhoneCommands {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("telefono")
-                .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("clave")
+                        .then(Commands.argument("numeros", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(PhoneCommands::setKey)))
+                .then(Commands.literal("liberar")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(PhoneCommands::release))
                 .then(Commands.literal("dar")
+                        .requires(src -> src.hasPermission(2))
                         .executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), false))
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> give(ctx, EntityArgument.getPlayer(ctx, "jugador"), false))))
-                .then(Commands.literal("ids").executes(PhoneCommands::ids))
+                .then(Commands.literal("ids").requires(src -> src.hasPermission(2)).executes(PhoneCommands::ids))
                 .then(Commands.literal("carcasas")
+                        .requires(src -> src.hasPermission(2))
                         .executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), true))
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> give(ctx, EntityArgument.getPlayer(ctx, "jugador"), true)))));
@@ -43,7 +52,15 @@ public final class PhoneCommands {
             list = PhoneItems.allOfMod();
         }
         for (Item item : list) {
-            Cash.giveItem(target, item, 1);
+            var stack = new net.minecraft.world.item.ItemStack(item);
+            if (PhoneLock.isPhone(stack)) {
+                PhoneLock.claim(stack, target); // el telefono entregado ya es de quien lo recibe
+                if (!target.getInventory().add(stack)) {
+                    target.drop(stack, false);
+                }
+            } else {
+                Cash.giveItem(target, item, 1);
+            }
             n++;
         }
         if (n == 0) {
@@ -55,6 +72,29 @@ public final class PhoneCommands {
         ctx.getSource().sendSuccess(() -> Component.literal("Entregado a " + target.getGameProfile().getName()
                 + ": " + count + " ítem(s) de MRPhone."), true);
         return n;
+    }
+
+    private static int setKey(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        String key = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "numeros");
+        if (!key.matches("[0-9]{4,8}")) {
+            ctx.getSource().sendFailure(Component.literal("La clave son de 4 a 8 números."));
+            return 0;
+        }
+        PhoneLockData.get(player.server).set(player.getUUID(), key);
+        ctx.getSource().sendSuccess(() -> Component.literal("Clave del teléfono guardada."), false);
+        return 1;
+    }
+
+    private static int release(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        var stack = ctx.getSource().getPlayerOrException().getMainHandItem();
+        if (!PhoneLock.isPhone(stack)) {
+            ctx.getSource().sendFailure(Component.literal("Sostén el teléfono en la mano."));
+            return 0;
+        }
+        PhoneLock.release(stack);
+        ctx.getSource().sendSuccess(() -> Component.literal("Teléfono liberado: será del próximo que lo use."), true);
+        return 1;
     }
 
     private static int ids(CommandContext<CommandSourceStack> ctx) {
