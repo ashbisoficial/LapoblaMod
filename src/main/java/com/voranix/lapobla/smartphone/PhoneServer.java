@@ -39,6 +39,55 @@ public final class PhoneServer {
     private PhoneServer() {
     }
 
+    /** Jugador -> id del telefono que desbloqueo (se borra al cerrar la pantalla, al bloquear o al salir). */
+    private static final Map<UUID, String> UNLOCKED = new HashMap<>();
+    /** Jugador -> {intentos fallidos, bloqueado hasta (ms)}. */
+    private static final Map<UUID, long[]> FAILS = new HashMap<>();
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        UNLOCKED.remove(e.getEntity().getUUID());
+    }
+
+    private static CompoundTag lockedState(ItemStack ph) {
+        CompoundTag t = new CompoundTag();
+        t.putBoolean("locked", true);
+        t.putString("lockType", PhoneItem.lockType(ph));
+        t.putInt("lockLen", PhoneItem.lockLen(ph));
+        t.putString("case", PhoneCase.of(ph).id);
+        return t;
+    }
+
+    /** true si se puede seguir; si el telefono esta bloqueado responde y devuelve false. */
+    private static boolean gate(ServerPlayer p, PhoneData d, String action, CompoundTag a) {
+        ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
+        if (action.equals("close")) { UNLOCKED.remove(p.getUUID()); return false; }
+        if (!PhoneItem.hasLock(ph)) return true;
+        String id = PhoneItem.phoneId(ph);
+        if (action.equals("relock")) { UNLOCKED.remove(p.getUUID()); PhoneNet.sendState(p, lockedState(ph)); return false; }
+        if (id.equals(UNLOCKED.get(p.getUUID()))) return true;
+        CompoundTag st = lockedState(ph);
+        if (action.equals("unlock")) {
+            long now = System.currentTimeMillis();
+            long[] f = FAILS.computeIfAbsent(p.getUUID(), k -> new long[2]);
+            if (f[1] > now) {
+                PhoneNet.sendState(p, withToast(st, "Demasiados intentos. Espera " + ((f[1] - now) / 1000 + 1) + " s.", false));
+            } else if (PhoneItem.checkCode(ph, a.getString("code"))) {
+                f[0] = 0;
+                UNLOCKED.put(p.getUUID(), id);
+                PhoneNet.sendState(p, withToast(state(p, d, ""), "Desbloqueado.", true));
+            } else {
+                f[0]++;
+                String msg = "Código incorrecto.";
+                if (f[0] >= 5) { f[0] = 0; f[1] = now + 30_000L; msg = "Código incorrecto. Bloqueado por 30 s."; p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1f, 1f); }
+                PhoneNet.sendState(p, withToast(st, msg, false));
+            }
+            return false;
+        }
+        PhoneNet.sendState(p, st);
+        return false;
+    }
+
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp) {
@@ -66,6 +115,7 @@ public final class PhoneServer {
     public static void handle(ServerPlayer p, String action, CompoundTag a) {
         PhoneData d = PhoneData.get(p.server);
         d.names.put(p.getUUID(), p.getGameProfile().getName());
+        if (!gate(p, d, action, a)) return;
         String toast = null;
         boolean ok = true;
         boolean full = PhoneItem.isFull(p.getItemInHand(PhoneItem.holding(p)));
@@ -80,6 +130,30 @@ public final class PhoneServer {
                     if (full) { ok = false; toast = "Tu teléfono ya es completo."; }
                     else if (!BankData.get(p.server).withdraw(p.getUUID(), d.price("upgrade"))) { ok = false; toast = "Saldo insuficiente. Cuesta " + Money.pesos(d.price("upgrade")) + "."; }
                     else { PhoneItem.setFull(ph); toast = "Teléfono mejorado: ahora tiene todas las apps."; }
+                }
+                case "lock_set" -> {
+                    ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
+                    String type = a.getString("type"), code = a.getString("code");
+                    boolean valid = false;
+                    if (type.equals("pin")) valid = code.matches("\\d{4,6}");
+                    else if (type.equals("pattern") && code.matches("[0-8](-[0-8]){3,8}")) {
+                        valid = new HashSet<>(Arrays.asList(code.split("-"))).size() == code.split("-").length;
+                    }
+                    if (!valid) { toast = "Código no válido."; ok = false; }
+                    else {
+                        String id = PhoneItem.phoneId(ph);
+                        ph.getTag().putString(PhoneItem.LOCK_TYPE, type);
+                        ph.getTag().putString(PhoneItem.LOCK_CODE, PhoneItem.hash(code, id));
+                        ph.getTag().putInt(PhoneItem.LOCK_LEN, type.equals("pin") ? code.length() : 0);
+                        UNLOCKED.put(p.getUUID(), id);
+                        toast = type.equals("pin") ? "PIN guardado." : "Patrón guardado.";
+                    }
+                }
+                case "lock_clear" -> {
+                    ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
+                    if (ph.hasTag()) { ph.getTag().remove(PhoneItem.LOCK_TYPE); ph.getTag().remove(PhoneItem.LOCK_CODE); ph.getTag().remove(PhoneItem.LOCK_LEN); }
+                    UNLOCKED.remove(p.getUUID());
+                    toast = "Bloqueo quitado.";
                 }
                 case "deposit" -> {
                     var r = BankOps.deposit(p, a.getLong("amount") <= 0 ? -1 : a.getLong("amount"));
@@ -339,6 +413,8 @@ public final class PhoneServer {
         t.putString("case", PhoneCase.of(p.getItemInHand(h)).id);
         t.putBoolean("full", PhoneItem.isFull(p.getItemInHand(h)));
         t.putLong("upgradePrice", d.price("upgrade"));
+        t.putString("lockType", PhoneItem.hasLock(p.getItemInHand(h)) ? PhoneItem.lockType(p.getItemInHand(h)) : "");
+        t.putInt("lockLen", PhoneItem.lockLen(p.getItemInHand(h)));
         t.putLong("maxprice", d.price("maxprice"));
         t.putLong("feepct", d.price("feepct"));
         t.putInt("x", p.getBlockX()); t.putInt("y", p.getBlockY()); t.putInt("z", p.getBlockZ());

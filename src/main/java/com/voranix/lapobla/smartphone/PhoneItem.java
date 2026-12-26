@@ -21,6 +21,42 @@ public class PhoneItem extends Item {
     /** Precio de mejorar el telefono basico al completo (en pesos del banco). */
     public static final long UPGRADE_PRICE = 50_000L;
 
+    public static final String LOCK_TYPE = "LaPoblaLockType", LOCK_CODE = "LaPoblaLockCode", LOCK_LEN = "LaPoblaLockLen", ID_TAG = "LaPoblaId";
+
+    public static String lockType(ItemStack s) {
+        return s.hasTag() ? s.getTag().getString(LOCK_TYPE) : "";
+    }
+
+    public static boolean hasLock(ItemStack s) {
+        return !lockType(s).isEmpty() && s.getTag().getString(LOCK_CODE).length() > 0;
+    }
+
+    public static int lockLen(ItemStack s) {
+        return s.hasTag() ? s.getTag().getInt(LOCK_LEN) : 0;
+    }
+
+    public static String phoneId(ItemStack s) {
+        net.minecraft.nbt.CompoundTag t = s.getOrCreateTag();
+        if (!t.contains(ID_TAG)) t.putString(ID_TAG, java.util.UUID.randomUUID().toString());
+        return t.getString(ID_TAG);
+    }
+
+    public static String hash(String code, String id) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] b = md.digest((id + "|" + code).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte x : b) sb.append(String.format("%02x", x));
+            return sb.toString();
+        } catch (Exception e) {
+            return id + code;
+        }
+    }
+
+    public static boolean checkCode(ItemStack s, String code) {
+        return hasLock(s) && hash(code, phoneId(s)).equals(s.getTag().getString(LOCK_CODE));
+    }
+
     public static boolean isFull(ItemStack stack) {
         return stack.hasTag() && stack.getTag().getBoolean(TIER_TAG);
     }

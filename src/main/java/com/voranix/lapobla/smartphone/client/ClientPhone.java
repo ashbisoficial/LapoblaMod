@@ -28,6 +28,7 @@ public final class ClientPhone {
     }
 
     public static void open() {
+        state = new CompoundTag();
         Minecraft.getInstance().setScreen(new PhoneScreen());
         send("sync", new CompoundTag());
     }

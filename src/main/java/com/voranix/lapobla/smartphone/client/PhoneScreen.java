@@ -24,7 +24,7 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -75,14 +75,22 @@ public class PhoneScreen extends Screen {
     // --- fondos de pantalla ---
     private record Wall(String name, int c1, int c2) {}
     private static final Wall[] WALLS = {
-            new Wall("Noche", 0x1a2350, 0x3a1d5c), new Wall("Atardecer", 0xF7971E, 0xC2185B), new Wall("Océano", 0x0f4c81, 0x1fa2a6),
+            new Wall("Mundo", 0, 0), new Wall("Noche", 0x1a2350, 0x3a1d5c), new Wall("Atardecer", 0xF7971E, 0xC2185B), new Wall("Océano", 0x0f4c81, 0x1fa2a6),
             new Wall("Bosque", 0x0f3d26, 0x3f9b5f), new Wall("Chicle", 0xff9acb, 0x9b5de5), new Wall("Grafito", 0x2a2d35, 0x0b0c0f),
             new Wall("Aurora", 0x00c9a7, 0x4b2a85), new Wall("Cereza", 0x7a0f2b, 0xe0405a), new Wall("Cielo", 0x5aa9ff, 0xcfe8ff),
             new Wall("Voranix", 0x050505, 0x181826)};
 
     // --- estado de pantalla de bloqueo / inicio ---
     private boolean locked;
-    private String pinEntry = "";
+    private int lockStage;               // 0 = pantalla con widgets, 1 = ingresar codigo
+    private boolean unlockWait, pendingSettings;
+    private String secret = "";          // PIN que se esta escribiendo
+    private final List<Integer> pat = new ArrayList<>();
+    private boolean patDown;
+    private double patMx, patMy;
+    private String setType = "pin", firstEntry = "";
+    private int setStage;
+    private Double oldGamma;
     private int homePage, homePages = 1;
     private float slide;
     private boolean pressing;
@@ -184,13 +192,22 @@ public class PhoneScreen extends Screen {
             case EVENTS -> { box("a", cx, top, cw, "Fecha (ej. 25/12 20:00)", 20); box("b", cx, top + 18, cw, "Qué es", 80); }
             case GPS -> box("a", cx, top + 30, cw, "Nombre del lugar", 30);
             case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
-            case SETTINGS -> box("pin", cx, top + 124, cw, "PIN nuevo (4 números)", 4).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
     }
 
     public void onState() {
         CompoundTag s = st();
+        if (s.getBoolean("locked")) {
+            if (!locked) lockStage = 0;
+            locked = true;
+        } else if (unlockWait) {
+            locked = false;
+            unlockWait = false;
+            lockStage = 0;
+            secret = "";
+            if (pendingSettings) { pendingSettings = false; go(Page.LOCKSET); }
+        }
         if (s.contains("toast")) {
             toast = s.getString("toast");
             toastOk = s.getBoolean("toastOk");
@@ -295,13 +312,12 @@ public class PhoneScreen extends Screen {
         clipTop = Integer.MIN_VALUE;
         clipBottom = Integer.MAX_VALUE;
         PhoneCase pc = PhoneCase.of(st().getString("case"));
-        // cuerpo del telefono: carcasa redondeada, botones laterales, pantalla con esquinas y notch
-        rrect(g, px - 6, py - 6, px + W + 6, py + H + 6, 18, argb(pc.accent));
-        rrect(g, px - 5, py - 5, px + W + 5, py + H + 5, 17, argb(pc.body));
+        // cuerpo del telefono: marco redondeado (hueco para que se vea el mundo a traves de la pantalla), botones laterales
+        band(g, px - 6, py - 6, px + W + 6, py + H + 6, 18, px - 5, py - 5, px + W + 5, py + H + 5, 17, argb(pc.accent));
+        band(g, px - 5, py - 5, px + W + 5, py + H + 5, 17, px, py, px + W, py + H, 13, argb(pc.body));
         g.fill(px - 8, py + 50, px - 6, py + 64, argb(pc.accent));
         g.fill(px - 8, py + 70, px - 6, py + 84, argb(pc.accent));
         g.fill(px + W + 6, py + 62, px + W + 8, py + 86, argb(pc.accent));
-        rrect(g, px, py, px + W, py + H, 13, 0xFF000000);
         if (locked || page == Page.HOME) {
             drawWallpaper(g);
         } else {
@@ -346,6 +362,7 @@ public class PhoneScreen extends Screen {
             case SHOP -> drawShop(g, mx, my);
             case ADMIN -> drawAdmin(g, mx, my);
             case SETTINGS -> drawSettings(g, mx, my);
+            case LOCKSET -> drawLockSet(g, mx, my);
             case CALC -> drawCalc(g, mx, my);
             case CAMERA -> drawCamera(g, mx, my);
             case GALLERY -> drawGallery(g, mx, my);
@@ -365,7 +382,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void title(GuiGraphics g, String s) {
-        Page back = page == Page.CHAT ? Page.MSGS : page == Page.NEWS_POST ? Page.NEWS : Page.HOME;
+        Page back = page == Page.CHAT ? Page.MSGS : page == Page.NEWS_POST ? Page.NEWS : page == Page.LOCKSET ? Page.SETTINGS : Page.HOME;
         text(g, "<", px + 9, py + 22, 0xFF6fa8ff);
         btns.add(new Btn(px + 4, py + 16, 16, 15, "", 0, () -> { if (back == Page.HOME) peer = ""; go(back); }));
         text(g, fit(s, W - 34), px + 22, py + 22, 0xFFFFFFFF);
@@ -374,8 +391,41 @@ public class PhoneScreen extends Screen {
 
     private static final Set<Page> DOCK = Set.of(Page.MSGS, Page.BANK, Page.CONTACTS, Page.SOS);
 
+    private int inset(int y, int y1, int y2, int r) {
+        if (y < y1 || y >= y2) return -1;
+        int i = y - y1;
+        if (y >= y2 - r) i = y2 - 1 - y;
+        if (i >= r) return 0;
+        double dy = r - i - 0.5;
+        return r - (int) Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
+    }
+
+    /** Anillo entre dos rectangulos redondeados. */
+    private void band(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int ix1, int iy1, int ix2, int iy2, int ir, int color) {
+        for (int y = y1; y < y2; y++) {
+            int o = inset(y, y1, y2, r);
+            int in = inset(y, iy1, iy2, ir);
+            if (in < 0) g.fill(x1 + o, y, x2 - o, y + 1, color);
+            else { g.fill(x1 + o, y, ix1 + in, y + 1, color); g.fill(ix2 - in, y, x2 - o, y + 1, color); }
+        }
+    }
+
+    private boolean transparentWall() {
+        return (locked || page == Page.HOME) && Math.floorMod(PhonePrefs.wall, WALLS.length) == 0;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g) {
+        if (!transparentWall()) super.renderBackground(g);
+    }
+
     private void drawWallpaper(GuiGraphics g) {
         Wall w = WALLS[Math.floorMod(PhonePrefs.wall, WALLS.length)];
+        if (w.name.equals("Mundo")) {
+            // pantalla casi transparente: se ve el mundo detras, con un leve velo para leer el texto
+            rrect(g, px, py, px + W, py + H, 13, 0x40000000);
+            return;
+        }
         g.fillGradient(px, py + 12, px + W, py + H - 12, argb(w.c1), argb(w.c2));
         rrect(g, px, py, px + W, py + 14, 13, argb(w.c1));
         rrect(g, px, py + H - 14, px + W, py + H, 13, argb(w.c2));
@@ -388,80 +438,309 @@ public class PhoneScreen extends Screen {
         }
     }
 
+    private String secretType() {
+        return st().getString("lockType");
+    }
+
     private void unlock() {
         locked = false;
-        pinEntry = "";
+        lockStage = 0;
+        secret = "";
     }
 
     private void lockNow() {
+        if (!secretType().isEmpty()) ClientPhone.send("relock", new CompoundTag());
         locked = true;
-        pinEntry = "";
+        lockStage = 0;
+        secret = "";
+        pat.clear();
         page = Page.HOME;
         rebuild();
     }
 
+    /** Pasa de la pantalla de bloqueo a pedir el codigo (o abre directo si no hay codigo). */
+    private void wake() {
+        if (secretType().isEmpty()) { unlock(); return; }
+        lockStage = 1;
+        secret = "";
+        pat.clear();
+    }
+
+    private void sendUnlock(String code) {
+        CompoundTag t = new CompoundTag();
+        t.putString("code", code);
+        unlockWait = true;
+        ClientPhone.send("unlock", t);
+    }
+
+    private void toastNow(String msg, boolean ok) {
+        toast = msg;
+        toastOk = ok;
+        toastTicks = 50;
+    }
+
+    // ----- teclado y patron (sirven para desbloquear y para crear el codigo) -----
+
+    private boolean padActive() {
+        if (locked) return lockStage == 1 && secretType().equals("pattern");
+        return page == Page.LOCKSET && setType.equals("pattern");
+    }
+
+    private int patCx(int c) { return px + W / 2 + (c - 1) * 34; }
+    private int patCy(int r) { return py + 112 + r * 34; }
+
+    private int patNodeAt(double mx, double my) {
+        for (int i = 0; i < 9; i++) {
+            double dx = mx - patCx(i % 3), dy = my - patCy(i / 3);
+            if (dx * dx + dy * dy <= 15 * 15) return i;
+        }
+        return -1;
+    }
+
+    private void patAdd(int node) {
+        if (pat.contains(node)) return;
+        if (!pat.isEmpty()) {
+            int a = pat.get(pat.size() - 1), ar = a / 3, ac = a % 3, br = node / 3, bc = node % 3;
+            if ((ar + br) % 2 == 0 && (ac + bc) % 2 == 0) {
+                int mid = ((ar + br) / 2) * 3 + (ac + bc) / 2;
+                if (!pat.contains(mid)) pat.add(mid);
+            }
+        }
+        pat.add(node);
+    }
+
+    private String patCode() {
+        StringBuilder sb = new StringBuilder();
+        for (int n : pat) { if (sb.length() > 0) sb.append('-'); sb.append(n); }
+        return sb.toString();
+    }
+
+    private void patSubmit() {
+        String code = patCode();
+        boolean few = pat.size() < 4;
+        pat.clear();
+        if (few) { toastNow("Une al menos 4 puntos.", false); return; }
+        if (locked) { sendUnlock(code); return; }
+        if (setStage == 0) { firstEntry = code; setStage = 1; toastNow("Dibuja el patrón otra vez para confirmar.", true); }
+        else if (code.equals(firstEntry)) saveLock("pattern", code);
+        else { setStage = 0; firstEntry = ""; toastNow("No coinciden. Empieza de nuevo.", false); }
+    }
+
+    private void saveLock(String type, String code) {
+        CompoundTag t = new CompoundTag();
+        t.putString("type", type);
+        t.putString("code", code);
+        ClientPhone.send("lock_set", t);
+        setStage = 0; firstEntry = ""; secret = "";
+        go(Page.SETTINGS);
+    }
+
     private void padKey(String k) {
         if (k.equals("<")) {
-            if (!pinEntry.isEmpty()) pinEntry = pinEntry.substring(0, pinEntry.length() - 1);
+            if (!secret.isEmpty()) secret = secret.substring(0, secret.length() - 1);
             return;
         }
-        if (pinEntry.length() >= PhonePrefs.pin.length()) return;
-        pinEntry += k;
-        if (pinEntry.length() == PhonePrefs.pin.length()) {
-            if (pinEntry.equals(PhonePrefs.pin)) unlock();
-            else {
-                pinEntry = "";
-                toast = "PIN incorrecto";
-                toastOk = false;
-                toastTicks = 40;
+        if (k.equals("x")) {
+            if (locked) { lockStage = 0; secret = ""; } else secret = "";
+            return;
+        }
+        if (secret.length() >= 6) return;
+        secret += k;
+        if (locked && st().getInt("lockLen") > 0 && secret.length() == st().getInt("lockLen")) {
+            String code = secret;
+            secret = "";
+            sendUnlock(code);
+        }
+    }
+
+    private void padButton(GuiGraphics g, int cx, int cy, String label, int mx, int my, Runnable run) {
+        boolean hov = (mx - cx) * (mx - cx) + (my - cy) * (my - cy) <= 13 * 13;
+        rrect(g, cx - 14, cy - 14, cx + 14, cy + 14, 14, hov ? 0xAA8fb2e8 : 0x88b0c4e8);
+        rrect(g, cx - 13, cy - 13, cx + 13, cy + 13, 13, hov ? 0xEE35527f : 0xEE27406b);
+        g.pose().pushPose();
+        float sc = label.length() > 1 ? 1f : 1.4f;
+        g.pose().translate(cx - font.width(label) * sc / 2f, cy - 4 * sc, 0);
+        g.pose().scale(sc, sc, 1f);
+        text(g, label, 0, 0, 0xFFFFFFFF);
+        g.pose().popPose();
+        btns.add(new Btn(cx - 14, cy - 14, 28, 28, label, 0, run));
+    }
+
+    private void line(GuiGraphics g, double x1, double y1, double x2, double y2, int color) {
+        int n = (int) Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        for (int i = 0; i <= n; i++) {
+            int x = (int) (x1 + (x2 - x1) * i / Math.max(1, n)), y = (int) (y1 + (y2 - y1) * i / Math.max(1, n));
+            g.fill(x - 1, y - 1, x + 1, y + 1, color);
+        }
+    }
+
+    /** Dibuja el teclado de PIN o el patron segun el tipo. */
+    private void drawPad(GuiGraphics g, int mx, int my, String type, int dotsCount) {
+        if (type.equals("pattern")) {
+            for (int i = 0; i + 1 < pat.size(); i++) line(g, patCx(pat.get(i) % 3), patCy(pat.get(i) / 3), patCx(pat.get(i + 1) % 3), patCy(pat.get(i + 1) / 3), 0xFFcfe0ff);
+            if (patDown && !pat.isEmpty()) line(g, patCx(pat.get(pat.size() - 1) % 3), patCy(pat.get(pat.size() - 1) / 3), patMx, patMy, 0x88cfe0ff);
+            for (int i = 0; i < 9; i++) {
+                int x = patCx(i % 3), y = patCy(i / 3);
+                boolean on = pat.contains(i);
+                rrect(g, x - 8, y - 8, x + 8, y + 8, 8, on ? 0x66cfe0ff : 0x33FFFFFF);
+                rrect(g, x - 4, y - 4, x + 4, y + 4, 4, on ? 0xFFFFFFFF : 0xFFcfd8ee);
             }
+            return;
+        }
+        int n = Math.max(dotsCount, 4);
+        for (int i = 0; i < n; i++) {
+            int x = px + W / 2 - n * 8 + i * 16 + 4;
+            rrect(g, x, py + 78, x + 8, py + 86, 4, i < secret.length() ? 0xFFFFFFFF : 0x66FFFFFF);
+        }
+        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "x", "0", "<"};
+        for (int i = 0; i < 12; i++) {
+            String k = keys[i];
+            padButton(g, px + W / 2 + (i % 3 - 1) * 34, py + 108 + (i / 3) * 31, k.equals("x") ? "×" : k.equals("<") ? "«" : k, mx, my, () -> padKey(k));
+        }
+    }
+
+    private record Wx(int temp, String cond, boolean day, boolean rain, boolean storm, String biome, int rainPct) {}
+
+    private Wx wx() {
+        var mc = Minecraft.getInstance();
+        var lv = mc.level;
+        var pl = mc.player;
+        if (lv == null || pl == null) return new Wx(18, "Despejado", true, false, false, "Minecraft", 0);
+        long dt = lv.getDayTime() % 24000;
+        var h = lv.getBiome(pl.blockPosition());
+        String biome = h.unwrapKey().map(k -> k.location().getPath()).orElse("minecraft").replace('_', ' ');
+        biome = biome.substring(0, 1).toUpperCase() + biome.substring(1);
+        return new Wx(Math.round(h.value().getBaseTemperature() * 25f) - (lv.isRaining() ? 3 : 0),
+                lv.isThundering() ? "Tormenta" : lv.isRaining() ? "Lluvia" : "Despejado", dt < 12500 || dt > 23500,
+                lv.isRaining(), lv.isThundering(), biome, Math.round(lv.getRainLevel(1f) * 100));
+    }
+
+    private void drawSun(GuiGraphics g, int cx, int cy, int r, int color) {
+        rrect(g, cx - r, cy - r, cx + r, cy + r, r, color);
+        int a = r + 2, b = r + 5;
+        g.fill(cx - 1, cy - b, cx + 1, cy - a, color); g.fill(cx - 1, cy + a, cx + 1, cy + b, color);
+        g.fill(cx - b, cy - 1, cx - a, cy + 1, color); g.fill(cx + a, cy - 1, cx + b, cy + 1, color);
+        int d = (int) (r * 1.1) + 2;
+        g.fill(cx - d - 1, cy - d - 1, cx - d + 1, cy - d + 1, color); g.fill(cx + d - 1, cy - d - 1, cx + d + 1, cy - d + 1, color);
+        g.fill(cx - d - 1, cy + d - 1, cx - d + 1, cy + d + 1, color); g.fill(cx + d - 1, cy + d - 1, cx + d + 1, cy + d + 1, color);
+    }
+
+    private void drawWxIcon(GuiGraphics g, Wx w, int cx, int cy, int r) {
+        if (!w.rain) {
+            if (w.day) drawSun(g, cx, cy, r, 0xFFFFD34D);
+            else { rrect(g, cx - r, cy - r, cx + r, cy + r, r, 0xFFE8EAF2); rrect(g, cx - r + 4, cy - r - 1, cx + r + 4, cy + r - 1, r, 0xFF2a3350); }
+        } else {
+            int col = w.storm ? 0xFF8b92a6 : 0xFFcdd3e2;
+            rrect(g, cx - r - 2, cy - 2, cx + r + 2, cy + r - 2, r / 2 + 2, col);
+            rrect(g, cx - r / 2, cy - r, cx + r, cy + r / 2, r / 2 + 1, col);
+            for (int i = 0; i < 3; i++) g.fill(cx - r + 3 + i * 5, cy + r - 1 + (tickCount + i * 3) % 4, cx - r + 4 + i * 5, cy + r + 3 + (tickCount + i * 3) % 4, 0xFF6fa8ff);
         }
     }
 
     private void drawLock(GuiGraphics g, int mx, int my) {
-        // candado
-        rrect(g, px + W / 2 - 6, py + 22, px + W / 2 + 6, py + 32, 3, 0xFFFFFFFF);
-        g.fill(px + W / 2 - 4, py + 16, px + W / 2 - 2, py + 23, 0xFFFFFFFF);
-        g.fill(px + W / 2 + 2, py + 16, px + W / 2 + 4, py + 23, 0xFFFFFFFF);
-        g.fill(px + W / 2 - 4, py + 15, px + W / 2 + 4, py + 17, 0xFFFFFFFF);
-        g.fill(px + W / 2 - 1, py + 25, px + W / 2 + 1, py + 29, 0xFF333333);
-        String t = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-        float sc = 3.6f;
-        g.pose().pushPose();
-        g.pose().translate(px + W / 2f - font.width(t) * sc / 2f, py + 38, 0);
-        g.pose().scale(sc, sc, 1f);
-        text(g, t, 0, 0, 0xFFFFFFFF);
-        g.pose().popPose();
-        String d = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", new Locale("es", "CL")));
-        d = d.substring(0, 1).toUpperCase() + d.substring(1);
-        text(g, d, px + (W - font.width(d)) / 2, py + 72, 0xFFE6E9F5);
-        String hi = "Hola, " + st().getString("name");
-        if (!st().isEmpty()) text(g, fit(hi, W - 20), px + (W - font.width(fit(hi, W - 20))) / 2, py + 84, 0xFFB8C0E0);
-        if (!PhonePrefs.pin.isEmpty()) {
-            int n = PhonePrefs.pin.length();
-            for (int i = 0; i < n; i++) {
-                int x = px + W / 2 - n * 7 + i * 14;
-                rrect(g, x, py + 100, x + 8, py + 108, 4, i < pinEntry.length() ? 0xFFFFFFFF : 0x66FFFFFF);
-            }
-            String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "<"};
-            for (int i = 0; i < 12; i++) {
-                if (keys[i].isEmpty()) continue;
-                int x = px + 22 + (i % 3) * 40, y = py + 116 + (i / 3) * 24;
-                String k = keys[i];
-                btn(g, x, y, 36, 20, k.equals("<") ? "<" : k, 0x44506e, () -> padKey(k), mx, my);
-            }
-            text(g, "Ingresa tu PIN", px + (W - font.width("Ingresa tu PIN")) / 2, py + H - 28, 0xFFB8C0E0);
+        if (lockStage == 1) {
+            String type = secretType();
+            String t = type.equals("pattern") ? "Dibuja tu patrón" : "Introduce tu PIN";
+            g.pose().pushPose();
+            g.pose().translate(px + W / 2f - font.width(t) * 1.5f, py + 36, 0);
+            g.pose().scale(1.5f, 1.5f, 1f);
+            text(g, t, 0, 0, 0xFFFFFFFF);
+            g.pose().popPose();
+            String sub = type.equals("pattern") ? "Une los puntos" : "Teléfono bloqueado";
+            text(g, sub, px + (W - font.width(sub)) / 2, py + 56, 0xFFD6DEF0);
+            drawPad(g, mx, my, type, st().getInt("lockLen"));
+            if (type.equals("pattern")) btn(g, px + W / 2 - 30, py + H - 36, 60, 14, "Cancelar", 0x44506e, () -> { lockStage = 0; pat.clear(); }, mx, my);
         } else {
-            String h = "Desliza hacia arriba";
-            float a = 0.55f + 0.45f * (float) Math.sin(tickCount / 6.0);
-            text(g, h, px + (W - font.width(h)) / 2, py + H - 36, 0xFFFFFFFF);
-            rrect(g, px + W / 2 - 24, py + H - 8, px + W / 2 + 24, py + H - 5, 1, 0xCCFFFFFF);
-            g.fill(px + W / 2 - 1, py + H - 48 - (int) (a * 3), px + W / 2 + 1, py + H - 44, 0xAAFFFFFF);
-            btns.add(new Btn(px + W / 2 - 40, py + H - 44, 80, 40, "", 0, this::unlock));
+            // candado, reloj, fecha y widgets como en un telefono real
+            rrect(g, px + W / 2 - 5, py + 24, px + W / 2 + 5, py + 33, 3, 0xFFFFFFFF);
+            g.fill(px + W / 2 - 3, py + 18, px + W / 2 - 1, py + 25, 0xFFFFFFFF); g.fill(px + W / 2 + 1, py + 18, px + W / 2 + 3, py + 25, 0xFFFFFFFF);
+            g.fill(px + W / 2 - 3, py + 17, px + W / 2 + 3, py + 19, 0xFFFFFFFF);
+            String t = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+            float sc = 4f;
+            g.pose().pushPose();
+            g.pose().translate(px + W / 2f - font.width(t) * sc / 2f, py + 38, 0);
+            g.pose().scale(sc, sc, 1f);
+            text(g, t, 0, 0, 0xEEFFFFFF);
+            g.pose().popPose();
+            String d = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", new Locale("es", "CL")));
+            text(g, d, px + (W - font.width(d)) / 2, py + 76, 0xFFEAEFFA);
+            Wx w = wx();
+            rrect(g, px + 22, py + 90, px + W - 22, py + 118, 9, 0x66101a33);
+            drawWxIcon(g, w, px + 40, py + 104, 7);
+            g.pose().pushPose();
+            g.pose().translate(px + 58, py + 95, 0);
+            g.pose().scale(1.8f, 1.8f, 1f);
+            text(g, w.temp + "°", 0, 0, 0xFFFFFFFF);
+            g.pose().popPose();
+            text(g, w.cond, px + 58 + 34, py + 106, 0xFFD6DEF0);
+            rrect(g, px + 12, py + 128, px + W - 12, py + 160, 9, 0x66101a33);
+            rrect(g, px + 18, py + 136, px + 34, py + 152, 8, 0xFF2e9e5b);
+            text(g, "✓", px + 23, py + 140, 0xFFFFFFFF);
+            text(g, "No hay notificaciones nuevas", px + 40, py + 137, 0xFFFFFFFF);
+            text(g, "Ya estás al día", px + 40, py + 148, 0xFFB8C0D8);
+            // botones inferiores: linterna, cambiar codigo, camara
+            int by = py + H - 54;
+            padCircle(g, px + 24, by, "I", mx, my, this::toggleTorch);
+            String pill = secretType().isEmpty() ? "Poner PIN" : "Cambiar código";
+            rrect(g, px + 44, by - 13, px + W - 44, by + 13, 13, 0x66101a33);
+            text(g, fit(pill, W - 100), px + (W - font.width(fit(pill, W - 100))) / 2, by - 4, 0xFFFFFFFF);
+            btns.add(new Btn(px + 44, by - 13, W - 88, 26, pill, 0, () -> {
+                pendingSettings = true;
+                if (secretType().isEmpty()) { unlock(); pendingSettings = false; go(Page.LOCKSET); } else wake();
+            }));
+            padCircle(g, px + W - 24, by, "o", mx, my, PhoneCamera::shoot);
+            String h = "Desliza hacia arriba o pulsa ESPACIO";
+            text(g, fit(h, W - 12), px + (W - font.width(fit(h, W - 12))) / 2, py + H - 28, 0xFFEAEFFA);
+            rrect(g, px + W / 2 - 24, py + H - 8, px + W / 2 + 24, py + H - 5, 1, 0xDDFFFFFF);
+            btns.add(new Btn(px + 10, py + 164, W - 20, 40, "", 0, this::wake));
         }
         if (toastTicks > 0 && !toast.isEmpty()) {
-            g.fill(px + 20, py + 90, px + W - 20, py + 99, toastOk ? 0xEE1f5a36 : 0xEE6a2222);
-            text(g, toast, px + (W - font.width(toast)) / 2, py + 91, 0xFFFFFFFF);
+            int ty = lockStage == 1 ? py + 66 : py + 164;
+            String m = fit(toast, W - 24);
+            rrect(g, px + 10, ty - 2, px + W - 10, ty + 10, 5, toastOk ? 0xEE1f5a36 : 0xEE6a2222);
+            text(g, m, px + (W - font.width(m)) / 2, ty, 0xFFFFFFFF);
+        }
+    }
+
+    private void padCircle(GuiGraphics g, int cx, int cy, String glyph, int mx, int my, Runnable run) {
+        boolean hov = (mx - cx) * (mx - cx) + (my - cy) * (my - cy) <= 13 * 13;
+        rrect(g, cx - 13, cy - 13, cx + 13, cy + 13, 13, hov ? 0x99101a33 : 0x66101a33);
+        if (glyph.equals("I")) { g.fill(cx - 2, cy - 6, cx + 2, cy + 6, 0xFFFFFFFF); g.fill(cx - 4, cy - 6, cx + 4, cy - 4, 0xFFFFFFFF); g.fill(cx - 4, cy + 4, cx + 4, cy + 6, 0xFFFFFFFF); }
+        else { rrect(g, cx - 7, cy - 4, cx + 7, cy + 6, 2, 0xFFFFFFFF); rrect(g, cx - 3, cy - 2, cx + 3, cy + 4, 3, 0xFF27406b); g.fill(cx - 3, cy - 6, cx + 2, cy - 4, 0xFFFFFFFF); }
+        btns.add(new Btn(cx - 13, cy - 13, 26, 26, glyph, 0, run));
+    }
+
+    private void toggleTorch() {
+        var o = Minecraft.getInstance().options;
+        if (oldGamma == null) { oldGamma = o.gamma().get(); o.gamma().set(15.0); toastNow("Linterna encendida", true); }
+        else { o.gamma().set(oldGamma); oldGamma = null; toastNow("Linterna apagada", true); }
+    }
+
+    @Override
+    public void removed() {
+        freeShot();
+        if (oldGamma != null) { Minecraft.getInstance().options.gamma().set(oldGamma); oldGamma = null; }
+        ClientPhone.send("close", new CompoundTag());
+        super.removed();
+    }
+
+    private void drawLockSet(GuiGraphics g, int mx, int my) {
+        title(g, "Bloqueo del teléfono");
+        int cx = px + 8, cw = W - 16, half = (cw - 3) / 2;
+        btn(g, cx, top - 2, half, 14, "PIN", setType.equals("pin") ? 0x2e9e5b : 0x44506e, () -> { setType = "pin"; setStage = 0; secret = ""; pat.clear(); }, mx, my);
+        btn(g, cx + half + 3, top - 2, half, 14, "Patrón", setType.equals("pattern") ? 0x2e9e5b : 0x44506e, () -> { setType = "pattern"; setStage = 0; secret = ""; pat.clear(); }, mx, my);
+        String msg = setType.equals("pin")
+                ? (setStage == 0 ? "Elige un PIN de 4 a 6 dígitos" : "Repite el PIN para confirmar")
+                : (setStage == 0 ? "Dibuja un patrón (mínimo 4 puntos)" : "Dibuja el patrón otra vez");
+        text(g, fit(msg, cw), px + (W - font.width(fit(msg, cw))) / 2, top + 16, 0xFFD6DEF0);
+        drawPad(g, mx, my, setType, secret.length());
+        if (setType.equals("pin")) {
+            btn(g, cx, py + H - 38, cw, 16, setStage == 0 ? "Continuar" : "Guardar PIN", 0x2e9e5b, () -> {
+                if (secret.length() < 4) { toastNow("El PIN tiene de 4 a 6 dígitos.", false); return; }
+                if (setStage == 0) { firstEntry = secret; secret = ""; setStage = 1; }
+                else if (secret.equals(firstEntry)) saveLock("pin", secret);
+                else { secret = ""; setStage = 0; firstEntry = ""; toastNow("No coinciden. Empieza de nuevo.", false); }
+            }, mx, my);
         }
     }
 
@@ -1046,22 +1325,15 @@ public class PhoneScreen extends Screen {
             boolean sel = Math.floorMod(PhonePrefs.menu, 3) == i;
             btn(g, cx + i * (bw + 3), top + 79, bw, 14, names[i], sel ? 0x2e9e5b : 0x44506e, () -> { PhonePrefs.menu = idx; homePage = 0; PhonePrefs.save(); }, mx, my);
         }
-        text(g, "Pantalla de bloqueo", cx, top + 98, 0xFF9aa3b5);
-        btn(g, cx, top + 108, cw, 14, PhonePrefs.lock ? "Activada: toca para desactivar" : "Desactivada: toca para activar",
-                PhonePrefs.lock ? 0x2e9e5b : 0x44506e, () -> { PhonePrefs.lock = !PhonePrefs.lock; PhonePrefs.save(); }, mx, my);
+        text(g, "Seguridad", cx, top + 98, 0xFF9aa3b5);
+        String lt = secretType();
+        text(g, lt.equals("pin") ? "Bloqueo: PIN" : lt.equals("pattern") ? "Bloqueo: patrón" : "Sin código: cualquiera lo abre", cx, top + 109, lt.isEmpty() ? 0xFFd99a4a : 0xFF7fd69a);
         int half = (cw - 3) / 2;
-        btn(g, cx, top + 142, half, 14, "Guardar PIN", 0x4a90e2, () -> {
-            String v = val("pin");
-            if (v.length() == 4) {
-                PhonePrefs.pin = v; PhonePrefs.lock = true; PhonePrefs.save();
-                clear("pin"); toast = "PIN guardado"; toastOk = true; toastTicks = 60;
-            } else { toast = "El PIN son 4 números"; toastOk = false; toastTicks = 60; }
-        }, mx, my);
-        btn(g, cx + half + 3, top + 142, half, 14, "Quitar PIN", 0x8a3a3a, () -> {
-            PhonePrefs.pin = ""; PhonePrefs.save(); toast = "PIN eliminado"; toastOk = true; toastTicks = 60;
-        }, mx, my);
-        text(g, PhonePrefs.pin.isEmpty() ? "Sin PIN: se abre deslizando" : "PIN activo", cx, top + 160, 0xFF7f8aa3);
-        btn(g, cx, top + 172, cw, 16, "Bloquear ahora", 0x6b4fd6, this::lockNow, mx, my);
+        btn(g, cx, top + 121, half, 14, lt.isEmpty() ? "Poner código" : "Cambiar", 0x4a90e2, () -> { setStage = 0; secret = ""; pat.clear(); go(Page.LOCKSET); }, mx, my);
+        btn(g, cx + half + 3, top + 121, half, 14, "Quitar", lt.isEmpty() ? 0x3a4258 : 0x8a3a3a, () -> { if (!lt.isEmpty()) ClientPhone.send("lock_clear", new CompoundTag()); }, mx, my);
+        btn(g, cx, top + 139, cw, 14, PhonePrefs.lock ? "Pantalla de bloqueo: activada" : "Pantalla de bloqueo: desactivada",
+                PhonePrefs.lock ? 0x2e9e5b : 0x44506e, () -> { PhonePrefs.lock = !PhonePrefs.lock; PhonePrefs.save(); }, mx, my);
+        btn(g, cx, top + 157, cw, 16, "Bloquear ahora", 0x6b4fd6, this::lockNow, mx, my);
     }
 
     private static String calcFmt(double v) {
@@ -1184,11 +1456,6 @@ public class PhoneScreen extends Screen {
         }
     }
 
-    @Override
-    public void removed() {
-        freeShot();
-        super.removed();
-    }
 
     private void drawGallery(GuiGraphics g, int mx, int my) {
         title(g, "Galería");
@@ -1388,6 +1655,10 @@ public class PhoneScreen extends Screen {
                 break;
             }
         }
+        if (padActive()) {
+            int n = patNodeAt(mx, my);
+            if (n >= 0) { pat.clear(); pat.add(n); patDown = true; patMx = mx; patMy = my; return true; }
+        }
         pressing = true;
         pressX = mx;
         pressY = my;
@@ -1402,14 +1673,26 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (patDown) {
+            patMx = mx; patMy = my;
+            int n = patNodeAt(mx, my);
+            if (n >= 0) patAdd(n);
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
     public boolean mouseReleased(double mx, double my, int button) {
+        if (patDown) { patDown = false; patSubmit(); return true; }
         if (!pressing) return super.mouseReleased(mx, my, button);
         pressing = false;
         double dx = mx - pressX, dy = my - pressY;
         Btn b = pressedBtn;
         pressedBtn = null;
         if (locked) {
-            if (dy < -30 && PhonePrefs.pin.isEmpty()) unlock();
+            if (dy < -30 && lockStage == 0) wake();
             return true;
         }
         if (page == Page.HOME) {
@@ -1425,15 +1708,19 @@ public class PhoneScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (locked && !PhonePrefs.pin.isEmpty()) {
-            if (key >= 48 && key <= 57) { padKey(String.valueOf(key - 48)); return true; }
-            if (key >= 320 && key <= 329) { padKey(String.valueOf(key - 320)); return true; }
-            if (key == 259) { padKey("<"); return true; }
-        } else if (locked && (key == 257 || key == 335 || key == 265 || key == 32)) {
-            unlock();
-            return true;
+        if (locked) {
+            if (lockStage == 1 && secretType().equals("pin")) {
+                if (key >= 48 && key <= 57) { padKey(String.valueOf(key - 48)); return true; }
+                if (key >= 320 && key <= 329) { padKey(String.valueOf(key - 320)); return true; }
+                if (key == 259) { padKey("<"); return true; }
+                if ((key == 257 || key == 335) && secret.length() >= 4) { String c = secret; secret = ""; sendUnlock(c); return true; }
+            } else if (lockStage == 0 && (key == 257 || key == 335 || key == 265 || key == 32)) {
+                wake();
+                return true;
+            }
+            if (key == 256 && lockStage == 1) { lockStage = 0; return true; }
+            return super.keyPressed(key, scan, mods);
         }
-        if (locked) return super.keyPressed(key, scan, mods);
         if (page == Page.HOME && Math.floorMod(PhonePrefs.menu, 3) != 2) {
             if (key == 263) { changePage(-1); return true; }
             if (key == 262) { changePage(1); return true; }
