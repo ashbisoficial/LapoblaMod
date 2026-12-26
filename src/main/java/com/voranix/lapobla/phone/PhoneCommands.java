@@ -63,8 +63,9 @@ public final class PhoneCommands {
 
     private static int giveOwn(ServerPlayer target, CommandContext<CommandSourceStack> ctx) {
         net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(com.voranix.lapobla.ModItems.PHONE.get());
+        com.voranix.lapobla.smartphone.PhoneItem.setFull(st);
         if (!target.getInventory().add(st)) target.drop(st, false);
-        ctx.getSource().sendSuccess(() -> Component.literal("Teléfono de La Pobla entregado a " + target.getGameProfile().getName() + "."), true);
+        ctx.getSource().sendSuccess(() -> Component.literal("Teléfono completo de La Pobla entregado a " + target.getGameProfile().getName() + "."), true);
         return 1;
     }
 
