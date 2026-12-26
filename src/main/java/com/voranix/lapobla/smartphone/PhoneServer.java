@@ -28,7 +28,7 @@ public final class PhoneServer {
     private static final int MAX_LISTINGS_PER_PLAYER = 6;
     private static final long MAX_PRICE = 100_000_000L;
 
-    private static final Set<String> PREMIUM = Set.of("sell", "buy", "unlist", "case", "note_add", "note_del", "event_add", "event_del", "way_add", "way_del");
+    private static final Set<String> PREMIUM = Set.of("shop_buy", "sell", "buy", "unlist", "case", "note_add", "note_del", "event_add", "event_del", "way_add", "way_del");
 
     private static CompoundTag withToast(CompoundTag t, String msg, boolean ok) {
         t.putString("toast", msg);
@@ -78,7 +78,7 @@ public final class PhoneServer {
                 case "upgrade" -> {
                     ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
                     if (full) { ok = false; toast = "Tu teléfono ya es completo."; }
-                    else if (!BankData.get(p.server).withdraw(p.getUUID(), PhoneItem.UPGRADE_PRICE)) { ok = false; toast = "Saldo insuficiente. Cuesta " + Money.pesos(PhoneItem.UPGRADE_PRICE) + "."; }
+                    else if (!BankData.get(p.server).withdraw(p.getUUID(), d.price("upgrade"))) { ok = false; toast = "Saldo insuficiente. Cuesta " + Money.pesos(d.price("upgrade")) + "."; }
                     else { PhoneItem.setFull(ph); toast = "Teléfono mejorado: ahora tiene todas las apps."; }
                 }
                 case "deposit" -> {
@@ -142,7 +142,7 @@ public final class PhoneServer {
                     InteractionHand other = phoneHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
                     ItemStack st = p.getItemInHand(other);
                     long mine = d.listings.values().stream().filter(l -> l.seller.equals(p.getUUID())).count();
-                    if (price <= 0 || price > MAX_PRICE) { ok = false; toast = "Precio inválido (1 a " + Money.pesos(MAX_PRICE) + ")."; }
+                    if (price <= 0 || price > d.price("maxprice")) { ok = false; toast = "Precio inválido (1 a " + Money.pesos(d.price("maxprice")) + ")."; }
                     else if (st.isEmpty() || st.getItem() instanceof PhoneItem) { ok = false; toast = "Sostén en la otra mano el ítem que quieres vender."; }
                     else if (mine >= MAX_LISTINGS_PER_PLAYER) { ok = false; toast = "Máximo " + MAX_LISTINGS_PER_PLAYER + " publicaciones."; }
                     else {
@@ -162,8 +162,10 @@ public final class PhoneServer {
                     PhoneData.Listing l = d.listings.get(a.getInt("id"));
                     if (l == null) { ok = false; toast = "Esa publicación ya no existe."; }
                     else if (l.seller.equals(p.getUUID())) { ok = false; toast = "Es tuya: usa Retirar."; }
-                    else if (!BankData.get(p.server).transfer(p.getUUID(), l.seller, l.price)) { ok = false; toast = "Saldo insuficiente."; }
+                    else if (!BankData.get(p.server).withdraw(p.getUUID(), l.price)) { ok = false; toast = "Saldo insuficiente."; }
                     else {
+                        long fee = l.price * d.price("feepct") / 100;
+                        BankData.get(p.server).deposit(l.seller, l.price - fee);
                         d.listings.remove(l.id);
                         d.setDirty();
                         give(p, l.stack.copy());
@@ -183,6 +185,49 @@ public final class PhoneServer {
                         give(p, l.stack.copy());
                         toast = "Retiraste tu publicación.";
                     }
+                }
+                case "admin_set" -> {
+                    String key = a.getString("key");
+                    long v = a.getLong("value");
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
+                    else if (!PhoneData.DEFAULTS.containsKey(key)) { ok = false; toast = "Precio desconocido."; }
+                    else {
+                        long max = key.equals("feepct") ? 50 : 1_000_000_000_000L;
+                        long min = key.equals("maxprice") ? 1 : 0;
+                        if (v < min || v > max) { ok = false; toast = "Valor fuera de rango (" + min + " a " + max + ")."; }
+                        else { d.prices.put(key, v); d.setDirty(); toast = "Guardado."; }
+                    }
+                }
+                case "shop_add" -> {
+                    long price = a.getLong("price");
+                    ItemStack st = p.getItemInHand(PhoneItem.holding(p) == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
+                    else if (price <= 0) { ok = false; toast = "Escribe un precio válido."; }
+                    else if (st.isEmpty() || st.getItem() instanceof PhoneItem) { ok = false; toast = "Sostén en la otra mano el ítem del catálogo."; }
+                    else if (d.shop.size() >= 60) { ok = false; toast = "Catálogo lleno."; }
+                    else {
+                        PhoneData.ShopItem it = new PhoneData.ShopItem();
+                        it.id = d.nextId++; it.stack = st.copy(); it.price = price;
+                        d.shop.put(it.id, it); d.setDirty();
+                        toast = "Agregado al catálogo.";
+                    }
+                }
+                case "shop_price" -> {
+                    PhoneData.ShopItem it = d.shop.get(a.getInt("id"));
+                    long price = a.getLong("price");
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
+                    else if (it == null || price <= 0) { ok = false; toast = "Ítem o precio inválido."; }
+                    else { it.price = price; d.setDirty(); toast = "Precio actualizado."; }
+                }
+                case "shop_del" -> {
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
+                    else { d.shop.remove(a.getInt("id")); d.setDirty(); toast = "Quitado del catálogo."; }
+                }
+                case "shop_buy" -> {
+                    PhoneData.ShopItem it = d.shop.get(a.getInt("id"));
+                    if (it == null) { ok = false; toast = "Ese producto ya no está."; }
+                    else if (!BankData.get(p.server).withdraw(p.getUUID(), it.price)) { ok = false; toast = "Saldo insuficiente."; }
+                    else { give(p, it.stack.copy()); toast = "Compraste " + it.stack.getHoverName().getString() + " por " + Money.pesos(it.price) + "."; }
                 }
                 case "news_post" -> {
                     if (!isStaff(p)) { ok = false; toast = "Solo el staff publica noticias."; }
@@ -293,7 +338,9 @@ public final class PhoneServer {
         InteractionHand h = PhoneItem.holding(p);
         t.putString("case", PhoneCase.of(p.getItemInHand(h)).id);
         t.putBoolean("full", PhoneItem.isFull(p.getItemInHand(h)));
-        t.putLong("upgradePrice", PhoneItem.UPGRADE_PRICE);
+        t.putLong("upgradePrice", d.price("upgrade"));
+        t.putLong("maxprice", d.price("maxprice"));
+        t.putLong("feepct", d.price("feepct"));
         t.putInt("x", p.getBlockX()); t.putInt("y", p.getBlockY()); t.putInt("z", p.getBlockZ());
         t.putString("dim", p.level().dimension().location().toString());
 
@@ -370,6 +417,13 @@ public final class PhoneServer {
         }
         t.put("news", nw);
 
+        ListTag shop = new ListTag();
+        for (PhoneData.ShopItem it : d.shop.values()) {
+            CompoundTag e = new CompoundTag();
+            e.putInt("id", it.id); e.putLong("price", it.price); e.put("stack", it.stack.save(new CompoundTag()));
+            shop.add(e);
+        }
+        t.put("shop", shop);
         CompoundTag pers = d.personal(me);
         t.put("notes", pers.getList("notes", Tag.TAG_COMPOUND));
         t.put("events", pers.getList("events", Tag.TAG_COMPOUND));

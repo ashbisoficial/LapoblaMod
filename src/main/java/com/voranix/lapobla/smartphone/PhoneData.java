@@ -35,6 +35,18 @@ public class PhoneData extends SavedData {
     public final List<Alert> alerts = new ArrayList<>();
     public final Map<UUID, CompoundTag> personal = new HashMap<>();
     public final Set<UUID> welcomed = new HashSet<>();
+    public final Map<String, Long> prices = new HashMap<>();
+    public static final Map<String, Long> DEFAULTS = Map.of("upgrade", 50_000L, "maxprice", 100_000_000L, "feepct", 0L);
+    public static final class ShopItem {
+        public int id;
+        public ItemStack stack;
+        public long price;
+    }
+    public final Map<Integer, ShopItem> shop = new LinkedHashMap<>();
+
+    public long price(String key) {
+        return prices.getOrDefault(key, DEFAULTS.getOrDefault(key, 0L));
+    }
     public int nextId = 1;
 
     public CompoundTag personal(UUID id) {
@@ -103,6 +115,14 @@ public class PhoneData extends SavedData {
             CompoundTag c = (CompoundTag) t;
             d.alerts.add(new Alert(c.getString("kind"), c.getString("player"), c.getInt("x"), c.getInt("y"), c.getInt("z"), c.getString("note"), c.getLong("time")));
         }
+        CompoundTag pr = tag.getCompound("prices");
+        for (String k : pr.getAllKeys()) d.prices.put(k, pr.getLong(k));
+        for (Tag t : tag.getList("shop", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            ShopItem it = new ShopItem();
+            it.id = c.getInt("id"); it.price = c.getLong("price"); it.stack = ItemStack.of(c.getCompound("stack"));
+            if (!it.stack.isEmpty()) d.shop.put(it.id, it);
+        }
         for (Tag t : tag.getList("welcomed", Tag.TAG_STRING)) {
             try { d.welcomed.add(UUID.fromString(t.getAsString())); } catch (IllegalArgumentException ignored) { }
         }
@@ -159,6 +179,16 @@ public class PhoneData extends SavedData {
             al.add(c);
         }
         tag.put("alerts", al);
+        CompoundTag pr = new CompoundTag();
+        prices.forEach(pr::putLong);
+        tag.put("prices", pr);
+        ListTag sh = new ListTag();
+        for (ShopItem it : shop.values()) {
+            CompoundTag c = new CompoundTag();
+            c.putInt("id", it.id); c.putLong("price", it.price); c.put("stack", it.stack.save(new CompoundTag()));
+            sh.add(c);
+        }
+        tag.put("shop", sh);
         ListTag wl = new ListTag();
         welcomed.forEach(u -> wl.add(net.minecraft.nbt.StringTag.valueOf(u.toString())));
         tag.put("welcomed", wl);

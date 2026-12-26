@@ -21,7 +21,7 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -33,14 +33,17 @@ public class PhoneScreen extends Screen {
             new App("Notas", "Nts", 0xc9b02e, Page.NOTES), new App("Calendario", "Cal", 0xe05a7a, Page.EVENTS),
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
             new App("Carcasas", "Crc", 0xb05cc0, Page.CASES),
-            new App("Mejorar", "+", 0x4a90e2, Page.UPGRADE));
-    private static final Set<Page> PREMIUM = Set.of(Page.MARKET, Page.NOTES, Page.EVENTS, Page.GPS, Page.CASES);
+            new App("Tienda", "Tnd", 0x3aa0d6, Page.SHOP),
+            new App("Mejorar", "+", 0x4a90e2, Page.UPGRADE),
+            new App("Admin", "Adm", 0x9a2f2f, Page.ADMIN));
+    private static final Set<Page> PREMIUM = Set.of(Page.MARKET, Page.NOTES, Page.EVENTS, Page.GPS, Page.CASES, Page.SHOP);
 
     private List<App> visibleApps() {
         boolean full = st().getBoolean("full");
         List<App> out = new ArrayList<>();
         for (App a : APPS) {
-            if (a.page == Page.UPGRADE ? !full : (full || !PREMIUM.contains(a.page))) out.add(a);
+            if (a.page == Page.ADMIN) { if (st().getBoolean("staff")) out.add(a); }
+            else if (a.page == Page.UPGRADE ? !full : (full || !PREMIUM.contains(a.page))) out.add(a);
         }
         return out;
     }
@@ -60,6 +63,7 @@ public class PhoneScreen extends Screen {
     private final Map<String, EditBox> boxes = new HashMap<>();
     private final Map<Integer, ItemStack> stacks = new HashMap<>();
     private int clipTop, clipBottom;
+    private String adminKey = "upgrade";
 
     public PhoneScreen() {
         super(Component.literal("Teléfono"));
@@ -128,6 +132,7 @@ public class PhoneScreen extends Screen {
             case NOTES -> { box("a", cx, top, cw, "Título", 40); box("b", cx, top + 18, cw, "Nota", 280); }
             case EVENTS -> { box("a", cx, top, cw, "Fecha (ej. 25/12 20:00)", 20); box("b", cx, top + 18, cw, "Qué es", 80); }
             case GPS -> box("a", cx, top + 30, cw, "Nombre del lugar", 30);
+            case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
     }
@@ -152,6 +157,10 @@ public class PhoneScreen extends Screen {
             }
         }
         stacks.clear();
+        for (Tag t : list("shop")) {
+            CompoundTag c = (CompoundTag) t;
+            stacks.put(-c.getInt("id"), ItemStack.of(c.getCompound("stack")));
+        }
         for (Tag t : list("listings")) {
             CompoundTag c = (CompoundTag) t;
             stacks.put(c.getInt("id"), ItemStack.of(c.getCompound("stack")));
@@ -257,6 +266,8 @@ public class PhoneScreen extends Screen {
             case GPS -> drawGps(g, mx, my);
             case CLOCK -> drawClock(g);
             case UPGRADE -> drawUpgrade(g, mx, my);
+            case SHOP -> drawShop(g, mx, my);
+            case ADMIN -> drawAdmin(g, mx, my);
         }
         if (page != Page.HOME) btn(g, px + W / 2 - 30, py + H - 20, 60, 15, "Inicio", 0x3a4152, () -> { peer = ""; go(Page.HOME); }, mx, my);
         if (toastTicks > 0 && !toast.isEmpty()) {
@@ -599,6 +610,65 @@ public class PhoneScreen extends Screen {
         wrap(g, "El completo suma Mercado, Notas, Calendario, GPS y Carcasas.", cx, top + 40, cw, 0xFFD0D4DE, 3);
         text(g, "Precio: " + Money.pesos(st().getLong("upgradePrice")), cx, top + 76, 0xFF6fe39a);
         btn(g, cx, top + 92, cw, 18, "Mejorar con plata del banco", 0x4a90e2, () -> act("upgrade", new CompoundTag()), mx, my);
+    }
+
+    private void drawShop(GuiGraphics g, int mx, int my) {
+        title(g, "Tienda");
+        int cx = px + 8, cw = W - 16;
+        ListTag ls = list("shop");
+        if (ls.isEmpty()) { text(g, "La tienda está vacía por ahora.", cx, top + 4, 0xFF9aa3b5); return; }
+        drawRows(g, ls.size(), 28, top, bottom, mx, my, (i, y) -> {
+            CompoundTag c = ls.getCompound(i);
+            ItemStack s = stacks.getOrDefault(-c.getInt("id"), ItemStack.EMPTY);
+            g.renderItem(s, cx, y + 4);
+            g.renderItemDecorations(font, s, cx, y + 4);
+            text(g, fit(s.getHoverName().getString(), 70), cx + 20, y + 4, 0xFFFFFFFF);
+            text(g, Money.pesos(c.getLong("price")), cx + 20, y + 15, 0xFF6fe39a);
+            int id = c.getInt("id");
+            btn(g, cx + cw - 40, y + 7, 40, 14, "Comprar", 0x2e9e5b, () -> {
+                CompoundTag a = new CompoundTag(); a.putInt("id", id); act("shop_buy", a);
+            }, mx, my);
+        });
+    }
+
+    private long boxNum() {
+        try { return Long.parseLong(val("val")); } catch (NumberFormatException e) { return 0; }
+    }
+
+    private void drawAdmin(GuiGraphics g, int mx, int my) {
+        title(g, "Admin: precios");
+        int cx = px + 8, cw = W - 16;
+        String[][] cfg = {{"upgrade", "Mejora teléfono"}, {"maxprice", "Precio máx. mercado"}, {"feepct", "Comisión mercado %"}};
+        for (int i = 0; i < 3; i++) {
+            String key = cfg[i][0];
+            long v = st().getLong(key.equals("upgrade") ? "upgradePrice" : key);
+            String label = cfg[i][1] + ": " + (key.equals("feepct") ? v + "%" : Money.pesos(v));
+            btn(g, cx, top + 18 + i * 16, cw, 14, label, key.equals(adminKey) ? 0x4a90e2 : 0x3a4152, () -> {
+                adminKey = key;
+                boxes.get("val").setValue(String.valueOf(st().getLong(key.equals("upgrade") ? "upgradePrice" : key)));
+            }, mx, my);
+        }
+        btn(g, cx, top + 68, cw, 14, "Guardar valor seleccionado", 0x2e9e5b, () -> {
+            CompoundTag a = new CompoundTag(); a.putString("key", adminKey); a.putLong("value", boxNum()); act("admin_set", a);
+        }, mx, my);
+        btn(g, cx, top + 86, cw, 14, "Agregar ítem de la otra mano a la tienda", 0xd6a21f, () -> {
+            CompoundTag a = new CompoundTag(); a.putLong("price", boxNum()); act("shop_add", a);
+        }, mx, my);
+        ListTag ls = list("shop");
+        text(g, "Catálogo (el valor de arriba es el nuevo precio)", cx, top + 104, 0xFF9aa3b5);
+        drawRows(g, ls.size(), 22, top + 116, bottom, mx, my, (i, y) -> {
+            CompoundTag c = ls.getCompound(i);
+            ItemStack s = stacks.getOrDefault(-c.getInt("id"), ItemStack.EMPTY);
+            text(g, fit(s.getHoverName().getString(), 62), cx, y + 1, 0xFFFFFFFF);
+            text(g, Money.pesos(c.getLong("price")), cx, y + 11, 0xFF6fe39a);
+            int id = c.getInt("id");
+            btn(g, cx + cw - 52, y + 3, 28, 14, "$", 0x2b7de0, () -> {
+                CompoundTag a = new CompoundTag(); a.putInt("id", id); a.putLong("price", boxNum()); act("shop_price", a);
+            }, mx, my);
+            btn(g, cx + cw - 22, y + 3, 22, 14, "x", 0x8a3333, () -> {
+                CompoundTag a = new CompoundTag(); a.putInt("id", id); act("shop_del", a);
+            }, mx, my);
+        });
     }
 
     private void drawClock(GuiGraphics g) {
