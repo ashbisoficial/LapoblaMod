@@ -149,6 +149,21 @@ public final class PhoneServer {
                         toast = type.equals("pin") ? "PIN guardado." : "Patrón guardado.";
                     }
                 }
+                case "phone_buy" -> {
+                    PhoneModel m = PhoneModel.of(a.getString("model"));
+                    long price = d.price(m.priceKey());
+                    ItemStack cur = p.getItemInHand(PhoneItem.holding(p));
+                    if (m == PhoneModel.LITE) { ok = false; toast = "Ese modelo no se vende."; }
+                    else if (!BankData.get(p.server).withdraw(p.getUUID(), price)) { ok = false; toast = "Saldo insuficiente. Cuesta " + Money.pesos(price) + "."; }
+                    else {
+                        ItemStack ns = new ItemStack(com.voranix.lapobla.ModItems.PHONE.get());
+                        PhoneCase.apply(ns, PhoneCase.of(cur));
+                        PhoneModel.apply(ns, m);
+                        PhoneItem.setFull(ns);
+                        give(p, ns);
+                        toast = "Compraste un " + m.label + ". Lo dejé en tu inventario.";
+                    }
+                }
                 case "lock_clear" -> {
                     ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
                     if (ph.hasTag()) { ph.getTag().remove(PhoneItem.LOCK_TYPE); ph.getTag().remove(PhoneItem.LOCK_CODE); ph.getTag().remove(PhoneItem.LOCK_LEN); }
@@ -413,6 +428,15 @@ public final class PhoneServer {
         t.putString("case", PhoneCase.of(p.getItemInHand(h)).id);
         t.putBoolean("full", PhoneItem.isFull(p.getItemInHand(h)));
         t.putLong("upgradePrice", d.price("upgrade"));
+        t.putString("model", PhoneModel.of(p.getItemInHand(h)).id);
+        ListTag models = new ListTag();
+        for (PhoneModel m : PhoneModel.values()) {
+            if (m == PhoneModel.LITE) continue;
+            CompoundTag e = new CompoundTag();
+            e.putString("id", m.id); e.putString("label", m.label); e.putLong("price", d.price(m.priceKey()));
+            models.add(e);
+        }
+        t.put("models", models);
         t.putString("lockType", PhoneItem.hasLock(p.getItemInHand(h)) ? PhoneItem.lockType(p.getItemInHand(h)) : "");
         t.putInt("lockLen", PhoneItem.lockLen(p.getItemInHand(h)));
         t.putLong("maxprice", d.price("maxprice"));

@@ -4,63 +4,46 @@
   "face": "lapobla:item/phone_face_clasica",
   "back": "lapobla:item/phone_back_clasica",
   "edge": "lapobla:item/phone_edge_clasica",
+  "lens": "lapobla:item/phone_lens",
   "particle": "lapobla:item/phone_edge_clasica"
  },
  "elements": [
   {
    "from": [
-    5.3,
-    2.2,
-    7.55
+    6.449999999999999,
+    13.450000000000001,
+    7.7
    ],
    "to": [
-    10.7,
+    9.549999999999999,
     13.8,
-    8.35
+    8.3
    ],
    "faces": {
     "south": {
      "uv": [
-      0,
-      0,
-      16,
-      16
+      3.407407407407406,
+      0.0,
+      12.592592592592592,
+      0.48275862068965464
      ],
      "texture": "#face"
     },
     "north": {
      "uv": [
-      16,
-      0,
-      0,
-      16
+      12.592592592592593,
+      0.0,
+      3.4074074074074083,
+      0.48275862068965464
      ],
      "texture": "#back"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#edge"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#edge"
     },
     "east": {
      "uv": [
       0,
       0,
       2,
-      16
+      2
      ],
      "texture": "#edge"
     },
@@ -69,7 +52,597 @@
       0,
       0,
       2,
-      16
+      2
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    6.449999999999999,
+    2.2,
+    7.7
+   ],
+   "to": [
+    9.549999999999999,
+    2.5500000000000003,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      3.407407407407406,
+      15.517241379310343,
+      12.592592592592592,
+      16.0
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      12.592592592592593,
+      15.517241379310343,
+      3.4074074074074083,
+      16.0
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    13.100000000000001,
+    7.7
+   ],
+   "to": [
+    10.0,
+    13.450000000000001,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      2.074074074074075,
+      0.48275862068965464,
+      13.925925925925927,
+      0.9655172413793093
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      13.925925925925926,
+      0.48275862068965464,
+      2.0740740740740726,
+      0.9655172413793093
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    2.5500000000000003,
+    7.7
+   ],
+   "to": [
+    10.0,
+    2.9000000000000004,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      2.074074074074075,
+      15.034482758620689,
+      13.925925925925927,
+      15.517241379310343
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      13.925925925925926,
+      15.034482758620689,
+      2.0740740740740726,
+      15.517241379310343
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.7,
+    12.75,
+    7.7
+   ],
+   "to": [
+    10.299999999999999,
+    13.100000000000001,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      1.1851851851851865,
+      0.9655172413793093,
+      14.814814814814813,
+      1.4482758620689664
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      14.814814814814813,
+      0.9655172413793093,
+      1.185185185185187,
+      1.4482758620689664
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.7,
+    2.9000000000000004,
+    7.7
+   ],
+   "to": [
+    10.299999999999999,
+    3.25,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      1.1851851851851865,
+      14.551724137931034,
+      14.814814814814813,
+      15.034482758620689
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      14.814814814814813,
+      14.551724137931034,
+      1.185185185185187,
+      15.034482758620689
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    12.4,
+    7.7
+   ],
+   "to": [
+    10.5,
+    12.75,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0.5925925925925932,
+      1.4482758620689664,
+      15.40740740740741,
+      1.931034482758621
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      15.407407407407407,
+      1.4482758620689664,
+      0.5925925925925899,
+      1.931034482758621
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    3.25,
+    7.7
+   ],
+   "to": [
+    10.5,
+    3.6,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0.5925925925925932,
+      14.068965517241379,
+      15.40740740740741,
+      14.551724137931034
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      15.407407407407407,
+      14.068965517241379,
+      0.5925925925925899,
+      14.551724137931034
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.38,
+    12.0,
+    7.7
+   ],
+   "to": [
+    10.62,
+    12.4,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0.23703703703703727,
+      1.931034482758621,
+      15.762962962962963,
+      2.4827586206896557
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      15.762962962962963,
+      1.931034482758621,
+      0.23703703703703738,
+      2.4827586206896557
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.38,
+    3.6,
+    7.7
+   ],
+   "to": [
+    10.62,
+    4.0,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0.23703703703703727,
+      13.517241379310343,
+      15.762962962962963,
+      14.068965517241379
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      15.762962962962963,
+      13.517241379310343,
+      0.23703703703703738,
+      14.068965517241379
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": "#edge"
+    }
+   }
+  },
+  {
+   "from": [
+    5.3,
+    4.0,
+    7.7
+   ],
+   "to": [
+    10.7,
+    12.0,
+    8.3
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0.0,
+      2.4827586206896557,
+      16.0,
+      13.517241379310343
+     ],
+     "texture": "#face"
+    },
+    "north": {
+     "uv": [
+      16.0,
+      2.4827586206896557,
+      0.0,
+      13.517241379310343
+     ],
+     "texture": "#back"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      2
      ],
      "texture": "#edge"
     }
@@ -217,45 +790,339 @@
  "overrides": [
   {
    "predicate": {
-    "lapobla:case": 1
+    "lapobla:case": 0,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_rosa"
   },
   {
    "predicate": {
-    "lapobla:case": 2
+    "lapobla:case": 1,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_azul"
   },
   {
    "predicate": {
-    "lapobla:case": 3
+    "lapobla:case": 2,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_verde"
   },
   {
    "predicate": {
-    "lapobla:case": 4
+    "lapobla:case": 3,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_roja"
   },
   {
    "predicate": {
-    "lapobla:case": 5
+    "lapobla:case": 4,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_dorada"
   },
   {
    "predicate": {
-    "lapobla:case": 6
+    "lapobla:case": 5,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_morada"
   },
   {
    "predicate": {
-    "lapobla:case": 7
+    "lapobla:case": 6,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 0
    },
    "model": "lapobla:item/telefono_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_blanca"
   }
  ]
 }

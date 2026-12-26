@@ -21,6 +21,13 @@ public final class ModCreativeTabs {
                     com.voranix.lapobla.smartphone.PhoneCase.apply(ph, c);
                     output.accept(ph);
                 }
+                for (com.voranix.lapobla.smartphone.PhoneModel pm : com.voranix.lapobla.smartphone.PhoneModel.values()) {
+                    if (pm == com.voranix.lapobla.smartphone.PhoneModel.LITE) continue;
+                    ItemStack ph = new ItemStack(ModItems.PHONE.get());
+                    com.voranix.lapobla.smartphone.PhoneModel.apply(ph, pm);
+                    com.voranix.lapobla.smartphone.PhoneItem.setFull(ph);
+                    output.accept(ph);
+                }
                 ModItems.NOTES.values().forEach(item -> output.accept(item.get()));
                 ModItems.BUNDLES.values().forEach(item -> output.accept(item.get()));
                 com.voranix.lapobla.phone.PhoneItems.all().forEach(output::accept);

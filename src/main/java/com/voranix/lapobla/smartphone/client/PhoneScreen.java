@@ -24,7 +24,7 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, SEARCH, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, SEARCH, PHONES, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -37,7 +37,7 @@ public class PhoneScreen extends Screen {
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
             new App("Carcasas", "Crc", 0xb05cc0, Page.CASES),
             new App("Tienda", "Tnd", 0x3aa0d6, Page.SHOP),
-            new App("Ajustes", "Aj", 0x6b7280, Page.SETTINGS), new App("Calculadora", "Clc", 0xf0883e, Page.CALC),
+            new App("Móviles", "Mov", 0x14b8a6, Page.PHONES), new App("Ajustes", "Aj", 0x6b7280, Page.SETTINGS), new App("Calculadora", "Clc", 0xf0883e, Page.CALC),
             new App("Clima", "Clm", 0x3b9ae1, Page.WEATHER), new App("Cronómetro", "Crn", 0x2f9e8f, Page.STOPWATCH),
             new App("Cámara", "Cam", 0x374151, Page.CAMERA), new App("Galería", "Gal", 0xa855f7, Page.GALLERY),
             new App("Snake", "Snk", 0x22a55a, Page.SNAKE),
@@ -365,6 +365,7 @@ public class PhoneScreen extends Screen {
             case SETTINGS -> drawSettings(g, mx, my);
             case LOCKSET -> drawLockSet(g, mx, my);
             case SEARCH -> drawSearch(g, mx, my);
+            case PHONES -> drawPhones(g, mx, my);
             case CALC -> drawCalc(g, mx, my);
             case CAMERA -> drawCamera(g, mx, my);
             case GALLERY -> drawGallery(g, mx, my);
@@ -912,6 +913,10 @@ public class PhoneScreen extends Screen {
                 rrect(g, x + 7, y + 5, x + 21, y + 19, 3, w); g.fill(x + 9, y + 19, x + 19, y + 21, w); g.fill(x + 12, y + 21, x + 16, y + 23, w);
                 g.fill(x + 13, y + 9, x + 15, y + 15, argb(bg));
             }
+            case PHONES -> {
+                rrect(g, x + 8, y + 4, x + 20, y + 24, 3, w); rrect(g, x + 10, y + 7, x + 18, y + 20, 1, 0xFF2b3350);
+                rrect(g, x + 12, y + 5, x + 16, y + 6, 0, 0xFF2b3350);
+            }
             case SETTINGS -> {
                 rrect(g, x + 6, y + 6, x + 22, y + 22, 8, w); rrect(g, x + 11, y + 11, x + 17, y + 17, 3, argb(bg));
                 g.fill(x + 12, y + 4, x + 16, y + 6, w); g.fill(x + 12, y + 22, x + 16, y + 24, w);
@@ -1285,15 +1290,28 @@ public class PhoneScreen extends Screen {
                 boxes.get("val").setValue(String.valueOf(st().getLong(key.equals("upgrade") ? "upgradePrice" : key)));
             }, mx, my);
         }
-        btn(g, cx, top + 68, cw, 14, "Guardar valor seleccionado", 0x2e9e5b, () -> {
+        String[] mk = {"model_air", "model_mini", "model_pro", "model_max", "model_duo"};
+        String curM = adminKey.startsWith("model_") ? adminKey : "model_air";
+        long mv = st().getLong("upgradePrice");
+        for (Tag t : list("models")) if (("model_" + ((CompoundTag) t).getString("id")).equals(curM)) mv = ((CompoundTag) t).getLong("price");
+        final long mvf = mv;
+        btn(g, cx, top + 66, cw, 14, "Teléfono " + curM.substring(6) + ": " + Money.pesos(mv) + " (cambiar)", adminKey.startsWith("model_") ? 0x4a90e2 : 0x3a4152, () -> {
+            int idx = adminKey.startsWith("model_") ? (java.util.Arrays.asList(mk).indexOf(adminKey) + 1) % mk.length : 0;
+            adminKey = mk[idx];
+            String id2 = adminKey.substring(6);
+            long val2 = 0;
+            for (Tag t : list("models")) if (((CompoundTag) t).getString("id").equals(id2)) val2 = ((CompoundTag) t).getLong("price");
+            boxes.get("val").setValue(String.valueOf(val2));
+        }, mx, my);
+        btn(g, cx, top + 84, cw, 14, "Guardar valor seleccionado", 0x2e9e5b, () -> {
             CompoundTag a = new CompoundTag(); a.putString("key", adminKey); a.putLong("value", boxNum()); act("admin_set", a);
         }, mx, my);
-        btn(g, cx, top + 86, cw, 14, "Agregar ítem de la otra mano a la tienda", 0xd6a21f, () -> {
+        btn(g, cx, top + 102, cw, 14, "Agregar ítem de la otra mano a la tienda", 0xd6a21f, () -> {
             CompoundTag a = new CompoundTag(); a.putLong("price", boxNum()); act("shop_add", a);
         }, mx, my);
         ListTag ls = list("shop");
-        text(g, "Catálogo (el valor de arriba es el nuevo precio)", cx, top + 104, 0xFF9aa3b5);
-        drawRows(g, ls.size(), 22, top + 116, bottom, mx, my, (i, y) -> {
+        text(g, "Catálogo (el valor de arriba es el nuevo precio)", cx, top + 120, 0xFF9aa3b5);
+        drawRows(g, ls.size(), 22, top + 132, bottom, mx, my, (i, y) -> {
             CompoundTag c = ls.getCompound(i);
             ItemStack s = stacks.getOrDefault(-c.getInt("id"), ItemStack.EMPTY);
             text(g, fit(s.getHoverName().getString(), 62), cx, y + 1, 0xFFFFFFFF);
@@ -1326,6 +1344,40 @@ public class PhoneScreen extends Screen {
     }
 
     // ---------- apps nuevas ----------
+
+    private void drawPhones(GuiGraphics g, int mx, int my) {
+        title(g, "Tienda de teléfonos");
+        int cx = px + 8, cw = W - 16;
+        ListTag ms = list("models");
+        String mine = st().getString("model");
+        text(g, "Tu modelo: " + fit(modelLabel(mine), cw - 60), cx, top - 2, 0xFF9aa3b5);
+        drawRows(g, ms.size(), 38, top + 10, bottom, mx, my, (i, y) -> {
+            CompoundTag c = ms.getCompound(i);
+            String id = c.getString("id");
+            rrect(g, cx, y, cx + cw, y + 35, 6, 0x33FFFFFF);
+            // silueta del modelo
+            int sx = cx + 8, sy = y + 4;
+            switch (id) {
+                case "mini" -> rrect(g, sx + 3, sy + 4, sx + 15, sy + 27, 3, 0xFFdfe6f5);
+                case "air" -> rrect(g, sx + 2, sy + 1, sx + 16, sy + 30, 3, 0xFFdfe6f5);
+                case "max" -> rrect(g, sx, sy, sx + 18, sy + 31, 3, 0xFFdfe6f5);
+                case "duo" -> { rrect(g, sx - 2, sy + 6, sx + 10, sy + 25, 2, 0xFFdfe6f5); rrect(g, sx + 11, sy + 6, sx + 23, sy + 25, 2, 0xFFdfe6f5); }
+                default -> rrect(g, sx + 1, sy, sx + 17, sy + 30, 3, 0xFFdfe6f5);
+            }
+            if (!id.equals("duo")) { rrect(g, sx + 4, sy + 3, sx + 14, sy + 24, 1, 0xFF27406b); }
+            else { g.fill(sx, sy + 8, sx + 8, sy + 23, 0xFF27406b); g.fill(sx + 13, sy + 8, sx + 21, sy + 23, 0xFF27406b); }
+            text(g, fit(c.getString("label"), cw - 84), cx + 32, y + 5, 0xFFFFFFFF);
+            text(g, Money.pesos(c.getLong("price")), cx + 32, y + 16, 0xFF6fe39a);
+            btn(g, cx + cw - 44, y + 20, 40, 12, id.equals(mine) ? "Tienes" : "Comprar", id.equals(mine) ? 0x3a4258 : 0x2e9e5b, () -> {
+                CompoundTag a = new CompoundTag(); a.putString("model", id); act("phone_buy", a);
+            }, mx, my);
+        });
+    }
+
+    private String modelLabel(String id) {
+        for (Tag t : list("models")) if (((CompoundTag) t).getString("id").equals(id)) return ((CompoundTag) t).getString("label");
+        return "Voranix Lite";
+    }
 
     private void drawSearch(GuiGraphics g, int mx, int my) {
         title(g, "Buscar");

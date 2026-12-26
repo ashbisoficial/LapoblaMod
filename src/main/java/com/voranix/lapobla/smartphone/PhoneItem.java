@@ -85,6 +85,7 @@ public class PhoneItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal(isFull(stack) ? "Teléfono completo" : "Teléfono básico").withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.literal("Modelo: " + PhoneModel.of(stack).label).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Carcasa: " + PhoneCase.of(stack).label).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Clic derecho para usar").withStyle(ChatFormatting.DARK_GRAY));
     }

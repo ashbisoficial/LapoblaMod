@@ -25,6 +25,8 @@ public final class ClientPhone {
     public static void clientSetup(FMLClientSetupEvent e) {
         e.enqueueWork(() -> ItemProperties.register(ModItems.PHONE.get(), new ResourceLocation(LaPobla.MODID, "case"),
                 (stack, level, entity, seed) -> PhoneCase.of(stack).ordinal()));
+        e.enqueueWork(() -> ItemProperties.register(ModItems.PHONE.get(), new ResourceLocation(LaPobla.MODID, "model"),
+                (stack, level, entity, seed) -> com.voranix.lapobla.smartphone.PhoneModel.of(stack).ordinal()));
     }
 
     public static void open() {
