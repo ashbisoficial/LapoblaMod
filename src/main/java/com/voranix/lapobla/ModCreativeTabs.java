@@ -17,15 +17,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ATM.get());
                 output.accept(ModItems.WALLET.get());
                 for (com.voranix.lapobla.smartphone.PhoneCase c : com.voranix.lapobla.smartphone.PhoneCase.values()) {
-                    ItemStack ph = new ItemStack(ModItems.PHONE.get());
-                    com.voranix.lapobla.smartphone.PhoneCase.apply(ph, c);
-                    output.accept(ph);
+                    output.accept(com.voranix.lapobla.smartphone.CaseItem.of(c));
                 }
                 for (com.voranix.lapobla.smartphone.PhoneModel pm : com.voranix.lapobla.smartphone.PhoneModel.values()) {
-                    if (pm == com.voranix.lapobla.smartphone.PhoneModel.LITE) continue;
-                    ItemStack ph = new ItemStack(ModItems.PHONE.get());
+                                        ItemStack ph = new ItemStack(ModItems.PHONE.get());
                     com.voranix.lapobla.smartphone.PhoneModel.apply(ph, pm);
-                    com.voranix.lapobla.smartphone.PhoneItem.setFull(ph);
+                    if (pm != com.voranix.lapobla.smartphone.PhoneModel.LITE) com.voranix.lapobla.smartphone.PhoneItem.setFull(ph);
                     output.accept(ph);
                 }
                 ModItems.NOTES.values().forEach(item -> output.accept(item.get()));

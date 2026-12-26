@@ -106,5 +106,6 @@
   "block.lapobla.luminaria": "Luminaria",
   "block.lapobla.banca": "Banca de Plaza",
   "itemGroup.lapobla_ciudad": "La Pobla - Ciudad",
-  "item.lapobla.telefono": "Phone"
+  "item.lapobla.telefono": "Phone",
+  "item.lapobla.carcasa": "Phone Case"
 }

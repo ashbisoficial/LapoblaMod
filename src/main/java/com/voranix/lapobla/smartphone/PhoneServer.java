@@ -28,7 +28,7 @@ public final class PhoneServer {
     private static final int MAX_LISTINGS_PER_PLAYER = 6;
     private static final long MAX_PRICE = 100_000_000L;
 
-    private static final Set<String> PREMIUM = Set.of("shop_buy", "sell", "buy", "unlist", "case", "note_add", "note_del", "event_add", "event_del", "way_add", "way_del");
+    private static final Set<String> PREMIUM = Set.of("shop_buy", "sell", "buy", "unlist", "case_buy", "note_add", "note_del", "event_add", "event_del", "way_add", "way_del");
 
     private static CompoundTag withToast(CompoundTag t, String msg, boolean ok) {
         t.putString("toast", msg);
@@ -55,6 +55,7 @@ public final class PhoneServer {
         t.putString("lockType", PhoneItem.lockType(ph));
         t.putInt("lockLen", PhoneItem.lockLen(ph));
         t.putString("case", PhoneCase.of(ph).id);
+        t.putString("model", PhoneModel.of(ph).id);
         return t;
     }
 
@@ -363,10 +364,11 @@ public final class PhoneServer {
                         toast = n > 0 ? "Alerta enviada a " + n + " persona(s)." : "No hay unidades conectadas. La alerta quedó registrada.";
                     }
                 }
-                case "case" -> {
-                    InteractionHand h = PhoneItem.holding(p);
-                    PhoneCase.apply(p.getItemInHand(h), PhoneCase.of(a.getString("id")));
-                    toast = "Carcasa cambiada.";
+                case "case_buy" -> {
+                    PhoneCase c = PhoneCase.of(a.getString("id"));
+                    long price = d.price("case_price");
+                    if (!BankData.get(p.server).withdraw(p.getUUID(), price)) { ok = false; toast = "Saldo insuficiente. Cuesta " + Money.pesos(price) + "."; }
+                    else { give(p, CaseItem.of(c)); toast = "Compraste la carcasa " + c.label + ". Úsala con el teléfono en la otra mano."; }
                 }
                 case "note_add" -> toast = addTo(d, p, "notes", clean(a.getString("a"), 40), clean(a.getString("b"), 300), 40);
                 case "event_add" -> toast = addTo(d, p, "events", clean(a.getString("a"), 20), clean(a.getString("b"), 80), 60);
@@ -429,6 +431,7 @@ public final class PhoneServer {
         t.putBoolean("full", PhoneItem.isFull(p.getItemInHand(h)));
         t.putLong("upgradePrice", d.price("upgrade"));
         t.putString("model", PhoneModel.of(p.getItemInHand(h)).id);
+        t.putLong("casePrice", d.price("case_price"));
         ListTag models = new ListTag();
         for (PhoneModel m : PhoneModel.values()) {
             if (m == PhoneModel.LITE) continue;

@@ -2,6 +2,8 @@ package com.voranix.lapobla.smartphone.client;
 
 import com.voranix.lapobla.economy.Money;
 import com.voranix.lapobla.smartphone.PhoneCase;
+import com.voranix.lapobla.smartphone.PhoneItem;
+import com.voranix.lapobla.smartphone.PhoneModel;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,8 +58,9 @@ public class PhoneScreen extends Screen {
     }
 
     private static final net.minecraft.resources.ResourceLocation LOGO = new net.minecraft.resources.ResourceLocation("lapobla", "textures/gui/voranix.png");
-    private static final int W = 156;
-    private int px, py, H, top, bottom;
+    private int W = 156;
+    private int px, px0, py, H, top, bottom;
+    private PhoneModel model = PhoneModel.LITE;
     private Page page = Page.HOME;
     private String peer = "";
     private boolean sellTab;
@@ -126,6 +129,8 @@ public class PhoneScreen extends Screen {
         super(Component.literal("Teléfono"));
         PhonePrefs.load();
         locked = PhonePrefs.lock;
+        var pl = Minecraft.getInstance().player;
+        if (pl != null) model = PhoneModel.of(pl.getItemInHand(PhoneItem.holding(pl)));
     }
 
     private CompoundTag st() {
@@ -138,8 +143,24 @@ public class PhoneScreen extends Screen {
 
     @Override
     protected void init() {
-        H = Math.min(268, height - 8);
-        px = (width - W) / 2;
+        int hm;
+        switch (model) {
+            case MINI -> { W = 128; hm = 232; }
+            case MAX -> { W = 176; hm = 288; }
+            case AIR -> { W = 148; hm = 278; }
+            case FOLD -> { W = 216; hm = 250; }
+            case FLIP -> { W = 140; hm = 252; }
+            case DUO -> { W = 140; hm = 214; }
+            default -> { W = 156; hm = 268; }
+        }
+        W = Math.min(W, Math.max(100, (model == PhoneModel.DUO ? (width - 50) / 2 : width - 28)));
+        H = Math.min(hm, height - 8);
+        if (model == PhoneModel.DUO) {
+            px0 = (width - (2 * W + 14)) / 2;
+            px = px0 + W + 14;
+        } else {
+            px = (width - W) / 2;
+        }
         py = (height - H) / 2;
         top = py + 34;
         bottom = py + H - 26;
@@ -306,82 +327,157 @@ public class PhoneScreen extends Screen {
         return y;
     }
 
+    private PhoneCase curCase() {
+        if (st().contains("case")) return PhoneCase.of(st().getString("case"));
+        var pl = Minecraft.getInstance().player;
+        return pl == null ? PhoneCase.CLASICA : PhoneCase.of(pl.getItemInHand(PhoneItem.holding(pl)));
+    }
+
+    private void drawStatus(GuiGraphics g, boolean time, boolean icons) {
+        if (time) text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), px + 12, py + 6, 0xFFFFFFFF);
+        switch (model) {
+            case LITE -> rrect(g, px + W / 2 - 10, py + 5, px + W / 2 + 10, py + 8, 1, 0xFF000000);
+            case AIR, FOLD, FLIP -> rrect(g, px + W / 2 - 3, py + 4, px + W / 2 + 3, py + 10, 3, 0xFF000000);
+            default -> {
+                rrect(g, px + W / 2 - 16, py + 4, px + W / 2 + 16, py + 12, 4, 0xFF000000);
+                g.fill(px + W / 2 + 8, py + 7, px + W / 2 + 11, py + 10, 0xFF1c2a44);
+            }
+        }
+        if (icons) {
+            for (int i = 0; i < 4; i++) g.fill(px + W - 44 + i * 3, py + 11 - (i + 2), px + W - 42 + i * 3, py + 11, 0xFFFFFFFF);
+            rrect(g, px + W - 28, py + 5, px + W - 12, py + 11, 2, 0xFFFFFFFF);
+            g.fill(px + W - 12, py + 7, px + W - 11, py + 9, 0xFFFFFFFF);
+            g.fill(px + W - 27, py + 6, px + W - 17, py + 10, 0xFF3fdc6e);
+        }
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         btns.clear();
         clipTop = Integer.MIN_VALUE;
         clipBottom = Integer.MAX_VALUE;
-        PhoneCase pc = PhoneCase.of(st().getString("case"));
+        PhoneCase pc = curCase();
+        boolean duo = model == PhoneModel.DUO;
+        int L = duo ? px0 : px;
         // cuerpo del telefono: marco redondeado (hueco para que se vea el mundo a traves de la pantalla), botones laterales
-        band(g, px - 6, py - 6, px + W + 6, py + H + 6, 18, px - 5, py - 5, px + W + 5, py + H + 5, 17, argb(pc.accent));
-        band(g, px - 5, py - 5, px + W + 5, py + H + 5, 17, px, py, px + W, py + H, 13, argb(pc.body));
-        g.fill(px - 8, py + 50, px - 6, py + 64, argb(pc.accent));
-        g.fill(px - 8, py + 70, px - 6, py + 84, argb(pc.accent));
+        band(g, L - 6, py - 6, px + W + 6, py + H + 6, 18, L - 5, py - 5, px + W + 5, py + H + 5, 17, argb(pc.accent));
+        band(g, L - 5, py - 5, px + W + 5, py + H + 5, 17, L, py, px + W, py + H, 13, argb(pc.body));
+        g.fill(L - 8, py + 50, L - 6, py + 64, argb(pc.accent));
+        g.fill(L - 8, py + 70, L - 6, py + 84, argb(pc.accent));
         g.fill(px + W + 6, py + 62, px + W + 8, py + 86, argb(pc.accent));
+        if (duo) {
+            // bisagra entre las dos pantallas
+            g.fill(px0 + W, py - 5, px, py + H + 5, argb(pc.body));
+            g.fill(px0 + W + 5, py - 5, px - 5, py + H + 5, 0xFF0d0f14);
+            int rx = px;
+            px = px0;
+            Page keep = page;
+            page = Page.HOME;
+            screen(g, mx, my, true);
+            page = keep;
+            px = rx;
+            screen(g, mx, my, false);
+        } else {
+            screen(g, mx, my, false);
+            if (model == PhoneModel.FLIP) { g.fill(px + 2, py + H / 2, px + W - 2, py + H / 2 + 1, 0x66000000); g.fill(px + 2, py + H / 2 + 1, px + W - 2, py + H / 2 + 2, 0x22FFFFFF); }
+            if (model == PhoneModel.FOLD) { g.fill(px + W / 2, py + 14, px + W / 2 + 1, py + H - 14, 0x44000000); g.fill(px + W / 2 + 1, py + 14, px + W / 2 + 2, py + H - 14, 0x18FFFFFF); }
+        }
+        super.render(g, mx, my, pt);
+    }
+
+    /** Una pantalla (el telefono normal, o una de las dos mitades del Duo). */
+    private void screen(GuiGraphics g, int mx, int my, boolean leftPane) {
+        boolean duo = model == PhoneModel.DUO;
         if (locked || page == Page.HOME) {
             drawWallpaper(g);
         } else {
             rrect(g, px, py, px + W, py + H, 13, 0xFF12141a);
         }
-        // barra de estado: hora, notch, senal y bateria
-        text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), px + 12, py + 6, 0xFFFFFFFF);
-        rrect(g, px + W / 2 - 16, py + 4, px + W / 2 + 16, py + 12, 4, 0xFF000000);
-        g.fill(px + W / 2 + 8, py + 7, px + W / 2 + 11, py + 10, 0xFF1c2a44);
-        for (int i = 0; i < 4; i++) g.fill(px + W - 44 + i * 3, py + 11 - (i + 2), px + W - 42 + i * 3, py + 11, 0xFFFFFFFF);
-        rrect(g, px + W - 28, py + 5, px + W - 12, py + 11, 2, 0xFFFFFFFF);
-        g.fill(px + W - 12, py + 7, px + W - 11, py + 9, 0xFFFFFFFF);
-        g.fill(px + W - 27, py + 6, px + W - 17, py + 10, 0xFF3fdc6e);
+        drawStatus(g, !duo || leftPane, !duo || !leftPane);
         if (locked) {
-            drawLock(g, mx, my);
-            super.render(g, mx, my, pt);
+            if (duo && !leftPane) drawLockPanel(g); else drawLock(g, mx, my);
             return;
         }
         if (st().isEmpty()) {
-            text(g, "Conectando...", px + 40, py + H / 2, 0xFFAAAAAA);
-            super.render(g, mx, my, pt);
+            text(g, "Conectando...", px + W / 2 - 30, py + H / 2, 0xFFAAAAAA);
             return;
         }
         clipTop = py + 14;
         clipBottom = py + H;
-        switch (page) {
-            case HOME -> drawHome(g, mx, my);
-            case BANK -> drawBank(g, mx, my);
-            case MSGS -> drawMsgs(g, mx, my);
-            case CHAT -> drawChat(g, mx, my);
-            case CONTACTS -> drawContacts(g, mx, my);
-            case MARKET -> drawMarket(g, mx, my);
-            case NEWS -> drawNews(g, mx, my);
-            case NEWS_POST -> drawNewsPost(g, mx, my);
-            case SOS -> drawSos(g, mx, my);
-            case CASES -> drawCases(g, mx, my);
-            case NOTES -> drawNotes(g, mx, my);
-            case EVENTS -> drawEvents(g, mx, my);
-            case GPS -> drawGps(g, mx, my);
-            case CLOCK -> drawClock(g);
-            case UPGRADE -> drawUpgrade(g, mx, my);
-            case SHOP -> drawShop(g, mx, my);
-            case ADMIN -> drawAdmin(g, mx, my);
-            case SETTINGS -> drawSettings(g, mx, my);
-            case LOCKSET -> drawLockSet(g, mx, my);
-            case SEARCH -> drawSearch(g, mx, my);
-            case PHONES -> drawPhones(g, mx, my);
-            case CALC -> drawCalc(g, mx, my);
-            case CAMERA -> drawCamera(g, mx, my);
-            case GALLERY -> drawGallery(g, mx, my);
-            case WEATHER -> drawWeather(g);
-            case STOPWATCH -> drawStopwatch(g, mx, my);
-            case SNAKE -> drawSnake(g, mx, my);
+        if (duo && !leftPane && page == Page.HOME) {
+            drawPanel(g, mx, my);
+        } else {
+            switch (page) {
+                case HOME -> drawHome(g, mx, my);
+                case BANK -> drawBank(g, mx, my);
+                case MSGS -> drawMsgs(g, mx, my);
+                case CHAT -> drawChat(g, mx, my);
+                case CONTACTS -> drawContacts(g, mx, my);
+                case MARKET -> drawMarket(g, mx, my);
+                case NEWS -> drawNews(g, mx, my);
+                case NEWS_POST -> drawNewsPost(g, mx, my);
+                case SOS -> drawSos(g, mx, my);
+                case CASES -> drawCases(g, mx, my);
+                case NOTES -> drawNotes(g, mx, my);
+                case EVENTS -> drawEvents(g, mx, my);
+                case GPS -> drawGps(g, mx, my);
+                case CLOCK -> drawClock(g);
+                case UPGRADE -> drawUpgrade(g, mx, my);
+                case SHOP -> drawShop(g, mx, my);
+                case ADMIN -> drawAdmin(g, mx, my);
+                case SETTINGS -> drawSettings(g, mx, my);
+                case LOCKSET -> drawLockSet(g, mx, my);
+                case SEARCH -> drawSearch(g, mx, my);
+                case PHONES -> drawPhones(g, mx, my);
+                case CALC -> drawCalc(g, mx, my);
+                case CAMERA -> drawCamera(g, mx, my);
+                case GALLERY -> drawGallery(g, mx, my);
+                case WEATHER -> drawWeather(g);
+                case STOPWATCH -> drawStopwatch(g, mx, my);
+                case SNAKE -> drawSnake(g, mx, my);
+            }
         }
         // barra de inicio (como en los telefonos): toca para volver al inicio
         rrect(g, px + W / 2 - 24, py + H - 8, px + W / 2 + 24, py + H - 5, 1, 0xCCFFFFFF);
-        if (page != Page.HOME) btns.add(new Btn(px + W / 2 - 34, py + H - 16, 68, 15, "", 0, () -> { peer = ""; go(Page.HOME); }));
-        if (toastTicks > 0 && !toast.isEmpty()) {
+        if (page != Page.HOME && !leftPane) btns.add(new Btn(px + W / 2 - 34, py + H - 16, 68, 15, "", 0, () -> { peer = ""; go(Page.HOME); }));
+        if (!leftPane && toastTicks > 0 && !toast.isEmpty()) {
             int ty = py + H - 40;
             g.fill(px + 4, ty - 2, px + W - 4, ty + 20, toastOk ? 0xEE1f5a36 : 0xEE6a2222);
             wrap(g, toast, px + 8, ty + 1, W - 16, 0xFFFFFFFF, 2);
         }
-        super.render(g, mx, my, pt);
+    }
+
+    /** Pantalla derecha del Duo cuando no hay ninguna app abierta. */
+    private void drawPanel(GuiGraphics g, int mx, int my) {
+        text(g, "PANEL", px + 12, py + 20, 0xFFB8C0E0);
+        Wx w = wx();
+        rrect(g, px + 8, py + 32, px + W - 8, py + 78, 12, 0xAA2c6190);
+        text(g, fit(w.biome, W - 80), px + 16, py + 37, 0xFFFFFFFF);
+        g.pose().pushPose();
+        g.pose().translate(px + 16, py + 47, 0);
+        g.pose().scale(2.2f, 2.2f, 1f);
+        text(g, w.temp + "°", 0, 0, 0xFFFFFFFF);
+        g.pose().popPose();
+        text(g, w.cond, px + 16, py + 67, 0xFFE6EEF8);
+        drawWxIcon(g, w, px + W - 28, py + 50, 7);
+        rrect(g, px + 8, py + 86, px + W - 8, py + 114, 8, 0x66101a33);
+        text(g, "Saldo: " + Money.pesos(st().getLong("bal")), px + 16, py + 91, 0xFFFFFFFF);
+        text(g, "Efectivo: " + Money.pesos(st().getLong("cash")), px + 16, py + 102, 0xFF9be0b5);
+        ListTag notes = list("notes");
+        text(g, "NOTAS", px + 12, py + 124, 0xFFB8C0E0);
+        for (int i = 0; i < Math.min(3, notes.size()); i++) {
+            rrect(g, px + 8, py + 136 + i * 20, px + W - 8, py + 154 + i * 20, 6, 0x44101a33);
+            text(g, fit(notes.getCompound(i).getString("a"), W - 28), px + 14, py + 141 + i * 20, 0xFFFFFFFF);
+        }
+        if (notes.isEmpty()) text(g, "Sin notas", px + 14, py + 138, 0xFF8791aa);
+    }
+
+    private void drawLockPanel(GuiGraphics g) {
+        text(g, "NOTIFICACIONES", px + 14, py + 24, 0xFFD6DEF0);
+        rrect(g, px + 8, py + 38, px + W - 8, py + 74, 10, 0x66101a33);
+        text(g, "Ya estás al día", px + 16, py + 46, 0xFFFFFFFF);
+        text(g, fit("Tus notificaciones aparecerán aquí.", W - 28), px + 16, py + 58, 0xFFB8C0D8);
     }
 
     private void title(GuiGraphics g, String s) {
@@ -762,7 +858,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void drawHome(GuiGraphics g, int mx, int my) {
-        int style0 = Math.floorMod(PhonePrefs.menu, 3);
+        int style0 = model == PhoneModel.FLIP ? 1 : Math.floorMod(PhonePrefs.menu, 3);
         if (style0 == 0) {
             Wx w = wx();
             rrect(g, px + 8, py + 18, px + W - 8, py + 70, 12, 0xAA2c6190);
@@ -786,14 +882,16 @@ public class PhoneScreen extends Screen {
         } else {
             // reloj grande y nombre, como el widget de una pantalla de inicio
             g.pose().pushPose();
-            g.pose().translate(px + 12, py + 20, 0);
-            g.pose().scale(2.2f, 2.2f, 1f);
+            float cs = model == PhoneModel.FLIP ? 4f : 2.2f;
+            g.pose().translate(model == PhoneModel.FLIP ? px + W / 2f - font.width("00:00") * cs / 2f : px + 12, model == PhoneModel.FLIP ? py + 30 : py + 20, 0);
+            g.pose().scale(cs, cs, 1f);
             text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), 0, 0, 0xFFFFFFFF);
             g.pose().popPose();
-            text(g, fit("Hola, " + st().getString("name"), W - 24), px + 12, py + 40, 0xFFB8C0E0);
+            String hello = "Hola, " + st().getString("name");
+            text(g, fit(hello, W - 24), model == PhoneModel.FLIP ? px + (W - font.width(fit(hello, W - 24))) / 2 : px + 12, model == PhoneModel.FLIP ? py + 72 : py + 40, 0xFFB8C0E0);
         }
         List<App> apps = visibleApps();
-        int style = Math.floorMod(PhonePrefs.menu, 3);
+        int style = style0;
         if (style == 2) {
             homePages = 1;
             int from = py + 54, to = py + H - 16;
@@ -808,13 +906,18 @@ public class PhoneScreen extends Screen {
         }
         List<App> grid = new ArrayList<>(), dock = new ArrayList<>();
         for (App a : apps) (style == 0 && DOCK.contains(a.page) ? dock : grid).add(a);
-        int per = style == 0 ? 8 : 16;
+        int cols = model == PhoneModel.FLIP || model == PhoneModel.MINI ? 3 : model == PhoneModel.FOLD ? 6 : 4;
+        int cell = Math.min(36, (W - 8) / cols);
+        int y0 = model == PhoneModel.FLIP ? py + H / 2 + 6 : style == 0 ? py + 98 : py + 56;
+        int availBottom = py + H - (style == 0 ? 58 : 24);
+        int rows = Math.max(1, (availBottom - y0) / 44);
+        int per = cols * rows;
         homePages = Math.max(1, (grid.size() + per - 1) / per);
         homePage = Math.max(0, Math.min(homePage, homePages - 1));
         slide *= 0.72f;
         if (Math.abs(slide) < 0.6f) slide = 0;
-        int cols = 4, cell = 36, x0 = px + (W - cols * cell) / 2, y0 = style == 0 ? py + 98 : py + 56, off = (int) slide;
-        g.enableScissor(px, style == 0 ? py + 94 : py + 50, px + W, py + H - (style == 0 ? 58 : 22));
+        int x0 = px + (W - cols * cell) / 2, off = (int) slide;
+        g.enableScissor(px, y0 - 4, px + W, py + H - (style == 0 ? 58 : 22));
         for (int pg = 0; pg < homePages; pg++) {
             int dx = (pg - homePage) * W + off;
             if (Math.abs(dx) >= W) continue;
@@ -1165,22 +1268,24 @@ public class PhoneScreen extends Screen {
 
     private void drawCases(GuiGraphics g, int mx, int my) {
         title(g, "Carcasas");
-        PhoneCase cur = PhoneCase.of(st().getString("case"));
-        int cx = px + 8;
+        int cx = px + 8, cw = W - 16;
+        PhoneCase cur = curCase();
+        text(g, "Puesta: " + cur.label, cx, top - 2, 0xFFFFFFFF);
         PhoneCase[] all = PhoneCase.values();
-        for (int i = 0; i < all.length; i++) {
+        long price = st().getLong("casePrice");
+        drawRows(g, all.length, 26, top + 10, bottom - 14, mx, my, (i, y) -> {
             PhoneCase c = all[i];
-            int x = cx + (i % 4) * 35, y = top + (i / 4) * 44;
-            g.fill(x - 1, y - 1, x + 31, y + 37, c == cur ? 0xFFFFFFFF : 0xFF2d3240);
-            g.fill(x, y, x + 30, y + 36, argb(c.body));
-            g.fill(x + 3, y + 4, x + 27, y + 30, 0xFF12141a);
-            g.fill(x, y + 36 - 2, x + 30, y + 36, argb(c.accent));
-            btns.add(new Btn(x, y, 30, 36, c.label, c.body, () -> {
-                CompoundTag a = new CompoundTag(); a.putString("id", c.id); act("case", a);
-            }));
-        }
-        text(g, "Actual: " + cur.label, cx, top + 96, 0xFFFFFFFF);
-        wrap(g, "Cambia el color de tu teléfono. Se ve en tu mano y en el ítem.", cx, top + 110, W - 16, 0xFF9aa3b5, 3);
+            rrect(g, cx, y, cx + cw, y + 24, 6, 0x33FFFFFF);
+            rrect(g, cx + 5, y + 3, cx + 23, y + 21, 4, argb(c.body));
+            g.fill(cx + 7, y + 5, cx + 8, y + 19, argb(c.accent));
+            rrect(g, cx + 14, y + 5, cx + 20, y + 11, 2, 0xFF12141a);
+            text(g, fit(c.label, cw - 90), cx + 28, y + 4, 0xFFFFFFFF);
+            text(g, Money.pesos(price), cx + 28, y + 14, 0xFF6fe39a);
+            btn(g, cx + cw - 44, y + 5, 40, 14, "Comprar", 0x2e9e5b, () -> {
+                CompoundTag a = new CompoundTag(); a.putString("id", c.id); act("case_buy", a);
+            }, mx, my);
+        });
+        wrap(g, "La carcasa llega como ítem. Ponla con clic derecho teniendo el teléfono en la otra mano.", cx, bottom - 12, cw, 0xFF9aa3b5, 2);
     }
 
     private void drawNotes(GuiGraphics g, int mx, int my) {
@@ -1273,6 +1378,13 @@ public class PhoneScreen extends Screen {
         });
     }
 
+    private long adminValue(String key) {
+        if (key.equals("case_price")) return st().getLong("casePrice");
+        if (key.equals("upgrade")) return st().getLong("upgradePrice");
+        for (Tag t : list("models")) if (("model_" + ((CompoundTag) t).getString("id")).equals(key)) return ((CompoundTag) t).getLong("price");
+        return st().getLong(key);
+    }
+
     private long boxNum() {
         try { return Long.parseLong(val("val")); } catch (NumberFormatException e) { return 0; }
     }
@@ -1290,18 +1402,14 @@ public class PhoneScreen extends Screen {
                 boxes.get("val").setValue(String.valueOf(st().getLong(key.equals("upgrade") ? "upgradePrice" : key)));
             }, mx, my);
         }
-        String[] mk = {"model_air", "model_mini", "model_pro", "model_max", "model_duo"};
-        String curM = adminKey.startsWith("model_") ? adminKey : "model_air";
-        long mv = st().getLong("upgradePrice");
-        for (Tag t : list("models")) if (("model_" + ((CompoundTag) t).getString("id")).equals(curM)) mv = ((CompoundTag) t).getLong("price");
-        final long mvf = mv;
-        btn(g, cx, top + 66, cw, 14, "Teléfono " + curM.substring(6) + ": " + Money.pesos(mv) + " (cambiar)", adminKey.startsWith("model_") ? 0x4a90e2 : 0x3a4152, () -> {
-            int idx = adminKey.startsWith("model_") ? (java.util.Arrays.asList(mk).indexOf(adminKey) + 1) % mk.length : 0;
+        String[] mk = {"case_price", "model_air", "model_mini", "model_pro", "model_max", "model_duo", "model_fold", "model_flip"};
+        String curM = java.util.Arrays.asList(mk).contains(adminKey) ? adminKey : mk[0];
+        long mv = adminValue(curM);
+        btn(g, cx, top + 66, cw, 14, (curM.equals("case_price") ? "Carcasa" : "Teléfono " + curM.substring(6)) + ": " + Money.pesos(mv) + " (cambiar)",
+                java.util.Arrays.asList(mk).contains(adminKey) ? 0x4a90e2 : 0x3a4152, () -> {
+            int idx = java.util.Arrays.asList(mk).contains(adminKey) ? (java.util.Arrays.asList(mk).indexOf(adminKey) + 1) % mk.length : 0;
             adminKey = mk[idx];
-            String id2 = adminKey.substring(6);
-            long val2 = 0;
-            for (Tag t : list("models")) if (((CompoundTag) t).getString("id").equals(id2)) val2 = ((CompoundTag) t).getLong("price");
-            boxes.get("val").setValue(String.valueOf(val2));
+            boxes.get("val").setValue(String.valueOf(adminValue(adminKey)));
         }, mx, my);
         btn(g, cx, top + 84, cw, 14, "Guardar valor seleccionado", 0x2e9e5b, () -> {
             CompoundTag a = new CompoundTag(); a.putString("key", adminKey); a.putLong("value", boxNum()); act("admin_set", a);

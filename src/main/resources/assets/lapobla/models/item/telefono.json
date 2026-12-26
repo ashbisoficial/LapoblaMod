@@ -832,6 +832,20 @@
   },
   {
    "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_clasica"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 0,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_clasica"
+  },
+  {
+   "predicate": {
     "lapobla:case": 1,
     "lapobla:model": 0
    },
@@ -871,6 +885,20 @@
     "lapobla:model": 5
    },
    "model": "lapobla:item/telefono_duo_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 1,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_rosa"
   },
   {
    "predicate": {
@@ -916,6 +944,20 @@
   },
   {
    "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_azul"
+  },
+  {
+   "predicate": {
     "lapobla:case": 3,
     "lapobla:model": 0
    },
@@ -955,6 +997,20 @@
     "lapobla:model": 5
    },
    "model": "lapobla:item/telefono_duo_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_verde"
   },
   {
    "predicate": {
@@ -1000,6 +1056,20 @@
   },
   {
    "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_roja"
+  },
+  {
+   "predicate": {
     "lapobla:case": 5,
     "lapobla:model": 0
    },
@@ -1039,6 +1109,20 @@
     "lapobla:model": 5
    },
    "model": "lapobla:item/telefono_duo_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_dorada"
   },
   {
    "predicate": {
@@ -1084,6 +1168,20 @@
   },
   {
    "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_morada"
+  },
+  {
+   "predicate": {
     "lapobla:case": 7,
     "lapobla:model": 0
    },
@@ -1123,6 +1221,20 @@
     "lapobla:model": 5
    },
    "model": "lapobla:item/telefono_duo_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_blanca"
   }
  ]
 }

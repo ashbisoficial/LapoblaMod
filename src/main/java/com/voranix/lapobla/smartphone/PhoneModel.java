@@ -5,11 +5,13 @@ import net.minecraft.world.item.ItemStack;
 /** Modelos de telefono (distinta forma en la mano). El indice es el valor del predicado "lapobla:model". */
 public enum PhoneModel {
     LITE("lite", "Voranix Lite", 0),
-    AIR("air", "Voranix Air", 60_000),
-    MINI("mini", "Voranix Mini", 90_000),
-    PRO("pro", "Voranix Pro", 150_000),
-    MAX("max", "Voranix Max", 220_000),
-    DUO("duo", "Voranix Duo (plegable)", 320_000);
+    AIR("air", "Motoro Edge", 60_000),
+    MINI("mini", "Pomelo Mini", 90_000),
+    PRO("pro", "Pomelo Pro", 150_000),
+    MAX("max", "Pomelo Max", 220_000),
+    DUO("duo", "Pomelo Duo (2 pantallas)", 320_000),
+    FOLD("fold", "Galax Fold (plegable)", 380_000),
+    FLIP("flip", "Galax Flip (tapa)", 260_000);
 
     public static final String TAG = "LaPoblaModel";
 

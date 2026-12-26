@@ -5,7 +5,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "lapobla")
 MI = os.path.join(ROOT, "models", "item")
 CASES = ["clasica", "rosa", "azul", "verde", "roja", "dorada", "morada", "blanca"]
-MODELS = ["lite", "air", "mini", "pro", "max", "duo"]
+MODELS = ["lite", "air", "mini", "pro", "max", "duo", "fold", "flip"]
 
 # textura de lente
 lens = Image.new("RGBA", (8, 8), (10, 12, 18, 255))
@@ -56,8 +56,8 @@ def cams(x1, y1, z0, n):
 def build(model):
     if model == "lite":
         return slab(5.3, 10.7, 2.2, 13.8, 7.7, 8.3)
-    if model == "air":
-        return slab(5.3, 10.7, 2.2, 13.8, 7.8, 8.2) + cams(10.7, 13.8, 7.8, 1)
+    if model == "air":   # delgado y alargado (tipo Motorola)
+        return slab(5.5, 10.5, 1.6, 14.4, 7.8, 8.2) + cams(10.5, 14.4, 7.8, 1)
     if model == "mini":
         return slab(5.7, 10.3, 3.1, 12.9, 7.7, 8.3) + cams(10.3, 12.9, 7.7, 1)
     if model == "pro":
@@ -68,6 +68,14 @@ def build(model):
         els = slab(2.3, 7.7, 3.2, 12.8, 7.7, 8.3) + slab(8.3, 13.7, 3.2, 12.8, 7.7, 8.3)
         els.append(box(7.7, 3.2, 7.65, 8.3, 12.8, 8.35, "#lens"))
         return els + cams(7.7, 12.8, 7.7, 1)
+    if model == "fold":  # plegable abierto: pantalla ancha con pliegue central
+        els = slab(2.5, 7.9, 2.6, 13.4, 7.7, 8.3) + slab(8.1, 13.5, 2.6, 13.4, 7.7, 8.3)
+        els.append(box(7.9, 2.6, 7.68, 8.1, 13.4, 8.32, "#lens"))
+        return els + cams(7.9, 13.4, 7.7, 3)
+    if model == "flip":  # tapa abierta: dos mitades con bisagra horizontal
+        els = slab(5.6, 10.4, 8.15, 14.0, 7.7, 8.3, False) + slab(5.6, 10.4, 2.0, 7.85, 7.7, 8.3, False)
+        els.append(box(5.6, 7.85, 7.65, 10.4, 8.15, 8.35, "#lens"))
+        return els + cams(10.4, 14.0, 7.7, 1)
     raise ValueError(model)
 
 tpl = json.load(open(os.path.join(MI, "telefono_clasica.json")))

@@ -36,8 +36,10 @@ public class PhoneData extends SavedData {
     public final Map<UUID, CompoundTag> personal = new HashMap<>();
     public final Set<UUID> welcomed = new HashSet<>();
     public final Map<String, Long> prices = new HashMap<>();
-    public static final Map<String, Long> DEFAULTS = Map.of("upgrade", 50_000L, "maxprice", 100_000_000L, "feepct", 0L,
-            "model_air", 60_000L, "model_mini", 90_000L, "model_pro", 150_000L, "model_max", 220_000L, "model_duo", 320_000L);
+    public static final Map<String, Long> DEFAULTS = Map.ofEntries(
+            Map.entry("upgrade", 50_000L), Map.entry("maxprice", 100_000_000L), Map.entry("feepct", 0L), Map.entry("case_price", 5_000L),
+            Map.entry("model_air", 60_000L), Map.entry("model_mini", 90_000L), Map.entry("model_pro", 150_000L),
+            Map.entry("model_max", 220_000L), Map.entry("model_duo", 320_000L), Map.entry("model_fold", 380_000L), Map.entry("model_flip", 260_000L));
     public static final class ShopItem {
         public int id;
         public ItemStack stack;
