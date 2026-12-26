@@ -76,6 +76,12 @@ public class PhoneItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        // si la otra mano tiene una carcasa, se la pone al telefono (si no, la mano principal abriria el telefono primero)
+        ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        if (other.getItem() instanceof CaseItem) {
+            CaseItem.apply(level, player, other, player.getItemInHand(hand));
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+        }
         if (level.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.voranix.lapobla.smartphone.client.ClientPhone.open());
         }

@@ -33,6 +33,20 @@ public class CaseItem extends Item {
         return Component.literal("Carcasa " + PhoneCase.of(stack).label);
     }
 
+    /** Pone la carcasa al telefono (en el servidor). */
+    public static void apply(Level level, Player pl, ItemStack caseStack, ItemStack phone) {
+        if (level.isClientSide) return;
+        PhoneCase old = PhoneCase.of(phone), nw = PhoneCase.of(caseStack);
+        PhoneCase.apply(phone, nw);
+        if (!pl.getAbilities().instabuild) caseStack.shrink(1);
+        if (old != PhoneCase.CLASICA && old != nw) {
+            ItemStack back = of(old);
+            if (!pl.getInventory().add(back)) pl.drop(back, false);
+        }
+        pl.displayClientMessage(Component.literal("Carcasa puesta: " + nw.label), true);
+        level.playSound(null, pl.blockPosition(), SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1f, 1.3f);
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player pl, InteractionHand hand) {
         ItemStack mine = pl.getItemInHand(hand);
@@ -41,17 +55,7 @@ public class CaseItem extends Item {
             if (!level.isClientSide) pl.displayClientMessage(Component.literal("Ten el teléfono en la otra mano para ponerle la carcasa."), true);
             return InteractionResultHolder.fail(mine);
         }
-        if (!level.isClientSide) {
-            PhoneCase old = PhoneCase.of(ph), nw = PhoneCase.of(mine);
-            PhoneCase.apply(ph, nw);
-            if (!pl.getAbilities().instabuild) mine.shrink(1);
-            if (old != PhoneCase.CLASICA && old != nw) {
-                ItemStack back = of(old);
-                if (!pl.getInventory().add(back)) pl.drop(back, false);
-            }
-            pl.displayClientMessage(Component.literal("Carcasa puesta: " + nw.label), true);
-            level.playSound(null, pl.blockPosition(), SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1f, 1.3f);
-        }
+        apply(level, pl, mine, ph);
         return InteractionResultHolder.sidedSuccess(mine, level.isClientSide);
     }
 
