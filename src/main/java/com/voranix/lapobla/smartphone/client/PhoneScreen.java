@@ -78,10 +78,10 @@ public class PhoneScreen extends Screen {
     // --- fondos de pantalla ---
     private record Wall(String name, int c1, int c2) {}
     private static final Wall[] WALLS = {
-            new Wall("Mundo", 0, 0), new Wall("Noche", 0x1a2350, 0x3a1d5c), new Wall("Atardecer", 0xF7971E, 0xC2185B), new Wall("Océano", 0x0f4c81, 0x1fa2a6),
+            new Wall("Noche", 0x1a2350, 0x3a1d5c), new Wall("Atardecer", 0xF7971E, 0xC2185B), new Wall("Océano", 0x0f4c81, 0x1fa2a6),
             new Wall("Bosque", 0x0f3d26, 0x3f9b5f), new Wall("Chicle", 0xff9acb, 0x9b5de5), new Wall("Grafito", 0x2a2d35, 0x0b0c0f),
             new Wall("Aurora", 0x00c9a7, 0x4b2a85), new Wall("Cereza", 0x7a0f2b, 0xe0405a), new Wall("Cielo", 0x5aa9ff, 0xcfe8ff),
-            new Wall("Voranix", 0x050505, 0x181826)};
+            new Wall("Voranix", 0x050505, 0x181826), new Wall("Mundo", 0, 0)};
 
     // --- estado de pantalla de bloqueo / inicio ---
     private boolean locked;
@@ -510,7 +510,7 @@ public class PhoneScreen extends Screen {
     }
 
     private boolean transparentWall() {
-        return (locked || page == Page.HOME) && Math.floorMod(PhonePrefs.wall, WALLS.length) == 0;
+        return (locked || page == Page.HOME) && Math.floorMod(PhonePrefs.wall, WALLS.length) == WALLS.length - 1;
     }
 
     @Override
