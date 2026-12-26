@@ -191,12 +191,21 @@ public class PhoneScreen extends Screen {
         return 0xFF000000 | rgb;
     }
 
+    private void rrect(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int color) {
+        r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
+        for (int i = 0; i < r; i++) {
+            double dy = r - i - 0.5;
+            int inset = r - (int) Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            g.fill(x1 + inset, y1 + i, x2 - inset, y1 + i + 1, color);
+            g.fill(x1 + inset, y2 - i - 1, x2 - inset, y2 - i, color);
+        }
+        g.fill(x1, y1 + r, x2, y2 - r, color);
+    }
+
     private void btn(GuiGraphics g, int x, int y, int w, int h, String label, int rgb, Runnable run, int mx, int my) {
         if (y < clipTop || y + h > clipBottom) return;
         boolean hover = mx >= x && mx < x + w && my >= y && my < y + h;
-        int c = hover ? lighten(rgb) : rgb;
-        g.fill(x, y, x + w, y + h, argb(c));
-        g.fill(x, y, x + w, y + 1, 0x33FFFFFF);
+        rrect(g, x, y, x + w, y + h, 3, argb(hover ? lighten(rgb) : rgb));
         String t = font.plainSubstrByWidth(label, w - 4);
         g.drawString(font, t, x + (w - font.width(t)) / 2, y + (h - 8) / 2 + 1, 0xFFFFFFFF, false);
         btns.add(new Btn(x, y, w, h, label, rgb, run));
@@ -233,22 +242,35 @@ public class PhoneScreen extends Screen {
         clipTop = Integer.MIN_VALUE;
         clipBottom = Integer.MAX_VALUE;
         PhoneCase pc = PhoneCase.of(st().getString("case"));
-        // marco con la carcasa
-        g.fill(px - 4, py - 4, px + W + 4, py + H + 4, argb(pc.body));
-        g.fill(px - 4, py - 4, px + W + 4, py - 3, argb(pc.accent));
-        g.fill(px - 4, py - 4, px - 3, py + H + 4, argb(pc.accent));
-        g.fill(px, py, px + W, py + H, 0xFF12141a);
-        // barra de estado
-        g.fill(px, py, px + W, py + 18, 0xFF1b1e27);
-        text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), px + 6, py + 5, 0xFFFFFFFF);
-        String nm = fit(st().getString("name"), 70);
-        text(g, nm, px + W - 6 - font.width(nm), py + 5, 0xFF9aa3b5);
+        // cuerpo del telefono: carcasa redondeada, botones laterales, pantalla con esquinas y notch
+        rrect(g, px - 6, py - 6, px + W + 6, py + H + 6, 18, argb(pc.accent));
+        rrect(g, px - 5, py - 5, px + W + 5, py + H + 5, 17, argb(pc.body));
+        g.fill(px - 8, py + 50, px - 6, py + 64, argb(pc.accent));
+        g.fill(px - 8, py + 70, px - 6, py + 84, argb(pc.accent));
+        g.fill(px + W + 6, py + 62, px + W + 8, py + 86, argb(pc.accent));
+        rrect(g, px, py, px + W, py + H, 13, 0xFF000000);
+        if (page == Page.HOME) {
+            g.fillGradient(px, py + 12, px + W, py + H - 12, 0xFF1a2350, 0xFF3a1d5c);
+            rrect(g, px, py, px + W, py + 14, 13, 0xFF1a2350);
+            rrect(g, px, py + H - 14, px + W, py + H, 13, 0xFF3a1d5c);
+            g.fillGradient(px, py + 12, px + W, py + 16, 0xFF1a2350, 0xFF1a2350);
+        } else {
+            rrect(g, px, py, px + W, py + H, 13, 0xFF12141a);
+        }
+        // barra de estado: hora, notch, senal y bateria
+        text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), px + 12, py + 6, 0xFFFFFFFF);
+        rrect(g, px + W / 2 - 16, py + 4, px + W / 2 + 16, py + 12, 4, 0xFF000000);
+        g.fill(px + W / 2 + 8, py + 7, px + W / 2 + 11, py + 10, 0xFF1c2a44);
+        for (int i = 0; i < 4; i++) g.fill(px + W - 44 + i * 3, py + 11 - (i + 2), px + W - 42 + i * 3, py + 11, 0xFFFFFFFF);
+        rrect(g, px + W - 28, py + 5, px + W - 12, py + 11, 2, 0xFFFFFFFF);
+        g.fill(px + W - 12, py + 7, px + W - 11, py + 9, 0xFFFFFFFF);
+        g.fill(px + W - 27, py + 6, px + W - 17, py + 10, 0xFF3fdc6e);
         if (st().isEmpty()) {
             text(g, "Conectando...", px + 40, py + H / 2, 0xFFAAAAAA);
             super.render(g, mx, my, pt);
             return;
         }
-        clipTop = py + 18;
+        clipTop = py + 14;
         clipBottom = py + H;
         switch (page) {
             case HOME -> drawHome(g, mx, my);
@@ -269,7 +291,9 @@ public class PhoneScreen extends Screen {
             case SHOP -> drawShop(g, mx, my);
             case ADMIN -> drawAdmin(g, mx, my);
         }
-        if (page != Page.HOME) btn(g, px + W / 2 - 30, py + H - 20, 60, 15, "Inicio", 0x3a4152, () -> { peer = ""; go(Page.HOME); }, mx, my);
+        // barra de inicio (como en los telefonos): toca para volver al inicio
+        rrect(g, px + W / 2 - 24, py + H - 8, px + W / 2 + 24, py + H - 5, 1, 0xCCFFFFFF);
+        if (page != Page.HOME) btns.add(new Btn(px + W / 2 - 34, py + H - 16, 68, 15, "", 0, () -> { peer = ""; go(Page.HOME); }));
         if (toastTicks > 0 && !toast.isEmpty()) {
             int ty = py + H - 40;
             g.fill(px + 4, ty - 2, px + W - 4, ty + 20, toastOk ? 0xEE1f5a36 : 0xEE6a2222);
@@ -279,33 +303,113 @@ public class PhoneScreen extends Screen {
     }
 
     private void title(GuiGraphics g, String s) {
-        text(g, s, px + 8, py + 22, 0xFFFFFFFF);
-        g.fill(px + 8, py + 31, px + W - 8, py + 32, 0x44FFFFFF);
+        Page back = page == Page.CHAT ? Page.MSGS : page == Page.NEWS_POST ? Page.NEWS : Page.HOME;
+        text(g, "<", px + 9, py + 22, 0xFF6fa8ff);
+        btns.add(new Btn(px + 4, py + 16, 16, 15, "", 0, () -> { if (back == Page.HOME) peer = ""; go(back); }));
+        text(g, fit(s, W - 34), px + 22, py + 22, 0xFFFFFFFF);
+        g.fill(px + 10, py + 32, px + W - 10, py + 33, 0x33FFFFFF);
     }
 
+    private static final Set<Page> DOCK = Set.of(Page.MSGS, Page.BANK, Page.CONTACTS, Page.SOS);
+
     private void drawHome(GuiGraphics g, int mx, int my) {
-        int cols = 3, cell = 46;
-        int x0 = px + (W - cols * cell) / 2, y0 = py + 26;
+        // reloj grande y nombre, como el widget de una pantalla de inicio
+        g.pose().pushPose();
+        g.pose().translate(px + 12, py + 20, 0);
+        g.pose().scale(2.2f, 2.2f, 1f);
+        text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), 0, 0, 0xFFFFFFFF);
+        g.pose().popPose();
+        text(g, fit("Hola, " + st().getString("name"), W - 24), px + 12, py + 40, 0xFFB8C0E0);
         List<App> apps = visibleApps();
-        for (int i = 0; i < apps.size(); i++) {
-            App a = apps.get(i);
-            int x = x0 + (i % cols) * cell, y = y0 + (i / cols) * 54;
-            int ix = x + 7, iy = y;
-            g.fill(ix, iy, ix + 32, iy + 32, argb(a.color));
-            g.fill(ix, iy, ix + 32, iy + 1, 0x44FFFFFF);
-            if (a.page == Page.NEWS) {
-                g.fill(ix, iy, ix + 32, iy + 32, 0xFF000000);
-                g.blit(LOGO, ix, iy, 32, 32, 0f, 0f, 128, 128, 128, 128);
-            } else {
-                text(g, a.abbr, ix + (32 - font.width(a.abbr)) / 2, iy + 12, 0xFFFFFFFF);
+        List<App> grid = new ArrayList<>(), dock = new ArrayList<>();
+        for (App a : apps) (DOCK.contains(a.page) ? dock : grid).add(a);
+        int cols = 4, cell = 36;
+        int x0 = px + (W - cols * cell) / 2, y0 = py + 56;
+        for (int i = 0; i < grid.size(); i++) {
+            drawAppIcon(g, grid.get(i), x0 + (i % cols) * cell, y0 + (i / cols) * 44, cell, true, mx, my);
+        }
+        // dock translucido con las apps principales
+        rrect(g, px + 6, py + H - 54, px + W - 6, py + H - 16, 10, 0x55FFFFFF);
+        int dx0 = px + (W - dock.size() * cell) / 2;
+        for (int i = 0; i < dock.size(); i++) {
+            drawAppIcon(g, dock.get(i), dx0 + i * cell, py + H - 49, cell, false, mx, my);
+        }
+    }
+
+    private void drawAppIcon(GuiGraphics g, App a, int x, int y, int cell, boolean label, int mx, int my) {
+        int ix = x + (cell - 28) / 2;
+        boolean hover = mx >= ix && mx < ix + 28 && my >= y && my < y + 28;
+        int col = argb(hover ? lighten(a.color) : a.color);
+        rrect(g, ix, y, ix + 28, y + 28, 7, col);
+        g.fillGradient(ix + 2, y + 1, ix + 26, y + 12, 0x30FFFFFF, 0x00FFFFFF);
+        glyph(g, a.page, ix, y, a.color);
+        if (label) {
+            String lbl = font.plainSubstrByWidth(a.name, (int) (cell / 0.72f));
+            g.pose().pushPose();
+            g.pose().translate(x + cell / 2f - font.width(lbl) * 0.36f, y + 31, 0);
+            g.pose().scale(0.72f, 0.72f, 1f);
+            text(g, lbl, 0, 0, 0xFFE6E9F5);
+            g.pose().popPose();
+        }
+        btns.add(new Btn(ix, y, 28, label ? 38 : 28, a.name, a.color, () -> {
+            if (a.page == Page.MSGS || a.page == Page.CHAT) peer = "";
+            go(a.page);
+            if (a.page == Page.MSGS) sendSync();
+        }));
+    }
+
+    private void glyph(GuiGraphics g, Page p, int x, int y, int bg) {
+        int w = 0xFFFFFFFF;
+        switch (p) {
+            case BANK -> { rrect(g, x + 6, y + 6, x + 22, y + 22, 8, 0xFFFFE27A); text(g, "$", x + 12, y + 10, 0xFF8a6a00); }
+            case MSGS -> {
+                rrect(g, x + 5, y + 6, x + 23, y + 19, 5, w);
+                g.fill(x + 8, y + 19, x + 13, y + 20, w); g.fill(x + 8, y + 20, x + 11, y + 22, w);
+                for (int i = 0; i < 3; i++) g.fill(x + 9 + i * 4, y + 11, x + 11 + i * 4, y + 13, argb(bg));
             }
-            String lbl = fit(a.name, cell);
-            text(g, lbl, x + (cell - font.width(lbl)) / 2, iy + 36, 0xFFD0D4DE);
-            btns.add(new Btn(ix, iy, 32, 44, a.name, a.color, () -> {
-                if (a.page == Page.MSGS || a.page == Page.CHAT) peer = "";
-                go(a.page);
-                if (a.page == Page.MSGS) sendSync();
-            }));
+            case CONTACTS -> { rrect(g, x + 10, y + 5, x + 18, y + 13, 4, w); rrect(g, x + 6, y + 14, x + 22, y + 24, 5, w); }
+            case MARKET -> {
+                rrect(g, x + 6, y + 11, x + 22, y + 23, 3, w);
+                g.fill(x + 10, y + 6, x + 11, y + 12, w); g.fill(x + 17, y + 6, x + 18, y + 12, w); g.fill(x + 10, y + 6, x + 18, y + 7, w);
+            }
+            case NEWS -> { g.fill(x, y, x + 28, y + 28, 0xFF000000); g.blit(LOGO, x, y, 28, 28, 0f, 0f, 128, 128, 128, 128); }
+            case SOS -> { g.fill(x + 12, y + 5, x + 16, y + 23, w); g.fill(x + 5, y + 12, x + 23, y + 16, w); }
+            case NOTES -> {
+                rrect(g, x + 7, y + 5, x + 21, y + 23, 3, w);
+                g.fill(x + 7, y + 5, x + 21, y + 9, 0xFFFFD34D);
+                for (int i = 0; i < 3; i++) g.fill(x + 10, y + 12 + i * 3, x + 18 - (i == 2 ? 3 : 0), y + 13 + i * 3, 0xFF9aa0b0);
+            }
+            case EVENTS -> {
+                rrect(g, x + 5, y + 6, x + 23, y + 23, 3, w);
+                g.fill(x + 5, y + 6, x + 23, y + 11, 0xFFE0405A);
+                String d = String.valueOf(java.time.LocalDate.now().getDayOfMonth());
+                text(g, d, x + 14 - font.width(d) / 2, y + 14, 0xFF222222);
+            }
+            case GPS -> {
+                rrect(g, x + 8, y + 5, x + 20, y + 17, 6, w);
+                rrect(g, x + 12, y + 9, x + 16, y + 13, 2, argb(bg));
+                g.fill(x + 11, y + 16, x + 17, y + 18, w); g.fill(x + 12, y + 18, x + 16, y + 20, w); g.fill(x + 13, y + 20, x + 15, y + 23, w);
+            }
+            case CLOCK -> {
+                rrect(g, x + 5, y + 5, x + 23, y + 23, 9, w);
+                g.fill(x + 13, y + 8, x + 15, y + 15, 0xFF333333); g.fill(x + 13, y + 14, x + 19, y + 16, 0xFF333333);
+            }
+            case CASES -> {
+                rrect(g, x + 6, y + 6, x + 16, y + 16, 3, 0xFFFF8fb8); rrect(g, x + 12, y + 12, x + 22, y + 22, 3, 0xFF7fb0ff);
+            }
+            case SHOP -> {
+                g.fill(x + 5, y + 7, x + 23, y + 12, w); rrect(g, x + 7, y + 12, x + 21, y + 23, 2, w);
+                g.fill(x + 12, y + 16, x + 16, y + 23, argb(bg));
+            }
+            case UPGRADE -> {
+                g.fill(x + 13, y + 5, x + 15, y + 6, w); g.fill(x + 11, y + 6, x + 17, y + 7, w); g.fill(x + 9, y + 7, x + 19, y + 8, w);
+                g.fill(x + 7, y + 8, x + 21, y + 9, w); g.fill(x + 12, y + 9, x + 16, y + 23, w);
+            }
+            case ADMIN -> {
+                rrect(g, x + 7, y + 5, x + 21, y + 19, 3, w); g.fill(x + 9, y + 19, x + 19, y + 21, w); g.fill(x + 12, y + 21, x + 16, y + 23, w);
+                g.fill(x + 13, y + 9, x + 15, y + 15, argb(bg));
+            }
+            default -> { }
         }
     }
 
@@ -721,7 +825,7 @@ public class PhoneScreen extends Screen {
         if (super.mouseClicked(mx, my, button)) return true;
         for (int i = btns.size() - 1; i >= 0; i--) {
             Btn b = btns.get(i);
-            if (mx >= b.x && mx < b.x + b.w && my >= b.y && my < b.y + b.h && my >= py + 18 && my < py + H) {
+            if (mx >= b.x && mx < b.x + b.w && my >= b.y && my < b.y + b.h && my >= py + 14 && my < py + H) {
                 b.run.run();
                 return true;
             }
