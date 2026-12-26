@@ -34,6 +34,7 @@ public class PhoneData extends SavedData {
     public final List<News> news = new ArrayList<>();
     public final List<Alert> alerts = new ArrayList<>();
     public final Map<UUID, CompoundTag> personal = new HashMap<>();
+    public final Set<UUID> welcomed = new HashSet<>();
     public int nextId = 1;
 
     public CompoundTag personal(UUID id) {
@@ -102,6 +103,9 @@ public class PhoneData extends SavedData {
             CompoundTag c = (CompoundTag) t;
             d.alerts.add(new Alert(c.getString("kind"), c.getString("player"), c.getInt("x"), c.getInt("y"), c.getInt("z"), c.getString("note"), c.getLong("time")));
         }
+        for (Tag t : tag.getList("welcomed", Tag.TAG_STRING)) {
+            try { d.welcomed.add(UUID.fromString(t.getAsString())); } catch (IllegalArgumentException ignored) { }
+        }
         for (Tag t : tag.getList("personal", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             try { d.personal.put(UUID.fromString(c.getString("id")), c.getCompound("data")); } catch (IllegalArgumentException ignored) { }
@@ -155,6 +159,9 @@ public class PhoneData extends SavedData {
             al.add(c);
         }
         tag.put("alerts", al);
+        ListTag wl = new ListTag();
+        welcomed.forEach(u -> wl.add(net.minecraft.nbt.StringTag.valueOf(u.toString())));
+        tag.put("welcomed", wl);
         ListTag pl = new ListTag();
         personal.forEach((k, v) -> { CompoundTag c = new CompoundTag(); c.putString("id", k.toString()); c.put("data", v); pl.add(c); });
         tag.put("personal", pl);

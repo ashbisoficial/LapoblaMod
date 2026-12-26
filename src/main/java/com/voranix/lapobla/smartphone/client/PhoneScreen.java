@@ -21,7 +21,7 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -32,7 +32,18 @@ public class PhoneScreen extends Screen {
             new App("Noticias", "VX", 0xd6a21f, Page.NEWS), new App("SOS", "SOS", 0xd63a3a, Page.SOS),
             new App("Notas", "Nts", 0xc9b02e, Page.NOTES), new App("Calendario", "Cal", 0xe05a7a, Page.EVENTS),
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
-            new App("Carcasas", "Crc", 0xb05cc0, Page.CASES));
+            new App("Carcasas", "Crc", 0xb05cc0, Page.CASES),
+            new App("Mejorar", "+", 0x4a90e2, Page.UPGRADE));
+    private static final Set<Page> PREMIUM = Set.of(Page.MARKET, Page.NOTES, Page.EVENTS, Page.GPS, Page.CASES);
+
+    private List<App> visibleApps() {
+        boolean full = st().getBoolean("full");
+        List<App> out = new ArrayList<>();
+        for (App a : APPS) {
+            if (a.page == Page.UPGRADE ? !full : (full || !PREMIUM.contains(a.page))) out.add(a);
+        }
+        return out;
+    }
 
     private static final net.minecraft.resources.ResourceLocation LOGO = new net.minecraft.resources.ResourceLocation("lapobla", "textures/gui/voranix.png");
     private static final int W = 156;
@@ -245,6 +256,7 @@ public class PhoneScreen extends Screen {
             case EVENTS -> drawEvents(g, mx, my);
             case GPS -> drawGps(g, mx, my);
             case CLOCK -> drawClock(g);
+            case UPGRADE -> drawUpgrade(g, mx, my);
         }
         if (page != Page.HOME) btn(g, px + W / 2 - 30, py + H - 20, 60, 15, "Inicio", 0x3a4152, () -> { peer = ""; go(Page.HOME); }, mx, my);
         if (toastTicks > 0 && !toast.isEmpty()) {
@@ -263,8 +275,9 @@ public class PhoneScreen extends Screen {
     private void drawHome(GuiGraphics g, int mx, int my) {
         int cols = 3, cell = 46;
         int x0 = px + (W - cols * cell) / 2, y0 = py + 26;
-        for (int i = 0; i < APPS.size(); i++) {
-            App a = APPS.get(i);
+        List<App> apps = visibleApps();
+        for (int i = 0; i < apps.size(); i++) {
+            App a = apps.get(i);
             int x = x0 + (i % cols) * cell, y = y0 + (i / cols) * 54;
             int ix = x + 7, iy = y;
             g.fill(ix, iy, ix + 32, iy + 32, argb(a.color));
@@ -577,6 +590,15 @@ public class PhoneScreen extends Screen {
         if (ang < 0) ang += 360;
         String[] n = {"N", "NE", "E", "SE", "S", "SO", "O", "NO"};
         return n[(int) Math.round(ang / 45.0) % 8];
+    }
+
+    private void drawUpgrade(GuiGraphics g, int mx, int my) {
+        title(g, "Mejorar teléfono");
+        int cx = px + 8, cw = W - 16;
+        wrap(g, "Tu teléfono es básico: Banco, Mensajes, Contactos, Noticias, SOS y Reloj.", cx, top, cw, 0xFFD0D4DE, 4);
+        wrap(g, "El completo suma Mercado, Notas, Calendario, GPS y Carcasas.", cx, top + 40, cw, 0xFFD0D4DE, 3);
+        text(g, "Precio: " + Money.pesos(st().getLong("upgradePrice")), cx, top + 76, 0xFF6fe39a);
+        btn(g, cx, top + 92, cw, 18, "Mejorar con plata del banco", 0x4a90e2, () -> act("upgrade", new CompoundTag()), mx, my);
     }
 
     private void drawClock(GuiGraphics g) {

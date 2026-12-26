@@ -28,14 +28,28 @@ public final class PhoneServer {
     private static final int MAX_LISTINGS_PER_PLAYER = 6;
     private static final long MAX_PRICE = 100_000_000L;
 
+    private static final Set<String> PREMIUM = Set.of("sell", "buy", "unlist", "case", "note_add", "note_del", "event_add", "event_del", "way_add", "way_del");
+
+    private static CompoundTag withToast(CompoundTag t, String msg, boolean ok) {
+        t.putString("toast", msg);
+        t.putBoolean("toastOk", ok);
+        return t;
+    }
+
     private PhoneServer() {
     }
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer sp) {
-            PhoneData.get(sp.server).names.put(sp.getUUID(), sp.getGameProfile().getName());
-            PhoneData.get(sp.server).setDirty();
+            PhoneData pd = PhoneData.get(sp.server);
+            pd.names.put(sp.getUUID(), sp.getGameProfile().getName());
+            if (pd.welcomed.add(sp.getUUID())) {
+                ItemStack basic = new ItemStack(com.voranix.lapobla.ModItems.PHONE.get());
+                if (!sp.getInventory().add(basic)) sp.drop(basic, false);
+                sp.sendSystemMessage(Component.literal("Recibiste un teléfono básico. Se mejora desde la app Mejorar.").withStyle(ChatFormatting.YELLOW));
+            }
+            pd.setDirty();
         }
     }
 
@@ -54,8 +68,19 @@ public final class PhoneServer {
         d.names.put(p.getUUID(), p.getGameProfile().getName());
         String toast = null;
         boolean ok = true;
+        boolean full = PhoneItem.isFull(p.getItemInHand(PhoneItem.holding(p)));
+        if (!full && PREMIUM.contains(action)) {
+            PhoneNet.sendState(p, withToast(state(p, d, a.getString("peer")), "Esa app es del teléfono completo. Mejóralo en la app Mejorar.", false));
+            return;
+        }
         try {
             switch (action) {
+                case "upgrade" -> {
+                    ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
+                    if (full) { ok = false; toast = "Tu teléfono ya es completo."; }
+                    else if (!BankData.get(p.server).withdraw(p.getUUID(), PhoneItem.UPGRADE_PRICE)) { ok = false; toast = "Saldo insuficiente. Cuesta " + Money.pesos(PhoneItem.UPGRADE_PRICE) + "."; }
+                    else { PhoneItem.setFull(ph); toast = "Teléfono mejorado: ahora tiene todas las apps."; }
+                }
                 case "deposit" -> {
                     var r = BankOps.deposit(p, a.getLong("amount") <= 0 ? -1 : a.getLong("amount"));
                     toast = r.message(); ok = r.ok();
@@ -267,6 +292,8 @@ public final class PhoneServer {
         t.putLong("cash", Cash.count(p));
         InteractionHand h = PhoneItem.holding(p);
         t.putString("case", PhoneCase.of(p.getItemInHand(h)).id);
+        t.putBoolean("full", PhoneItem.isFull(p.getItemInHand(h)));
+        t.putLong("upgradePrice", PhoneItem.UPGRADE_PRICE);
         t.putInt("x", p.getBlockX()); t.putInt("y", p.getBlockY()); t.putInt("z", p.getBlockZ());
         t.putString("dim", p.level().dimension().location().toString());
 

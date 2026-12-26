@@ -17,6 +17,18 @@ import java.util.List;
 
 /** Telefono de La Pobla. Clic derecho abre la pantalla; la carcasa se guarda en el NBT del item. */
 public class PhoneItem extends Item {
+    public static final String TIER_TAG = "LaPoblaFull";
+    /** Precio de mejorar el telefono basico al completo (en pesos del banco). */
+    public static final long UPGRADE_PRICE = 50_000L;
+
+    public static boolean isFull(ItemStack stack) {
+        return stack.hasTag() && stack.getTag().getBoolean(TIER_TAG);
+    }
+
+    public static void setFull(ItemStack stack) {
+        stack.getOrCreateTag().putBoolean(TIER_TAG, true);
+    }
+
     public PhoneItem(Properties properties) {
         super(properties);
     }
@@ -36,6 +48,7 @@ public class PhoneItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal(isFull(stack) ? "Teléfono completo" : "Teléfono básico").withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.literal("Carcasa: " + PhoneCase.of(stack).label).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Clic derecho para usar").withStyle(ChatFormatting.DARK_GRAY));
     }
