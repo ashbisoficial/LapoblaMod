@@ -32,6 +32,8 @@ public class PhoneData extends SavedData {
     public final List<Msg> messages = new ArrayList<>();
     public final Map<Integer, Listing> listings = new LinkedHashMap<>();
     public final List<News> news = new ArrayList<>();
+    /** Red social: publicaciones (id, uid, name, text, time, likes[], comments[{n,t}]). */
+    public ListTag social = new ListTag();
     public final List<Alert> alerts = new ArrayList<>();
     public final Map<UUID, CompoundTag> personal = new HashMap<>();
     public final Set<UUID> welcomed = new HashSet<>();
@@ -133,6 +135,7 @@ public class PhoneData extends SavedData {
             CompoundTag c = (CompoundTag) t;
             try { d.personal.put(UUID.fromString(c.getString("id")), c.getCompound("data")); } catch (IllegalArgumentException ignored) { }
         }
+        d.social = tag.getList("social", Tag.TAG_COMPOUND);
         return d;
     }
 
@@ -198,6 +201,7 @@ public class PhoneData extends SavedData {
         ListTag pl = new ListTag();
         personal.forEach((k, v) -> { CompoundTag c = new CompoundTag(); c.putString("id", k.toString()); c.put("data", v); pl.add(c); });
         tag.put("personal", pl);
+        tag.put("social", social);
         return tag;
     }
 }

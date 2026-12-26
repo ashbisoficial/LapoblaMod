@@ -11,7 +11,7 @@ import java.util.Properties;
 public final class PhonePrefs {
     public static int wall = 0;
     public static int menu = 0;
-    public static boolean lock = false;
+    public static boolean lock = true;
     public static String pin = "";
     private static boolean loaded;
 
@@ -30,7 +30,7 @@ public final class PhonePrefs {
             p.load(r);
             wall = Integer.parseInt(p.getProperty("wall", "0"));
             menu = Integer.parseInt(p.getProperty("menu", "0"));
-            lock = Boolean.parseBoolean(p.getProperty("lock", "false"));
+            lock = Boolean.parseBoolean(p.getProperty("lock", "true"));
             pin = p.getProperty("pin", "");
         } catch (Exception ignored) {
         }

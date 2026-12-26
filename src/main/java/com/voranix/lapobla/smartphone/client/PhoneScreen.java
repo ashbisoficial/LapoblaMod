@@ -26,14 +26,14 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, SEARCH, PHONES, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, SEARCH, PHONES, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE, CALLS, CALL, SOCIAL, SOCIAL_POST }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
 
     private static final List<App> APPS = List.of(
             new App("Banco", "$", 0x2e9e5b, Page.BANK), new App("Mensajes", "Msj", 0x2b7de0, Page.MSGS),
-            new App("Contactos", "Ctc", 0x8a5cd6, Page.CONTACTS), new App("Mercado", "Mkt", 0xe08a2b, Page.MARKET),
+            new App("Contactos", "Ctc", 0x8a5cd6, Page.CONTACTS), new App("Llamadas", "Tel", 0x2fb55a, Page.CALLS), new App("Redes", "@", 0xe1306c, Page.SOCIAL), new App("Mercado", "Mkt", 0xe08a2b, Page.MARKET),
             new App("Noticias", "VX", 0xd6a21f, Page.NEWS), new App("SOS", "SOS", 0xd63a3a, Page.SOS),
             new App("Notas", "Nts", 0xc9b02e, Page.NOTES), new App("Calendario", "Cal", 0xe05a7a, Page.EVENTS),
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
@@ -63,6 +63,9 @@ public class PhoneScreen extends Screen {
     private PhoneModel model = PhoneModel.LITE;
     private Page page = Page.HOME;
     private String peer = "";
+    private int commentId;
+    private boolean callRecents;
+    private long callRecv;
     private boolean sellTab;
     private int scroll;
     private int tickCount;
@@ -213,6 +216,8 @@ public class PhoneScreen extends Screen {
             case EVENTS -> { box("a", cx, top, cw, "Fecha (ej. 25/12 20:00)", 20); box("b", cx, top + 18, cw, "Qué es", 80); }
             case GPS -> box("a", cx, top + 30, cw, "Nombre del lugar", 30);
             case SEARCH -> box("q", cx, top, cw, "Buscar apps", 20);
+            case CALL -> { if (st().getCompound("call").getString("status").equals("active")) box("line", cx, py + H - 34, cw - 34, "Decir algo", 100); }
+            case SOCIAL_POST -> box("text", cx, top, cw, commentId == 0 ? "¿Qué estás pensando?" : "Escribe un comentario", commentId == 0 ? 200 : 120);
             case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
@@ -230,6 +235,10 @@ public class PhoneScreen extends Screen {
             secret = "";
             if (pendingSettings) { pendingSettings = false; go(Page.LOCKSET); }
         }
+        if (!locked && s.contains("call")) {
+            callRecv = System.currentTimeMillis();
+            if (page != Page.CALL) { go(Page.CALL); } else if (boxes.get("line") == null && s.getCompound("call").getString("status").equals("active")) rebuild();
+        } else if (page == Page.CALL && !s.contains("call")) go(Page.CALLS);
         if (s.contains("toast")) {
             toast = s.getString("toast");
             toastOk = s.getBoolean("toastOk");
@@ -241,6 +250,7 @@ public class PhoneScreen extends Screen {
                     case GPS -> clear("a");
                     case CONTACTS -> clear("name");
                     case NEWS_POST -> { clear("title", "text", "url"); page = Page.NEWS; rebuild(); }
+                    case SOCIAL_POST -> { clear("text"); go(Page.SOCIAL); }
                     case MARKET -> clear("price");
                     case SOS -> clear("note");
                     default -> { }
@@ -262,7 +272,7 @@ public class PhoneScreen extends Screen {
     public void tick() {
         super.tick();
         if (toastTicks > 0) toastTicks--;
-        if (++tickCount % 80 == 0) sendSync();
+        if (++tickCount % (st().contains("call") || page == Page.CALL || page == Page.CALLS ? 20 : 80) == 0) sendSync();
         if (page == Page.SNAKE && snakeStarted && !snakeOver && tickCount % 4 == 0 && !locked) snakeStep();
     }
 
@@ -310,6 +320,10 @@ public class PhoneScreen extends Screen {
 
     private void text(GuiGraphics g, String s, int x, int y, int color) {
         g.drawString(font, s, x, y, color, false);
+    }
+
+    private void ctext(GuiGraphics g, String s, int cxm, int y, int color) {
+        text(g, s, cxm - font.width(s) / 2, y, color);
     }
 
     private String fit(String s, int w) {
@@ -436,6 +450,10 @@ public class PhoneScreen extends Screen {
                 case WEATHER -> drawWeather(g);
                 case STOPWATCH -> drawStopwatch(g, mx, my);
                 case SNAKE -> drawSnake(g, mx, my);
+                case CALLS -> drawCalls(g, mx, my);
+                case CALL -> drawCall(g, mx, my);
+                case SOCIAL -> drawSocial(g, mx, my);
+                case SOCIAL_POST -> drawSocialPost(g, mx, my);
             }
         }
         // barra de inicio (como en los telefonos): toca para volver al inicio
@@ -980,6 +998,8 @@ public class PhoneScreen extends Screen {
                 g.fill(x + 10, y + 6, x + 11, y + 12, w); g.fill(x + 17, y + 6, x + 18, y + 12, w); g.fill(x + 10, y + 6, x + 18, y + 7, w);
             }
             case NEWS -> { g.fill(x, y, x + 28, y + 28, 0xFF000000); g.blit(LOGO, x, y, 28, 28, 0f, 0f, 128, 128, 128, 128); }
+            case CALLS, CALL -> { rrect(g, x + 7, y + 6, x + 12, y + 22, 2, w); g.fill(x + 10, y + 6, x + 21, y + 11, w); g.fill(x + 10, y + 17, x + 21, y + 22, w); }
+            case SOCIAL, SOCIAL_POST -> { rrect(g, x + 5, y + 7, x + 15, y + 17, 5, w); rrect(g, x + 13, y + 7, x + 23, y + 17, 5, w); rrect(g, x + 7, y + 12, x + 21, y + 24, 5, w); }
             case SOS -> { g.fill(x + 12, y + 5, x + 16, y + 23, w); g.fill(x + 5, y + 12, x + 23, y + 16, w); }
             case NOTES -> {
                 rrect(g, x + 7, y + 5, x + 21, y + 23, 3, w);
@@ -1249,6 +1269,177 @@ public class PhoneScreen extends Screen {
             a.putString("title", val("title")); a.putString("text", val("text")); a.putString("url", val("url"));
             act("news_post", a);
         }, mx, my);
+    }
+
+    // ---------- llamadas y red social ----------
+    private static String ago(long t) {
+        long s = Math.max(0, (System.currentTimeMillis() - t) / 1000);
+        if (s < 60) return "ahora";
+        if (s < 3600) return (s / 60) + " min";
+        if (s < 86400) return (s / 3600) + " h";
+        return (s / 86400) + " d";
+    }
+
+    private net.minecraft.resources.ResourceLocation skinOf(String uuid) {
+        java.util.UUID id;
+        try { id = java.util.UUID.fromString(uuid); } catch (IllegalArgumentException e) { id = java.util.UUID.randomUUID(); }
+        var con = Minecraft.getInstance().getConnection();
+        var info = con == null ? null : con.getPlayerInfo(id);
+        return info != null ? info.getSkinLocation() : net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkin(id);
+    }
+
+    private void drawCalls(GuiGraphics g, int mx, int my) {
+        title(g, "Llamadas");
+        int cx = px + 8, cw = W - 16;
+        btn(g, cx, top - 2, cw / 2 - 2, 13, "Contactos", callRecents ? 0x3a4152 : 0x2fb55a, () -> callRecents = false, mx, my);
+        btn(g, cx + cw / 2 + 2, top - 2, cw / 2 - 2, 13, "Recientes", callRecents ? 0x2fb55a : 0x3a4152, () -> callRecents = true, mx, my);
+        if (callRecents) {
+            ListTag ls = list("calls");
+            if (ls.isEmpty()) { text(g, "Sin llamadas todavía.", cx, top + 22, 0xFF9aa3b5); return; }
+            drawRows(g, ls.size(), 20, top + 16, bottom, mx, my, (i, y) -> {
+                CompoundTag c = ls.getCompound(i);
+                boolean missed = c.getString("b").startsWith("perdida");
+                text(g, fit(c.getString("a"), cw - 30), cx, y + 2, missed ? 0xFFFF6b6b : 0xFFFFFFFF);
+                text(g, fit(c.getString("b"), cw - 30), cx, y + 11, 0xFF9aa3b5);
+                text(g, ago(c.getLong("t")), cx + cw - font.width(ago(c.getLong("t"))), y + 2, 0xFF7f8799);
+            });
+            return;
+        }
+        ListTag cs = list("contacts");
+        if (cs.isEmpty()) { wrap(g, "Agrega contactos en la app Contactos para poder llamarlos.", cx, top + 22, cw, 0xFF9aa3b5, 4); return; }
+        drawRows(g, cs.size(), 20, top + 16, bottom, mx, my, (i, y) -> {
+            CompoundTag c = cs.getCompound(i);
+            boolean on = c.getBoolean("on");
+            g.fill(cx, y + 6, cx + 6, y + 12, on ? 0xFF3fdc6e : 0xFF666b78);
+            text(g, fit(c.getString("name"), cw - 66), cx + 10, y + 5, 0xFFFFFFFF);
+            String id = c.getString("id");
+            btn(g, cx + cw - 54, y + 2, 26, 14, "Tel", on ? 0x2fb55a : 0x444a56, () -> startCall(id, false), mx, my);
+            btn(g, cx + cw - 26, y + 2, 26, 14, "Vid", on ? 0x2b7de0 : 0x444a56, () -> startCall(id, true), mx, my);
+        });
+    }
+
+    private void startCall(String id, boolean video) {
+        CompoundTag a = new CompoundTag();
+        a.putString("peer", id); a.putBoolean("video", video);
+        act("call_start", a);
+    }
+
+    private void drawCall(GuiGraphics g, int mx, int my) {
+        int cx = px + 8, cw = W - 16;
+        if (!st().contains("call")) { text(g, "Llamada terminada.", cx, top + 10, 0xFF9aa3b5); btn(g, cx, top + 26, cw, 16, "Volver", 0x3a4152, () -> go(Page.CALLS), mx, my); return; }
+        CompoundTag c = st().getCompound("call");
+        String status = c.getString("status");
+        boolean video = c.getBoolean("video");
+        boolean active = status.equals("active");
+        long secs = c.getLong("secs") + Math.max(0, (System.currentTimeMillis() - callRecv) / 1000);
+        int fw = Math.min(cw, active && video ? 96 : 54);
+        int fh = active && video ? Math.min(110, bottom - top - 70) : fw;
+        int fx = px + (W - fw) / 2, fy = top + 2;
+        g.fill(fx - 2, fy - 2, fx + fw + 2, fy + fh + 2, active && video ? 0xFFE14646 : 0xFF3a4152);
+        g.fill(fx, fy, fx + fw, fy + fh, 0xFF11141b);
+        var mc = Minecraft.getInstance();
+        net.minecraft.world.entity.player.Player other = null;
+        try { other = mc.level == null ? null : mc.level.getPlayerByUUID(java.util.UUID.fromString(c.getString("peer"))); } catch (IllegalArgumentException ignored) { }
+        if (active && video && other != null) {
+            g.enableScissor(fx, fy, fx + fw, fy + fh);
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, fx + fw / 2, fy + fh - 6, 34, (float) (fx + fw / 2) - mx, (float) (fy + 10) - my, other);
+            g.disableScissor();
+        } else {
+            int fs = Math.min(fw, fh) - 8;
+            net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g, skinOf(c.getString("peer")), fx + (fw - fs) / 2, fy + (fh - fs) / 2, fs);
+        }
+        if (active && video) { g.fill(fx + 3, fy + 3, fx + 7, fy + 7, (tickCount / 10) % 2 == 0 ? 0xFFFF3b3b : 0xFF7a1d1d); }
+        int y = fy + fh + 6;
+        ctext(g, fit(c.getString("name"), cw), px + W / 2, y, 0xFFFFFFFF);
+        String dots = ".".repeat(1 + (tickCount / 10) % 3);
+        String sub = switch (status) {
+            case "out" -> (video ? "Videollamando" : "Llamando") + dots;
+            case "in" -> video ? "Videollamada entrante" : "Llamada entrante";
+            default -> String.format("%02d:%02d", secs / 60, secs % 60);
+        };
+        ctext(g, sub, px + W / 2, y + 11, active ? 0xFF6fe39a : 0xFF9aa3b5);
+        int by = Math.min(py + H - 52, y + 24);
+        if (status.equals("in")) {
+            btn(g, cx, by, cw / 2 - 2, 18, "Contestar", 0x2fb55a, () -> act("call_accept", new CompoundTag()), mx, my);
+            btn(g, cx + cw / 2 + 2, by, cw / 2 - 2, 18, "Rechazar", 0xd63a3a, () -> act("call_end", new CompoundTag()), mx, my);
+        } else if (status.equals("out")) {
+            btn(g, cx, by, cw, 18, "Colgar", 0xd63a3a, () -> act("call_end", new CompoundTag()), mx, my);
+        } else {
+            btn(g, cx, by, cw / 2 - 2, 14, video ? "Cámara: sí" : "Cámara: no", video ? 0x2b7de0 : 0x44506e, () -> {
+                CompoundTag a = new CompoundTag(); a.putBoolean("on", !video); act("call_video", a);
+            }, mx, my);
+            btn(g, cx + cw / 2 + 2, by, cw / 2 - 2, 14, "Colgar", 0xd63a3a, () -> act("call_end", new CompoundTag()), mx, my);
+            ListTag ls = c.getList("lines", 10);
+            int ly = by + 18;
+            for (int i = Math.max(0, ls.size() - 3); i < ls.size() && ly < py + H - 40; i++) {
+                CompoundTag l = ls.getCompound(i);
+                text(g, fit((l.getBoolean("me") ? "Tú: " : "Él: ") + l.getString("x"), cw), cx, ly, l.getBoolean("me") ? 0xFF9aa3b5 : 0xFFFFFFFF);
+                ly += 10;
+            }
+            btn(g, cx + cw - 30, py + H - 34, 30, 14, "Enviar", 0x2fb55a, () -> {
+                CompoundTag a = new CompoundTag(); a.putString("text", val("line")); act("call_line", a); clear("line");
+            }, mx, my);
+        }
+    }
+
+    private void drawSocial(GuiGraphics g, int mx, int my) {
+        title(g, "Redes");
+        int cx = px + 8, cw = W - 16;
+        btn(g, px + W - 62, py + 20, 54, 11, "Publicar", 0xe1306c, () -> { commentId = 0; go(Page.SOCIAL_POST); }, mx, my);
+        ListTag ps = list("posts");
+        if (ps.isEmpty()) { wrap(g, "Aún no hay publicaciones. Sé el primero en publicar.", cx, top + 4, cw, 0xFF9aa3b5, 4); return; }
+        boolean staff = st().getBoolean("staff");
+        int[] hs = new int[ps.size()];
+        int total = 0;
+        for (int i = 0; i < ps.size(); i++) {
+            CompoundTag c = ps.getCompound(i);
+            int lines = Math.min(6, font.split(Component.literal(c.getString("text")), cw).size());
+            hs[i] = 14 + lines * 10 + c.getList("comments", 10).size() * 10 + 18 + 6;
+            total += hs[i];
+        }
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (bottom - top))));
+        int y = top - scroll;
+        g.enableScissor(px, top, px + W, bottom);
+        int oldTop = clipTop, oldBot = clipBottom;
+        clipTop = top; clipBottom = bottom;
+        for (int i = 0; i < ps.size(); i++) {
+            CompoundTag c = ps.getCompound(i);
+            g.fill(px + 4, y, px + W - 4, y + hs[i] - 3, 0xFF1b1e27);
+            text(g, fit(c.getString("name"), cw - 30), cx, y + 3, 0xFFFF7fb0);
+            String ag = ago(c.getLong("time"));
+            text(g, ag, cx + cw - font.width(ag), y + 3, 0xFF7f8799);
+            int ny = wrap(g, c.getString("text"), cx, y + 14, cw, 0xFFE3E6EF, 6);
+            ListTag cm = c.getList("comments", 10);
+            for (int k = 0; k < cm.size(); k++) {
+                CompoundTag m = cm.getCompound(k);
+                text(g, fit(m.getString("n") + ": " + m.getString("t"), cw), cx, ny + 1, 0xFF9aa3b5);
+                ny += 10;
+            }
+            int id = c.getInt("id");
+            boolean liked = c.getBoolean("liked");
+            btn(g, cx, ny + 2, 40, 13, (liked ? "♥ " : "♡ ") + c.getInt("likes"), liked ? 0xe1306c : 0x3a4152, () -> {
+                CompoundTag a = new CompoundTag(); a.putInt("id", id); act("post_like", a);
+            }, mx, my);
+            btn(g, cx + 44, ny + 2, 46, 13, "Com " + c.getInt("ccount"), 0x2b7de0, () -> { commentId = id; go(Page.SOCIAL_POST); }, mx, my);
+            if (c.getBoolean("mine") || staff) btn(g, cx + cw - 34, ny + 2, 34, 13, "Borrar", 0x8a3333, () -> {
+                CompoundTag a = new CompoundTag(); a.putInt("id", id); act("post_del", a);
+            }, mx, my);
+            y += hs[i];
+        }
+        clipTop = oldTop; clipBottom = oldBot;
+        g.disableScissor();
+    }
+
+    private void drawSocialPost(GuiGraphics g, int mx, int my) {
+        title(g, commentId == 0 ? "Nueva publicación" : "Comentar");
+        int cx = px + 8, cw = W - 16;
+        wrap(g, commentId == 0 ? "Lo que escribas lo ve todo el servidor." : "Tu comentario aparece bajo la publicación.", cx, top + 22, cw, 0xFF9aa3b5, 3);
+        btn(g, cx, top + 60, cw, 16, commentId == 0 ? "Publicar" : "Comentar", 0xe1306c, () -> {
+            CompoundTag a = new CompoundTag(); a.putString("text", val("text"));
+            if (commentId != 0) a.putInt("id", commentId);
+            act(commentId == 0 ? "post_add" : "post_comment", a);
+        }, mx, my);
+        btn(g, cx, top + 80, cw, 14, "Cancelar", 0x3a4152, () -> go(Page.SOCIAL), mx, my);
     }
 
     private void drawSos(GuiGraphics g, int mx, int my) {

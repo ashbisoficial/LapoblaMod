@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -47,6 +48,75 @@ public final class PhoneServer {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         UNLOCKED.remove(e.getEntity().getUUID());
+        if (e.getEntity() instanceof ServerPlayer sp) endCall(sp.server, sp.getUUID(), "perdida");
+    }
+
+    // ---------- llamadas ----------
+    private static final class Call {
+        final UUID a, b; boolean video, active; final long start = System.currentTimeMillis(); long answered;
+        final List<String[]> lines = new ArrayList<>();
+        Call(UUID a, UUID b, boolean video) { this.a = a; this.b = b; this.video = video; }
+        UUID other(UUID me) { return me.equals(a) ? b : a; }
+    }
+    private static final Map<UUID, Call> CALLS = new HashMap<>();
+    private static final long RING_MS = 30_000L;
+
+    private static boolean hasPhone(ServerPlayer p) {
+        return p.getMainHandItem().getItem() instanceof PhoneItem || p.getOffhandItem().getItem() instanceof PhoneItem;
+    }
+
+    /** Empuja el estado a quien tiene el telefono en la mano y desbloqueado (o sin codigo). */
+    private static void pushIfOpen(ServerPlayer p, PhoneData d) {
+        if (p == null || !hasPhone(p)) return;
+        ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
+        if (PhoneItem.hasLock(ph) && !PhoneItem.phoneId(ph).equals(UNLOCKED.get(p.getUUID()))) return;
+        PhoneNet.sendState(p, state(p, d, ""));
+    }
+
+    private static void logCall(PhoneData d, UUID me, String other, String kind) {
+        ListTag l = d.personal(me).getList("calls", Tag.TAG_COMPOUND);
+        CompoundTag e = new CompoundTag();
+        e.putString("a", other); e.putString("b", kind); e.putLong("t", System.currentTimeMillis());
+        l.add(0, e);
+        while (l.size() > 25) l.remove(l.size() - 1);
+        d.personal(me).put("calls", l);
+        d.setDirty();
+    }
+
+    /** Termina la llamada de este jugador. kind: "perdida" / "rechazada" / "terminada" (se registra distinto a cada lado). */
+    private static void endCall(net.minecraft.server.MinecraftServer server, UUID me, String kind) {
+        Call c = CALLS.get(me);
+        if (c == null) return;
+        CALLS.remove(c.a); CALLS.remove(c.b);
+        PhoneData d = PhoneData.get(server);
+        UUID other = c.other(me);
+        boolean wasActive = c.active;
+        boolean meCaller = me.equals(c.a);
+        String secs = wasActive ? (" (" + ((System.currentTimeMillis() - c.answered) / 1000) + " s)") : "";
+        logCall(d, c.a, d.nameOf(c.b), wasActive ? "saliente" + secs : (kind.equals("perdida") && meCaller ? "sin respuesta" : "saliente sin respuesta"));
+        logCall(d, c.b, d.nameOf(c.a), wasActive ? "entrante" + secs : "perdida");
+        ServerPlayer o = server.getPlayerList().getPlayer(other);
+        if (o != null) {
+            o.displayClientMessage(Component.literal(wasActive ? "Llamada terminada." : "Llamada no contestada."), true);
+            pushIfOpen(o, d);
+        }
+        ServerPlayer m = server.getPlayerList().getPlayer(me);
+        if (m != null) pushIfOpen(m, d);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || CALLS.isEmpty() || e.getServer().getTickCount() % 20 != 0) return;
+        long now = System.currentTimeMillis();
+        for (Call c : new HashSet<>(CALLS.values())) {
+            if (c.active) continue;
+            ServerPlayer callee = e.getServer().getPlayerList().getPlayer(c.b);
+            if (now - c.start > RING_MS || callee == null) { endCall(e.getServer(), c.a, "perdida"); continue; }
+            if (((now - c.start) / 1000) % 2 == 0) {
+                callee.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.get(), SoundSource.PLAYERS, 1f, 1.5f);
+                callee.displayClientMessage(Component.literal((c.video ? "Videollamada" : "Llamada") + " de " + PhoneData.get(e.getServer()).nameOf(c.a) + " - abre el teléfono").withStyle(ChatFormatting.GREEN), true);
+            }
+        }
     }
 
     private static CompoundTag lockedState(ItemStack ph) {
@@ -211,6 +281,85 @@ public final class PhoneServer {
                         if (set != null) { set.remove(UUID.fromString(a.getString("id"))); d.setDirty(); }
                         toast = "Contacto eliminado.";
                     } catch (IllegalArgumentException e) { ok = false; toast = "Contacto inválido."; }
+                }
+                case "call_start" -> {
+                    UUID to = uuid(a.getString("peer"));
+                    ServerPlayer rec = to == null ? null : p.server.getPlayerList().getPlayer(to);
+                    if (to == null || to.equals(p.getUUID())) { ok = false; toast = "Contacto inválido."; }
+                    else if (rec == null) { ok = false; toast = "No está conectado."; }
+                    else if (CALLS.containsKey(p.getUUID())) { ok = false; toast = "Ya estás en una llamada."; }
+                    else if (CALLS.containsKey(to)) { ok = false; toast = "Está ocupado."; }
+                    else {
+                        Call c = new Call(p.getUUID(), to, a.getBoolean("video"));
+                        CALLS.put(p.getUUID(), c); CALLS.put(to, c);
+                        rec.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.get(), SoundSource.PLAYERS, 1f, 1.5f);
+                        rec.displayClientMessage(Component.literal((c.video ? "Videollamada" : "Llamada") + " de " + p.getGameProfile().getName() + " - abre el teléfono").withStyle(ChatFormatting.GREEN), true);
+                        rec.sendSystemMessage(Component.literal("[Teléfono] " + p.getGameProfile().getName() + " te está llamando.").withStyle(ChatFormatting.GREEN));
+                        pushIfOpen(rec, d);
+                    }
+                }
+                case "call_accept" -> {
+                    Call c = CALLS.get(p.getUUID());
+                    if (c != null && !c.active && c.b.equals(p.getUUID())) {
+                        c.active = true; c.answered = System.currentTimeMillis();
+                        pushIfOpen(p.server.getPlayerList().getPlayer(c.a), d);
+                    }
+                }
+                case "call_end" -> { endCall(p.server, p.getUUID(), "terminada"); }
+                case "call_video" -> {
+                    Call c = CALLS.get(p.getUUID());
+                    if (c != null) { c.video = a.getBoolean("on"); pushIfOpen(p.server.getPlayerList().getPlayer(c.other(p.getUUID())), d); }
+                }
+                case "call_line" -> {
+                    Call c = CALLS.get(p.getUUID());
+                    String text = clean(a.getString("text"), 100);
+                    if (c != null && c.active && !text.isEmpty()) {
+                        c.lines.add(new String[]{p.getUUID().toString(), text});
+                        while (c.lines.size() > 12) c.lines.remove(0);
+                        pushIfOpen(p.server.getPlayerList().getPlayer(c.other(p.getUUID())), d);
+                    }
+                }
+                case "post_add" -> {
+                    String text = clean(a.getString("text"), 200);
+                    if (text.isEmpty()) { ok = false; toast = "Escribe algo."; }
+                    else {
+                        CompoundTag e = new CompoundTag();
+                        e.putInt("id", d.nextId++); e.putString("uid", p.getUUID().toString()); e.putString("name", p.getGameProfile().getName());
+                        e.putString("text", text); e.putLong("time", System.currentTimeMillis());
+                        e.put("likes", new ListTag()); e.put("comments", new ListTag());
+                        d.social.add(0, e);
+                        while (d.social.size() > 60) d.social.remove(d.social.size() - 1);
+                        d.setDirty(); toast = "Publicado.";
+                    }
+                }
+                case "post_like" -> {
+                    for (Tag t : d.social) {
+                        CompoundTag e = (CompoundTag) t;
+                        if (e.getInt("id") != a.getInt("id")) continue;
+                        ListTag likes = e.getList("likes", Tag.TAG_STRING);
+                        StringTag me = StringTag.valueOf(p.getUUID().toString());
+                        if (!likes.remove(me)) likes.add(me);
+                        e.put("likes", likes); d.setDirty();
+                    }
+                }
+                case "post_comment" -> {
+                    String text = clean(a.getString("text"), 120);
+                    if (text.isEmpty()) { ok = false; toast = "Escribe algo."; }
+                    else for (Tag t : d.social) {
+                        CompoundTag e = (CompoundTag) t;
+                        if (e.getInt("id") != a.getInt("id")) continue;
+                        ListTag cs = e.getList("comments", Tag.TAG_COMPOUND);
+                        if (cs.size() >= 30) { ok = false; toast = "Ya hay muchos comentarios."; break; }
+                        CompoundTag c = new CompoundTag(); c.putString("n", p.getGameProfile().getName()); c.putString("t", text);
+                        cs.add(c); e.put("comments", cs); d.setDirty(); toast = "Comentado.";
+                    }
+                }
+                case "post_del" -> {
+                    d.social.removeIf(t -> {
+                        CompoundTag e = (CompoundTag) t;
+                        return e.getInt("id") == a.getInt("id") && (e.getString("uid").equals(p.getUUID().toString()) || isStaff(p));
+                    });
+                    d.setDirty(); toast = "Eliminada.";
                 }
                 case "send" -> {
                     String text = clean(a.getString("text"), 240);
@@ -527,6 +676,40 @@ public final class PhoneServer {
             shop.add(e);
         }
         t.put("shop", shop);
+        Call call = CALLS.get(me);
+        if (call != null) {
+            UUID o = call.other(me);
+            CompoundTag c = new CompoundTag();
+            c.putString("peer", o.toString()); c.putString("name", d.nameOf(o));
+            c.putBoolean("video", call.video);
+            c.putString("status", call.active ? "active" : (call.a.equals(me) ? "out" : "in"));
+            c.putLong("secs", call.active ? (System.currentTimeMillis() - call.answered) / 1000 : (System.currentTimeMillis() - call.start) / 1000);
+            ListTag ls2 = new ListTag();
+            for (String[] ln : call.lines) {
+                CompoundTag e = new CompoundTag(); e.putBoolean("me", ln[0].equals(me.toString())); e.putString("x", ln[1]); ls2.add(e);
+            }
+            c.put("lines", ls2);
+            t.put("call", c);
+        }
+        t.put("calls", d.personal(me).getList("calls", Tag.TAG_COMPOUND));
+        ListTag posts = new ListTag();
+        for (int i = 0; i < Math.min(25, d.social.size()); i++) {
+            CompoundTag e = d.social.getCompound(i);
+            CompoundTag o = new CompoundTag();
+            o.putInt("id", e.getInt("id")); o.putString("name", e.getString("name")); o.putString("text", e.getString("text"));
+            o.putLong("time", e.getLong("time"));
+            ListTag likes = e.getList("likes", Tag.TAG_STRING);
+            o.putInt("likes", likes.size());
+            o.putBoolean("liked", likes.contains(StringTag.valueOf(me.toString())));
+            o.putBoolean("mine", e.getString("uid").equals(me.toString()));
+            ListTag cs = e.getList("comments", Tag.TAG_COMPOUND);
+            o.putInt("ccount", cs.size());
+            ListTag lastC = new ListTag();
+            for (int k = Math.max(0, cs.size() - 2); k < cs.size(); k++) lastC.add(cs.get(k));
+            o.put("comments", lastC);
+            posts.add(o);
+        }
+        t.put("posts", posts);
         CompoundTag pers = d.personal(me);
         t.put("notes", pers.getList("notes", Tag.TAG_COMPOUND));
         t.put("events", pers.getList("events", Tag.TAG_COMPOUND));
