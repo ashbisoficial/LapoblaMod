@@ -34,6 +34,7 @@ public class PhoneScreen extends Screen {
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
             new App("Carcasas", "Crc", 0xb05cc0, Page.CASES));
 
+    private static final net.minecraft.resources.ResourceLocation LOGO = new net.minecraft.resources.ResourceLocation("lapobla", "textures/gui/voranix.png");
     private static final int W = 156;
     private int px, py, H, top, bottom;
     private Page page = Page.HOME;
@@ -268,7 +269,12 @@ public class PhoneScreen extends Screen {
             int ix = x + 7, iy = y;
             g.fill(ix, iy, ix + 32, iy + 32, argb(a.color));
             g.fill(ix, iy, ix + 32, iy + 1, 0x44FFFFFF);
-            text(g, a.abbr, ix + (32 - font.width(a.abbr)) / 2, iy + 12, 0xFFFFFFFF);
+            if (a.page == Page.NEWS) {
+                g.fill(ix, iy, ix + 32, iy + 32, 0xFF000000);
+                g.blit(LOGO, ix, iy, 32, 32, 0f, 0f, 128, 128, 128, 128);
+            } else {
+                text(g, a.abbr, ix + (32 - font.width(a.abbr)) / 2, iy + 12, 0xFFFFFFFF);
+            }
             String lbl = fit(a.name, cell);
             text(g, lbl, x + (cell - font.width(lbl)) / 2, iy + 36, 0xFFD0D4DE);
             btns.add(new Btn(ix, iy, 32, 44, a.name, a.color, () -> {
@@ -419,7 +425,8 @@ public class PhoneScreen extends Screen {
     }
 
     private void drawNews(GuiGraphics g, int mx, int my) {
-        title(g, "Noticias Voranix");
+        title(g, "Noticias");
+        g.blit(LOGO, px + 58, py + 19, 12, 12, 0f, 0f, 128, 128, 128, 128);
         boolean staff = st().getBoolean("staff");
         if (staff) btn(g, px + W - 56, py + 20, 48, 11, "Publicar", 0xd6a21f, () -> go(Page.NEWS_POST), mx, my);
         ListTag ns = list("news");
