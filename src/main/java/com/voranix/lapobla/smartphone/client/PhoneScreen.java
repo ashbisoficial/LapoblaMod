@@ -24,7 +24,7 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, SEARCH, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -191,6 +191,7 @@ public class PhoneScreen extends Screen {
             case NOTES -> { box("a", cx, top, cw, "Título", 40); box("b", cx, top + 18, cw, "Nota", 280); }
             case EVENTS -> { box("a", cx, top, cw, "Fecha (ej. 25/12 20:00)", 20); box("b", cx, top + 18, cw, "Qué es", 80); }
             case GPS -> box("a", cx, top + 30, cw, "Nombre del lugar", 30);
+            case SEARCH -> box("q", cx, top, cw, "Buscar apps", 20);
             case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
@@ -363,6 +364,7 @@ public class PhoneScreen extends Screen {
             case ADMIN -> drawAdmin(g, mx, my);
             case SETTINGS -> drawSettings(g, mx, my);
             case LOCKSET -> drawLockSet(g, mx, my);
+            case SEARCH -> drawSearch(g, mx, my);
             case CALC -> drawCalc(g, mx, my);
             case CAMERA -> drawCamera(g, mx, my);
             case GALLERY -> drawGallery(g, mx, my);
@@ -759,13 +761,36 @@ public class PhoneScreen extends Screen {
     }
 
     private void drawHome(GuiGraphics g, int mx, int my) {
-        // reloj grande y nombre, como el widget de una pantalla de inicio
-        g.pose().pushPose();
-        g.pose().translate(px + 12, py + 20, 0);
-        g.pose().scale(2.2f, 2.2f, 1f);
-        text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), 0, 0, 0xFFFFFFFF);
-        g.pose().popPose();
-        text(g, fit("Hola, " + st().getString("name"), W - 24), px + 12, py + 40, 0xFFB8C0E0);
+        int style0 = Math.floorMod(PhonePrefs.menu, 3);
+        if (style0 == 0) {
+            Wx w = wx();
+            rrect(g, px + 8, py + 18, px + W - 8, py + 70, 12, 0xAA2c6190);
+            text(g, fit(w.biome, W - 90), px + 16, py + 23, 0xFFFFFFFF);
+            g.pose().pushPose();
+            g.pose().translate(px + 16, py + 33, 0);
+            g.pose().scale(2.6f, 2.6f, 1f);
+            text(g, w.temp + "°", 0, 0, 0xFFFFFFFF);
+            g.pose().popPose();
+            text(g, w.cond, px + 16, py + 58, 0xFFE6EEF8);
+            drawWxIcon(g, w, px + W - 30, py + 34, 8);
+            text(g, "Lluvia", px + W - 16 - font.width("Lluvia"), py + 48, 0xFFcfe0f2);
+            String pc = w.rainPct + "%";
+            text(g, pc, px + W - 16 - font.width(pc), py + 58, 0xFFFFFFFF);
+            rrect(g, px + W / 2 - 34, py + 76, px + W / 2 + 34, py + 92, 8, 0x66101a33);
+            rrect(g, px + W / 2 - 26, py + 80, px + W / 2 - 20, py + 86, 3, 0xFFFFFFFF);
+            rrect(g, px + W / 2 - 25, py + 81, px + W / 2 - 21, py + 85, 2, 0xFF27406b);
+            g.fill(px + W / 2 - 21, py + 86, px + W / 2 - 19, py + 88, 0xFFFFFFFF);
+            text(g, "Buscar", px + W / 2 - 14, py + 80, 0xFFFFFFFF);
+            btns.add(new Btn(px + W / 2 - 34, py + 76, 68, 16, "Buscar", 0, () -> go(Page.SEARCH)));
+        } else {
+            // reloj grande y nombre, como el widget de una pantalla de inicio
+            g.pose().pushPose();
+            g.pose().translate(px + 12, py + 20, 0);
+            g.pose().scale(2.2f, 2.2f, 1f);
+            text(g, LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), 0, 0, 0xFFFFFFFF);
+            g.pose().popPose();
+            text(g, fit("Hola, " + st().getString("name"), W - 24), px + 12, py + 40, 0xFFB8C0E0);
+        }
         List<App> apps = visibleApps();
         int style = Math.floorMod(PhonePrefs.menu, 3);
         if (style == 2) {
@@ -782,13 +807,13 @@ public class PhoneScreen extends Screen {
         }
         List<App> grid = new ArrayList<>(), dock = new ArrayList<>();
         for (App a : apps) (style == 0 && DOCK.contains(a.page) ? dock : grid).add(a);
-        int per = style == 0 ? 12 : 16;
+        int per = style == 0 ? 8 : 16;
         homePages = Math.max(1, (grid.size() + per - 1) / per);
         homePage = Math.max(0, Math.min(homePage, homePages - 1));
         slide *= 0.72f;
         if (Math.abs(slide) < 0.6f) slide = 0;
-        int cols = 4, cell = 36, x0 = px + (W - cols * cell) / 2, y0 = py + 56, off = (int) slide;
-        g.enableScissor(px, py + 50, px + W, py + H - (style == 0 ? 58 : 22));
+        int cols = 4, cell = 36, x0 = px + (W - cols * cell) / 2, y0 = style == 0 ? py + 98 : py + 56, off = (int) slide;
+        g.enableScissor(px, style == 0 ? py + 94 : py + 50, px + W, py + H - (style == 0 ? 58 : 22));
         for (int pg = 0; pg < homePages; pg++) {
             int dx = (pg - homePage) * W + off;
             if (Math.abs(dx) >= W) continue;
@@ -1301,6 +1326,20 @@ public class PhoneScreen extends Screen {
     }
 
     // ---------- apps nuevas ----------
+
+    private void drawSearch(GuiGraphics g, int mx, int my) {
+        title(g, "Buscar");
+        String q = val("q").toLowerCase();
+        List<App> found = new ArrayList<>();
+        for (App a : visibleApps()) if (q.isEmpty() || a.name.toLowerCase().contains(q)) found.add(a);
+        drawRows(g, found.size(), 31, top + 20, py + H - 16, mx, my, (i, y) -> {
+            App a = found.get(i);
+            rrect(g, px + 6, y, px + W - 6, y + 29, 8, 0x30FFFFFF);
+            btns.add(new Btn(px + 6, y, W - 12, 29, a.name, a.color, () -> openApp(a)));
+            drawAppIcon(g, a, px + 8, y + 1, 28, false, mx, my);
+            text(g, fit(a.name, W - 60), px + 42, y + 10, 0xFFFFFFFF);
+        });
+    }
 
     private void drawSettings(GuiGraphics g, int mx, int my) {
         title(g, "Ajustes");
