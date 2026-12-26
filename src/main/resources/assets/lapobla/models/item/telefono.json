@@ -1,0 +1,50 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "lapobla:item/telefono_clasica"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "lapobla:case": 1
+   },
+   "model": "lapobla:item/telefono_rosa"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 2
+   },
+   "model": "lapobla:item/telefono_azul"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 3
+   },
+   "model": "lapobla:item/telefono_verde"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 4
+   },
+   "model": "lapobla:item/telefono_roja"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 5
+   },
+   "model": "lapobla:item/telefono_dorada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 6
+   },
+   "model": "lapobla:item/telefono_morada"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 7
+   },
+   "model": "lapobla:item/telefono_blanca"
+  }
+ ]
+}

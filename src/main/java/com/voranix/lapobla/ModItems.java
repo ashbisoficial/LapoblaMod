@@ -20,6 +20,9 @@ public final class ModItems {
     public static final RegistryObject<Item> WALLET = ITEMS.register("billetera",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> PHONE = ITEMS.register("telefono",
+            () -> new com.voranix.lapobla.smartphone.PhoneItem(new Item.Properties().stacksTo(1)));
+
     /** Billetes de 1.000, 2.000, 5.000, 10.000 y 20.000 pesos, por valor. */
     public static final Map<Long, RegistryObject<Item>> NOTES = new LinkedHashMap<>();
     /** Fajos de 10 billetes, por valor del billete. */

@@ -1,0 +1,352 @@
+package com.voranix.lapobla.smartphone;
+
+import com.voranix.lapobla.economy.BankData;
+import com.voranix.lapobla.economy.BankOps;
+import com.voranix.lapobla.economy.Cash;
+import com.voranix.lapobla.economy.Money;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.*;
+
+/** Logica del telefono en el servidor: cada accion del cliente termina devolviendo una foto completa del estado. */
+@Mod.EventBusSubscriber(modid = com.voranix.lapobla.LaPobla.MODID)
+public final class PhoneServer {
+    private static final Map<UUID, Long> SOS_COOLDOWN = new HashMap<>();
+    private static final int MAX_LISTINGS_PER_PLAYER = 6;
+    private static final long MAX_PRICE = 100_000_000L;
+
+    private PhoneServer() {
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            PhoneData.get(sp.server).names.put(sp.getUUID(), sp.getGameProfile().getName());
+            PhoneData.get(sp.server).setDirty();
+        }
+    }
+
+    private static String clean(String s, int max) {
+        if (s == null) return "";
+        s = s.replaceAll("[\\p{Cntrl}&&[^\n]]", "").trim();
+        return s.length() > max ? s.substring(0, max) : s;
+    }
+
+    private static boolean isStaff(ServerPlayer p) {
+        return p.hasPermissions(2);
+    }
+
+    public static void handle(ServerPlayer p, String action, CompoundTag a) {
+        PhoneData d = PhoneData.get(p.server);
+        d.names.put(p.getUUID(), p.getGameProfile().getName());
+        String toast = null;
+        boolean ok = true;
+        try {
+            switch (action) {
+                case "deposit" -> {
+                    var r = BankOps.deposit(p, a.getLong("amount") <= 0 ? -1 : a.getLong("amount"));
+                    toast = r.message(); ok = r.ok();
+                }
+                case "withdraw" -> {
+                    var r = BankOps.withdraw(p, a.getLong("amount"));
+                    toast = r.message(); ok = r.ok();
+                }
+                case "transfer" -> {
+                    Optional<UUID> to = d.findByName(a.getString("name"));
+                    long amount = a.getLong("amount");
+                    if (to.isEmpty()) { toast = "No conozco a ese jugador."; ok = false; }
+                    else if (to.get().equals(p.getUUID())) { toast = "No puedes transferirte a ti mismo."; ok = false; }
+                    else if (amount <= 0) { toast = "Ingresa un monto válido."; ok = false; }
+                    else if (!BankData.get(p.server).transfer(p.getUUID(), to.get(), amount)) { toast = "Saldo insuficiente."; ok = false; }
+                    else {
+                        toast = "Transferiste " + Money.pesos(amount) + " a " + d.nameOf(to.get()) + ".";
+                        ServerPlayer rec = p.server.getPlayerList().getPlayer(to.get());
+                        if (rec != null) {
+                            rec.sendSystemMessage(Component.literal("[Banco] " + p.getGameProfile().getName() + " te transfirió " + Money.pesos(amount) + ".").withStyle(ChatFormatting.GREEN));
+                            rec.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 1f, 1.2f);
+                        }
+                    }
+                }
+                case "contact_add" -> {
+                    Optional<UUID> id = d.findByName(a.getString("name"));
+                    if (id.isEmpty()) { toast = "No conozco a ese jugador (tiene que haber entrado al servidor)."; ok = false; }
+                    else if (id.get().equals(p.getUUID())) { toast = "Ese eres tú."; ok = false; }
+                    else {
+                        var set = d.contacts.computeIfAbsent(p.getUUID(), k -> new LinkedHashSet<>());
+                        if (set.size() >= 100) { toast = "Agenda llena."; ok = false; }
+                        else { set.add(id.get()); d.setDirty(); toast = d.nameOf(id.get()) + " agregado."; }
+                    }
+                }
+                case "contact_del" -> {
+                    try {
+                        var set = d.contacts.get(p.getUUID());
+                        if (set != null) { set.remove(UUID.fromString(a.getString("id"))); d.setDirty(); }
+                        toast = "Contacto eliminado.";
+                    } catch (IllegalArgumentException e) { ok = false; toast = "Contacto inválido."; }
+                }
+                case "send" -> {
+                    String text = clean(a.getString("text"), 240);
+                    UUID to = uuid(a.getString("peer"));
+                    if (to == null || text.isEmpty()) { ok = false; toast = "Mensaje vacío."; }
+                    else if (!d.names.containsKey(to)) { ok = false; toast = "Jugador desconocido."; }
+                    else {
+                        d.addMessage(p.getUUID(), to, text);
+                        ServerPlayer rec = p.server.getPlayerList().getPlayer(to);
+                        if (rec != null) {
+                            rec.sendSystemMessage(Component.literal("[Mensaje] " + p.getGameProfile().getName() + ": " + text).withStyle(ChatFormatting.AQUA));
+                            rec.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.get(), SoundSource.PLAYERS, 0.8f, 1.4f);
+                        }
+                    }
+                }
+                case "sell" -> {
+                    long price = a.getLong("price");
+                    InteractionHand phoneHand = PhoneItem.holding(p);
+                    InteractionHand other = phoneHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                    ItemStack st = p.getItemInHand(other);
+                    long mine = d.listings.values().stream().filter(l -> l.seller.equals(p.getUUID())).count();
+                    if (price <= 0 || price > MAX_PRICE) { ok = false; toast = "Precio inválido (1 a " + Money.pesos(MAX_PRICE) + ")."; }
+                    else if (st.isEmpty() || st.getItem() instanceof PhoneItem) { ok = false; toast = "Sostén en la otra mano el ítem que quieres vender."; }
+                    else if (mine >= MAX_LISTINGS_PER_PLAYER) { ok = false; toast = "Máximo " + MAX_LISTINGS_PER_PLAYER + " publicaciones."; }
+                    else {
+                        PhoneData.Listing l = new PhoneData.Listing();
+                        l.id = d.nextId++;
+                        l.seller = p.getUUID();
+                        l.sellerName = p.getGameProfile().getName();
+                        l.stack = st.copy();
+                        l.price = price;
+                        d.listings.put(l.id, l);
+                        p.setItemInHand(other, ItemStack.EMPTY);
+                        d.setDirty();
+                        toast = "Publicado por " + Money.pesos(price) + ".";
+                    }
+                }
+                case "buy" -> {
+                    PhoneData.Listing l = d.listings.get(a.getInt("id"));
+                    if (l == null) { ok = false; toast = "Esa publicación ya no existe."; }
+                    else if (l.seller.equals(p.getUUID())) { ok = false; toast = "Es tuya: usa Retirar."; }
+                    else if (!BankData.get(p.server).transfer(p.getUUID(), l.seller, l.price)) { ok = false; toast = "Saldo insuficiente."; }
+                    else {
+                        d.listings.remove(l.id);
+                        d.setDirty();
+                        give(p, l.stack.copy());
+                        toast = "Compraste " + l.stack.getHoverName().getString() + " por " + Money.pesos(l.price) + ".";
+                        ServerPlayer seller = p.server.getPlayerList().getPlayer(l.seller);
+                        if (seller != null) {
+                            seller.sendSystemMessage(Component.literal("[Mercado] " + p.getGameProfile().getName() + " compró " + l.stack.getHoverName().getString() + " por " + Money.pesos(l.price) + ".").withStyle(ChatFormatting.GREEN));
+                        }
+                    }
+                }
+                case "unlist" -> {
+                    PhoneData.Listing l = d.listings.get(a.getInt("id"));
+                    if (l == null || (!l.seller.equals(p.getUUID()) && !isStaff(p))) { ok = false; toast = "No puedes retirar eso."; }
+                    else {
+                        d.listings.remove(l.id);
+                        d.setDirty();
+                        give(p, l.stack.copy());
+                        toast = "Retiraste tu publicación.";
+                    }
+                }
+                case "news_post" -> {
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff publica noticias."; }
+                    else {
+                        String title = clean(a.getString("title"), 60), text = clean(a.getString("text"), 400), url = clean(a.getString("url"), 200);
+                        if (title.isEmpty()) { ok = false; toast = "Falta el título."; }
+                        else if (!url.isEmpty() && !(url.startsWith("https://") || url.startsWith("http://"))) { ok = false; toast = "El enlace debe empezar con https://"; }
+                        else {
+                            d.news.add(0, new PhoneData.News(d.nextId++, title, text, url, System.currentTimeMillis()));
+                            while (d.news.size() > PhoneData.MAX_NEWS) d.news.remove(d.news.size() - 1);
+                            d.setDirty();
+                            toast = "Publicado.";
+                            for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
+                                o.sendSystemMessage(Component.literal("[Voranix] " + title).withStyle(ChatFormatting.GOLD));
+                            }
+                        }
+                    }
+                }
+                case "news_del" -> {
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
+                    else { int id = a.getInt("id"); d.news.removeIf(n -> n.id() == id); d.setDirty(); toast = "Eliminada."; }
+                }
+                case "sos" -> {
+                    long now = System.currentTimeMillis();
+                    if (now - SOS_COOLDOWN.getOrDefault(p.getUUID(), 0L) < 20_000L) { ok = false; toast = "Espera unos segundos antes de otra alerta."; }
+                    else {
+                        SOS_COOLDOWN.put(p.getUUID(), now);
+                        String kind = switch (a.getString("kind")) { case "ems" -> "ems"; case "bomberos" -> "bomberos"; default -> "policia"; };
+                        String label = switch (kind) { case "ems" -> "Ambulancia"; case "bomberos" -> "Bomberos"; default -> "Policía"; };
+                        String note = clean(a.getString("note"), 120);
+                        int x = p.getBlockX(), y = p.getBlockY(), z = p.getBlockZ();
+                        d.alerts.add(new PhoneData.Alert(kind, p.getGameProfile().getName(), x, y, z, note, now));
+                        while (d.alerts.size() > PhoneData.MAX_ALERTS) d.alerts.remove(0);
+                        d.setDirty();
+                        int n = 0;
+                        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
+                            if (o != p && (o.getTags().contains(kind) || isStaff(o))) {
+                                o.sendSystemMessage(Component.literal("[SOS " + label + "] " + p.getGameProfile().getName() + " en " + x + " " + y + " " + z
+                                        + (note.isEmpty() ? "" : ": " + note)).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+                                o.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.get(), SoundSource.PLAYERS, 1f, 0.8f);
+                                n++;
+                            }
+                        }
+                        toast = n > 0 ? "Alerta enviada a " + n + " persona(s)." : "No hay unidades conectadas. La alerta quedó registrada.";
+                    }
+                }
+                case "case" -> {
+                    InteractionHand h = PhoneItem.holding(p);
+                    PhoneCase.apply(p.getItemInHand(h), PhoneCase.of(a.getString("id")));
+                    toast = "Carcasa cambiada.";
+                }
+                case "note_add" -> toast = addTo(d, p, "notes", clean(a.getString("a"), 40), clean(a.getString("b"), 300), 40);
+                case "event_add" -> toast = addTo(d, p, "events", clean(a.getString("a"), 20), clean(a.getString("b"), 80), 60);
+                case "way_add" -> {
+                    CompoundTag e = new CompoundTag();
+                    e.putString("n", clean(a.getString("a"), 30).isEmpty() ? "Punto" : clean(a.getString("a"), 30));
+                    e.putInt("x", p.getBlockX()); e.putInt("y", p.getBlockY()); e.putInt("z", p.getBlockZ());
+                    e.putString("dim", p.level().dimension().location().toString());
+                    ListTag l = d.personal(p.getUUID()).getList("way", Tag.TAG_COMPOUND);
+                    if (l.size() >= 40) { ok = false; toast = "Máximo 40 lugares."; }
+                    else { l.add(e); d.personal(p.getUUID()).put("way", l); d.setDirty(); toast = "Lugar guardado."; }
+                }
+                case "note_del", "event_del", "way_del" -> {
+                    String key = action.startsWith("note") ? "notes" : action.startsWith("event") ? "events" : "way";
+                    ListTag l = d.personal(p.getUUID()).getList(key, Tag.TAG_COMPOUND);
+                    int i = a.getInt("i");
+                    if (i >= 0 && i < l.size()) { l.remove(i); d.personal(p.getUUID()).put(key, l); d.setDirty(); }
+                    toast = "Eliminado.";
+                }
+                default -> { }
+            }
+        } catch (RuntimeException ex) {
+            ok = false;
+            toast = "Error del teléfono: " + ex.getClass().getSimpleName();
+        }
+        CompoundTag st = state(p, d, a.getString("peer"));
+        if (toast != null) { st.putString("toast", toast); st.putBoolean("toastOk", ok); }
+        PhoneNet.sendState(p, st);
+    }
+
+    private static String addTo(PhoneData d, ServerPlayer p, String key, String a, String b, int max) {
+        if (a.isEmpty()) return "Falta el título.";
+        ListTag l = d.personal(p.getUUID()).getList(key, Tag.TAG_COMPOUND);
+        if (l.size() >= max) return "Lista llena.";
+        CompoundTag e = new CompoundTag();
+        e.putString("a", a); e.putString("b", b);
+        l.add(e);
+        d.personal(p.getUUID()).put(key, l);
+        d.setDirty();
+        return "Guardado.";
+    }
+
+    private static UUID uuid(String s) {
+        try { return UUID.fromString(s); } catch (IllegalArgumentException e) { return null; }
+    }
+
+    private static void give(ServerPlayer p, ItemStack st) {
+        if (!p.getInventory().add(st)) p.drop(st, false);
+    }
+
+    public static CompoundTag state(ServerPlayer p, PhoneData d, String peerStr) {
+        CompoundTag t = new CompoundTag();
+        UUID me = p.getUUID();
+        t.putString("name", p.getGameProfile().getName());
+        t.putBoolean("staff", isStaff(p));
+        t.putLong("bal", BankData.get(p.server).balance(me));
+        t.putLong("cash", Cash.count(p));
+        InteractionHand h = PhoneItem.holding(p);
+        t.putString("case", PhoneCase.of(p.getItemInHand(h)).id);
+        t.putInt("x", p.getBlockX()); t.putInt("y", p.getBlockY()); t.putInt("z", p.getBlockZ());
+        t.putString("dim", p.level().dimension().location().toString());
+
+        ListTag online = new ListTag();
+        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) if (o != p) online.add(StringTag.valueOf(o.getGameProfile().getName()));
+        t.put("online", online);
+
+        ListTag contacts = new ListTag();
+        for (UUID c : d.contacts.getOrDefault(me, new LinkedHashSet<>())) {
+            CompoundTag e = new CompoundTag();
+            e.putString("id", c.toString()); e.putString("name", d.nameOf(c));
+            e.putBoolean("on", p.server.getPlayerList().getPlayer(c) != null);
+            contacts.add(e);
+        }
+        t.put("contacts", contacts);
+
+        // hilos: ultimo mensaje por interlocutor
+        LinkedHashMap<UUID, PhoneData.Msg> last = new LinkedHashMap<>();
+        for (PhoneData.Msg m : d.messages) {
+            if (m.from().equals(me) || m.to().equals(me)) {
+                UUID peer = m.from().equals(me) ? m.to() : m.from();
+                last.remove(peer);
+                last.put(peer, m);
+            }
+        }
+        ListTag threads = new ListTag();
+        List<Map.Entry<UUID, PhoneData.Msg>> es = new ArrayList<>(last.entrySet());
+        Collections.reverse(es);
+        for (var en : es) {
+            CompoundTag e = new CompoundTag();
+            e.putString("id", en.getKey().toString()); e.putString("name", d.nameOf(en.getKey()));
+            e.putString("last", (en.getValue().from().equals(me) ? "Tú: " : "") + en.getValue().text());
+            e.putLong("time", en.getValue().time());
+            threads.add(e);
+        }
+        t.put("threads", threads);
+
+        UUID peer = uuid(peerStr);
+        if (peer != null) {
+            CompoundTag th = new CompoundTag();
+            th.putString("id", peer.toString()); th.putString("name", d.nameOf(peer));
+            ListTag ms = new ListTag();
+            List<PhoneData.Msg> all = new ArrayList<>();
+            for (PhoneData.Msg m : d.messages) {
+                if ((m.from().equals(me) && m.to().equals(peer)) || (m.from().equals(peer) && m.to().equals(me))) all.add(m);
+            }
+            for (PhoneData.Msg m : all.subList(Math.max(0, all.size() - 40), all.size())) {
+                CompoundTag e = new CompoundTag();
+                e.putBoolean("me", m.from().equals(me)); e.putString("x", m.text()); e.putLong("time", m.time());
+                ms.add(e);
+            }
+            th.put("msgs", ms);
+            t.put("thread", th);
+        }
+
+        ListTag ls = new ListTag();
+        int cnt = 0;
+        List<PhoneData.Listing> rev = new ArrayList<>(d.listings.values());
+        Collections.reverse(rev);
+        for (PhoneData.Listing l : rev) {
+            if (cnt++ >= 60) break;
+            CompoundTag e = new CompoundTag();
+            e.putInt("id", l.id); e.putString("seller", l.sellerName); e.putBoolean("mine", l.seller.equals(me));
+            e.putLong("price", l.price); e.put("stack", l.stack.save(new CompoundTag()));
+            ls.add(e);
+        }
+        t.put("listings", ls);
+
+        ListTag nw = new ListTag();
+        for (PhoneData.News n : d.news) {
+            CompoundTag e = new CompoundTag();
+            e.putInt("id", n.id()); e.putString("title", n.title()); e.putString("text", n.text()); e.putString("url", n.url()); e.putLong("time", n.time());
+            nw.add(e);
+        }
+        t.put("news", nw);
+
+        CompoundTag pers = d.personal(me);
+        t.put("notes", pers.getList("notes", Tag.TAG_COMPOUND));
+        t.put("events", pers.getList("events", Tag.TAG_COMPOUND));
+        t.put("way", pers.getList("way", Tag.TAG_COMPOUND));
+        return t;
+    }
+}

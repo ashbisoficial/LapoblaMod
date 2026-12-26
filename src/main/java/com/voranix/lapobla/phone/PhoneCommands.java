@@ -14,7 +14,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** /telefono dar [jugador] - el staff le entrega un telefono MRPhone (y /telefono carcasas las entrega todas). */
+/** /telefono propio [jugador] (telefono de La Pobla) y /telefono dar [jugador] - el staff le entrega un telefono MRPhone (y /telefono carcasas las entrega todas). */
 @Mod.EventBusSubscriber(modid = LaPobla.MODID)
 public final class PhoneCommands {
     private PhoneCommands() {
@@ -28,6 +28,10 @@ public final class PhoneCommands {
                         .executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), false))
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> give(ctx, EntityArgument.getPlayer(ctx, "jugador"), false))))
+                .then(Commands.literal("propio")
+                        .executes(ctx -> giveOwn(ctx.getSource().getPlayerOrException(), ctx))
+                        .then(Commands.argument("jugador", EntityArgument.player())
+                                .executes(ctx -> giveOwn(EntityArgument.getPlayer(ctx, "jugador"), ctx))))
                 .then(Commands.literal("ids").executes(PhoneCommands::ids))
                 .then(Commands.literal("carcasas")
                         .executes(ctx -> give(ctx, ctx.getSource().getPlayerOrException(), true))
@@ -55,6 +59,13 @@ public final class PhoneCommands {
         ctx.getSource().sendSuccess(() -> Component.literal("Entregado a " + target.getGameProfile().getName()
                 + ": " + count + " ítem(s) de MRPhone."), true);
         return n;
+    }
+
+    private static int giveOwn(ServerPlayer target, CommandContext<CommandSourceStack> ctx) {
+        net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(com.voranix.lapobla.ModItems.PHONE.get());
+        if (!target.getInventory().add(st)) target.drop(st, false);
+        ctx.getSource().sendSuccess(() -> Component.literal("Teléfono de La Pobla entregado a " + target.getGameProfile().getName() + "."), true);
+        return 1;
     }
 
     private static int ids(CommandContext<CommandSourceStack> ctx) {
