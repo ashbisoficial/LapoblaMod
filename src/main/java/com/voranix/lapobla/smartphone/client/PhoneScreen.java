@@ -15,13 +15,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -34,9 +37,13 @@ public class PhoneScreen extends Screen {
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
             new App("Carcasas", "Crc", 0xb05cc0, Page.CASES),
             new App("Tienda", "Tnd", 0x3aa0d6, Page.SHOP),
+            new App("Ajustes", "Aj", 0x6b7280, Page.SETTINGS), new App("Calculadora", "Clc", 0xf0883e, Page.CALC),
+            new App("Clima", "Clm", 0x3b9ae1, Page.WEATHER), new App("Cronómetro", "Crn", 0x2f9e8f, Page.STOPWATCH),
+            new App("Cámara", "Cam", 0x374151, Page.CAMERA), new App("Galería", "Gal", 0xa855f7, Page.GALLERY),
+            new App("Snake", "Snk", 0x22a55a, Page.SNAKE),
             new App("Mejorar", "+", 0x4a90e2, Page.UPGRADE),
             new App("Admin", "Adm", 0x9a2f2f, Page.ADMIN));
-    private static final Set<Page> PREMIUM = Set.of(Page.MARKET, Page.NOTES, Page.EVENTS, Page.GPS, Page.CASES, Page.SHOP);
+    private static final Set<Page> PREMIUM = Set.of(Page.MARKET, Page.NOTES, Page.EVENTS, Page.GPS, Page.CASES, Page.SHOP, Page.CAMERA, Page.GALLERY, Page.SNAKE);
 
     private List<App> visibleApps() {
         boolean full = st().getBoolean("full");
@@ -65,8 +72,52 @@ public class PhoneScreen extends Screen {
     private int clipTop, clipBottom;
     private String adminKey = "upgrade";
 
+    // --- fondos de pantalla ---
+    private record Wall(String name, int c1, int c2) {}
+    private static final Wall[] WALLS = {
+            new Wall("Noche", 0x1a2350, 0x3a1d5c), new Wall("Atardecer", 0xF7971E, 0xC2185B), new Wall("Océano", 0x0f4c81, 0x1fa2a6),
+            new Wall("Bosque", 0x0f3d26, 0x3f9b5f), new Wall("Chicle", 0xff9acb, 0x9b5de5), new Wall("Grafito", 0x2a2d35, 0x0b0c0f),
+            new Wall("Aurora", 0x00c9a7, 0x4b2a85), new Wall("Cereza", 0x7a0f2b, 0xe0405a), new Wall("Cielo", 0x5aa9ff, 0xcfe8ff),
+            new Wall("Voranix", 0x050505, 0x181826)};
+
+    // --- estado de pantalla de bloqueo / inicio ---
+    private boolean locked;
+    private String pinEntry = "";
+    private int homePage, homePages = 1;
+    private float slide;
+    private boolean pressing;
+    private double pressX, pressY;
+    private Btn pressedBtn;
+
+    // --- calculadora ---
+    private String calcCur = "0";
+    private double calcAcc;
+    private char calcOp;
+    private boolean calcFresh;
+
+    // --- cronometro ---
+    private long swStart, swAcc;
+    private boolean swRun;
+    private final List<Long> laps = new ArrayList<>();
+
+    // --- galeria ---
+    private List<File> shots = new ArrayList<>();
+    private int shotIdx;
+    private net.minecraft.client.renderer.texture.DynamicTexture shotTex;
+    private net.minecraft.resources.ResourceLocation shotRl;
+    private int shotW, shotH;
+
+    // --- snake ---
+    private static final int SN = 14, SC = 9;
+    private final int[] sx = new int[SN * SN], sy = new int[SN * SN];
+    private int slen, sdir, sndir, fx, fy, score, snakeTick;
+    private boolean snakeOver, snakeStarted;
+    private final Random rnd = new Random();
+
     public PhoneScreen() {
         super(Component.literal("Teléfono"));
+        PhonePrefs.load();
+        locked = PhonePrefs.lock;
     }
 
     private CompoundTag st() {
@@ -133,6 +184,7 @@ public class PhoneScreen extends Screen {
             case EVENTS -> { box("a", cx, top, cw, "Fecha (ej. 25/12 20:00)", 20); box("b", cx, top + 18, cw, "Qué es", 80); }
             case GPS -> box("a", cx, top + 30, cw, "Nombre del lugar", 30);
             case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
+            case SETTINGS -> box("pin", cx, top + 124, cw, "PIN nuevo (4 números)", 4).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
     }
@@ -172,6 +224,7 @@ public class PhoneScreen extends Screen {
         super.tick();
         if (toastTicks > 0) toastTicks--;
         if (++tickCount % 80 == 0) sendSync();
+        if (page == Page.SNAKE && snakeStarted && !snakeOver && tickCount % 4 == 0 && !locked) snakeStep();
     }
 
     private void sendSync() {
@@ -249,11 +302,8 @@ public class PhoneScreen extends Screen {
         g.fill(px - 8, py + 70, px - 6, py + 84, argb(pc.accent));
         g.fill(px + W + 6, py + 62, px + W + 8, py + 86, argb(pc.accent));
         rrect(g, px, py, px + W, py + H, 13, 0xFF000000);
-        if (page == Page.HOME) {
-            g.fillGradient(px, py + 12, px + W, py + H - 12, 0xFF1a2350, 0xFF3a1d5c);
-            rrect(g, px, py, px + W, py + 14, 13, 0xFF1a2350);
-            rrect(g, px, py + H - 14, px + W, py + H, 13, 0xFF3a1d5c);
-            g.fillGradient(px, py + 12, px + W, py + 16, 0xFF1a2350, 0xFF1a2350);
+        if (locked || page == Page.HOME) {
+            drawWallpaper(g);
         } else {
             rrect(g, px, py, px + W, py + H, 13, 0xFF12141a);
         }
@@ -265,6 +315,11 @@ public class PhoneScreen extends Screen {
         rrect(g, px + W - 28, py + 5, px + W - 12, py + 11, 2, 0xFFFFFFFF);
         g.fill(px + W - 12, py + 7, px + W - 11, py + 9, 0xFFFFFFFF);
         g.fill(px + W - 27, py + 6, px + W - 17, py + 10, 0xFF3fdc6e);
+        if (locked) {
+            drawLock(g, mx, my);
+            super.render(g, mx, my, pt);
+            return;
+        }
         if (st().isEmpty()) {
             text(g, "Conectando...", px + 40, py + H / 2, 0xFFAAAAAA);
             super.render(g, mx, my, pt);
@@ -290,6 +345,13 @@ public class PhoneScreen extends Screen {
             case UPGRADE -> drawUpgrade(g, mx, my);
             case SHOP -> drawShop(g, mx, my);
             case ADMIN -> drawAdmin(g, mx, my);
+            case SETTINGS -> drawSettings(g, mx, my);
+            case CALC -> drawCalc(g, mx, my);
+            case CAMERA -> drawCamera(g, mx, my);
+            case GALLERY -> drawGallery(g, mx, my);
+            case WEATHER -> drawWeather(g);
+            case STOPWATCH -> drawStopwatch(g, mx, my);
+            case SNAKE -> drawSnake(g, mx, my);
         }
         // barra de inicio (como en los telefonos): toca para volver al inicio
         rrect(g, px + W / 2 - 24, py + H - 8, px + W / 2 + 24, py + H - 5, 1, 0xCCFFFFFF);
@@ -312,6 +374,111 @@ public class PhoneScreen extends Screen {
 
     private static final Set<Page> DOCK = Set.of(Page.MSGS, Page.BANK, Page.CONTACTS, Page.SOS);
 
+    private void drawWallpaper(GuiGraphics g) {
+        Wall w = WALLS[Math.floorMod(PhonePrefs.wall, WALLS.length)];
+        g.fillGradient(px, py + 12, px + W, py + H - 12, argb(w.c1), argb(w.c2));
+        rrect(g, px, py, px + W, py + 14, 13, argb(w.c1));
+        rrect(g, px, py + H - 14, px + W, py + H, 13, argb(w.c2));
+        g.fillGradient(px, py + 12, px + W, py + 16, argb(w.c1), argb(w.c1));
+        if (w.name.equals("Voranix")) {
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            g.setColor(1f, 1f, 1f, 0.16f);
+            g.blit(LOGO, px + W / 2 - 34, py + H / 2 - 34, 68, 68, 0f, 0f, 128, 128, 128, 128);
+            g.setColor(1f, 1f, 1f, 1f);
+        }
+    }
+
+    private void unlock() {
+        locked = false;
+        pinEntry = "";
+    }
+
+    private void lockNow() {
+        locked = true;
+        pinEntry = "";
+        page = Page.HOME;
+        rebuild();
+    }
+
+    private void padKey(String k) {
+        if (k.equals("<")) {
+            if (!pinEntry.isEmpty()) pinEntry = pinEntry.substring(0, pinEntry.length() - 1);
+            return;
+        }
+        if (pinEntry.length() >= PhonePrefs.pin.length()) return;
+        pinEntry += k;
+        if (pinEntry.length() == PhonePrefs.pin.length()) {
+            if (pinEntry.equals(PhonePrefs.pin)) unlock();
+            else {
+                pinEntry = "";
+                toast = "PIN incorrecto";
+                toastOk = false;
+                toastTicks = 40;
+            }
+        }
+    }
+
+    private void drawLock(GuiGraphics g, int mx, int my) {
+        // candado
+        rrect(g, px + W / 2 - 6, py + 22, px + W / 2 + 6, py + 32, 3, 0xFFFFFFFF);
+        g.fill(px + W / 2 - 4, py + 16, px + W / 2 - 2, py + 23, 0xFFFFFFFF);
+        g.fill(px + W / 2 + 2, py + 16, px + W / 2 + 4, py + 23, 0xFFFFFFFF);
+        g.fill(px + W / 2 - 4, py + 15, px + W / 2 + 4, py + 17, 0xFFFFFFFF);
+        g.fill(px + W / 2 - 1, py + 25, px + W / 2 + 1, py + 29, 0xFF333333);
+        String t = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+        float sc = 3.6f;
+        g.pose().pushPose();
+        g.pose().translate(px + W / 2f - font.width(t) * sc / 2f, py + 38, 0);
+        g.pose().scale(sc, sc, 1f);
+        text(g, t, 0, 0, 0xFFFFFFFF);
+        g.pose().popPose();
+        String d = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", new Locale("es", "CL")));
+        d = d.substring(0, 1).toUpperCase() + d.substring(1);
+        text(g, d, px + (W - font.width(d)) / 2, py + 72, 0xFFE6E9F5);
+        String hi = "Hola, " + st().getString("name");
+        if (!st().isEmpty()) text(g, fit(hi, W - 20), px + (W - font.width(fit(hi, W - 20))) / 2, py + 84, 0xFFB8C0E0);
+        if (!PhonePrefs.pin.isEmpty()) {
+            int n = PhonePrefs.pin.length();
+            for (int i = 0; i < n; i++) {
+                int x = px + W / 2 - n * 7 + i * 14;
+                rrect(g, x, py + 100, x + 8, py + 108, 4, i < pinEntry.length() ? 0xFFFFFFFF : 0x66FFFFFF);
+            }
+            String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "<"};
+            for (int i = 0; i < 12; i++) {
+                if (keys[i].isEmpty()) continue;
+                int x = px + 22 + (i % 3) * 40, y = py + 116 + (i / 3) * 24;
+                String k = keys[i];
+                btn(g, x, y, 36, 20, k.equals("<") ? "<" : k, 0x44506e, () -> padKey(k), mx, my);
+            }
+            text(g, "Ingresa tu PIN", px + (W - font.width("Ingresa tu PIN")) / 2, py + H - 28, 0xFFB8C0E0);
+        } else {
+            String h = "Desliza hacia arriba";
+            float a = 0.55f + 0.45f * (float) Math.sin(tickCount / 6.0);
+            text(g, h, px + (W - font.width(h)) / 2, py + H - 36, 0xFFFFFFFF);
+            rrect(g, px + W / 2 - 24, py + H - 8, px + W / 2 + 24, py + H - 5, 1, 0xCCFFFFFF);
+            g.fill(px + W / 2 - 1, py + H - 48 - (int) (a * 3), px + W / 2 + 1, py + H - 44, 0xAAFFFFFF);
+            btns.add(new Btn(px + W / 2 - 40, py + H - 44, 80, 40, "", 0, this::unlock));
+        }
+        if (toastTicks > 0 && !toast.isEmpty()) {
+            g.fill(px + 20, py + 90, px + W - 20, py + 99, toastOk ? 0xEE1f5a36 : 0xEE6a2222);
+            text(g, toast, px + (W - font.width(toast)) / 2, py + 91, 0xFFFFFFFF);
+        }
+    }
+
+    private void changePage(int dir) {
+        int np = homePage + dir;
+        if (np < 0 || np >= homePages) return;
+        homePage = np;
+        slide = dir * W;
+    }
+
+    private void openApp(App a) {
+        if (a.page == Page.MSGS || a.page == Page.CHAT) peer = "";
+        if (a.page == Page.GALLERY) loadShots();
+        go(a.page);
+        if (a.page == Page.MSGS) sendSync();
+    }
+
     private void drawHome(GuiGraphics g, int mx, int my) {
         // reloj grande y nombre, como el widget de una pantalla de inicio
         g.pose().pushPose();
@@ -321,18 +488,54 @@ public class PhoneScreen extends Screen {
         g.pose().popPose();
         text(g, fit("Hola, " + st().getString("name"), W - 24), px + 12, py + 40, 0xFFB8C0E0);
         List<App> apps = visibleApps();
-        List<App> grid = new ArrayList<>(), dock = new ArrayList<>();
-        for (App a : apps) (DOCK.contains(a.page) ? dock : grid).add(a);
-        int cols = 4, cell = 36;
-        int x0 = px + (W - cols * cell) / 2, y0 = py + 56;
-        for (int i = 0; i < grid.size(); i++) {
-            drawAppIcon(g, grid.get(i), x0 + (i % cols) * cell, y0 + (i / cols) * 44, cell, true, mx, my);
+        int style = Math.floorMod(PhonePrefs.menu, 3);
+        if (style == 2) {
+            homePages = 1;
+            int from = py + 54, to = py + H - 16;
+            drawRows(g, apps.size(), 31, from, to, mx, my, (i, y) -> {
+                App a = apps.get(i);
+                rrect(g, px + 6, y, px + W - 6, y + 29, 8, 0x30FFFFFF);
+                btns.add(new Btn(px + 6, y, W - 12, 29, a.name, a.color, () -> openApp(a)));
+                drawAppIcon(g, a, px + 8, y + 1, 28, false, mx, my);
+                text(g, fit(a.name, W - 60), px + 42, y + 10, 0xFFFFFFFF);
+            });
+            return;
         }
-        // dock translucido con las apps principales
-        rrect(g, px + 6, py + H - 54, px + W - 6, py + H - 16, 10, 0x55FFFFFF);
-        int dx0 = px + (W - dock.size() * cell) / 2;
-        for (int i = 0; i < dock.size(); i++) {
-            drawAppIcon(g, dock.get(i), dx0 + i * cell, py + H - 49, cell, false, mx, my);
+        List<App> grid = new ArrayList<>(), dock = new ArrayList<>();
+        for (App a : apps) (style == 0 && DOCK.contains(a.page) ? dock : grid).add(a);
+        int per = style == 0 ? 12 : 16;
+        homePages = Math.max(1, (grid.size() + per - 1) / per);
+        homePage = Math.max(0, Math.min(homePage, homePages - 1));
+        slide *= 0.72f;
+        if (Math.abs(slide) < 0.6f) slide = 0;
+        int cols = 4, cell = 36, x0 = px + (W - cols * cell) / 2, y0 = py + 56, off = (int) slide;
+        g.enableScissor(px, py + 50, px + W, py + H - (style == 0 ? 58 : 22));
+        for (int pg = 0; pg < homePages; pg++) {
+            int dx = (pg - homePage) * W + off;
+            if (Math.abs(dx) >= W) continue;
+            for (int i = pg * per; i < Math.min(grid.size(), (pg + 1) * per); i++) {
+                int k = i - pg * per;
+                drawAppIcon(g, grid.get(i), x0 + dx + (k % cols) * cell, y0 + (k / cols) * 44, cell, true, mx, my);
+            }
+        }
+        g.disableScissor();
+        if (homePages > 1) {
+            int dy = style == 0 ? py + H - 64 : py + H - 18;
+            int dxs = px + W / 2 - homePages * 6;
+            for (int i = 0; i < homePages; i++) {
+                int x = dxs + i * 12;
+                rrect(g, x, dy, x + 6, dy + 6, 3, i == homePage ? 0xFFFFFFFF : 0x66FFFFFF);
+                int target = i;
+                btns.add(new Btn(x - 2, dy - 3, 10, 12, "", 0, () -> { int d = target - homePage; homePage = target; slide = d * W; }));
+            }
+        }
+        if (style == 0) {
+            // dock translucido con las apps principales
+            rrect(g, px + 6, py + H - 54, px + W - 6, py + H - 16, 10, 0x55FFFFFF);
+            int dx0 = px + (W - dock.size() * cell) / 2;
+            for (int i = 0; i < dock.size(); i++) {
+                drawAppIcon(g, dock.get(i), dx0 + i * cell, py + H - 49, cell, false, mx, my);
+            }
         }
     }
 
@@ -351,11 +554,7 @@ public class PhoneScreen extends Screen {
             text(g, lbl, 0, 0, 0xFFE6E9F5);
             g.pose().popPose();
         }
-        btns.add(new Btn(ix, y, 28, label ? 38 : 28, a.name, a.color, () -> {
-            if (a.page == Page.MSGS || a.page == Page.CHAT) peer = "";
-            go(a.page);
-            if (a.page == Page.MSGS) sendSync();
-        }));
+        btns.add(new Btn(ix, y, 28, label ? 38 : 28, a.name, a.color, () -> openApp(a)));
     }
 
     private void glyph(GuiGraphics g, Page p, int x, int y, int bg) {
@@ -408,6 +607,36 @@ public class PhoneScreen extends Screen {
             case ADMIN -> {
                 rrect(g, x + 7, y + 5, x + 21, y + 19, 3, w); g.fill(x + 9, y + 19, x + 19, y + 21, w); g.fill(x + 12, y + 21, x + 16, y + 23, w);
                 g.fill(x + 13, y + 9, x + 15, y + 15, argb(bg));
+            }
+            case SETTINGS -> {
+                rrect(g, x + 6, y + 6, x + 22, y + 22, 8, w); rrect(g, x + 11, y + 11, x + 17, y + 17, 3, argb(bg));
+                g.fill(x + 12, y + 4, x + 16, y + 6, w); g.fill(x + 12, y + 22, x + 16, y + 24, w);
+                g.fill(x + 4, y + 12, x + 6, y + 16, w); g.fill(x + 22, y + 12, x + 24, y + 16, w);
+            }
+            case CALC -> {
+                rrect(g, x + 7, y + 5, x + 21, y + 23, 3, w); g.fill(x + 9, y + 7, x + 19, y + 11, 0xFF3a4a66);
+                for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) g.fill(x + 9 + c * 4, y + 13 + r * 3, x + 11 + c * 4, y + 15 + r * 3, 0xFF8a93a8);
+            }
+            case CAMERA -> {
+                rrect(g, x + 5, y + 9, x + 23, y + 22, 3, w); g.fill(x + 10, y + 7, x + 16, y + 9, w);
+                rrect(g, x + 10, y + 11, x + 18, y + 19, 4, 0xFF2b3350); rrect(g, x + 12, y + 13, x + 16, y + 17, 2, 0xFF6fa8ff);
+            }
+            case GALLERY -> {
+                rrect(g, x + 5, y + 6, x + 23, y + 22, 3, w); rrect(g, x + 16, y + 9, x + 20, y + 13, 2, 0xFFFFD34D);
+                g.fill(x + 7, y + 18, x + 13, y + 20, 0xFF3fa66a); g.fill(x + 9, y + 16, x + 12, y + 18, 0xFF3fa66a);
+                g.fill(x + 13, y + 19, x + 21, y + 21, 0xFF2e8a55); g.fill(x + 16, y + 17, x + 19, y + 19, 0xFF2e8a55);
+            }
+            case WEATHER -> {
+                rrect(g, x + 6, y + 5, x + 16, y + 15, 5, 0xFFFFD34D);
+                rrect(g, x + 9, y + 12, x + 24, y + 21, 4, w); rrect(g, x + 6, y + 15, x + 16, y + 22, 3, w);
+            }
+            case STOPWATCH -> {
+                rrect(g, x + 6, y + 8, x + 22, y + 24, 8, w); g.fill(x + 12, y + 4, x + 16, y + 7, w);
+                g.fill(x + 13, y + 11, x + 15, y + 17, 0xFF333333); g.fill(x + 13, y + 16, x + 18, y + 18, 0xFF333333);
+            }
+            case SNAKE -> {
+                g.fill(x + 5, y + 17, x + 17, y + 21, w); g.fill(x + 13, y + 9, x + 17, y + 21, w);
+                g.fill(x + 13, y + 9, x + 23, y + 13, w); g.fill(x + 20, y + 10, x + 22, y + 12, 0xFF222222);
             }
             default -> { }
         }
@@ -792,6 +1021,322 @@ public class PhoneScreen extends Screen {
         }
     }
 
+    // ---------- apps nuevas ----------
+
+    private void drawSettings(GuiGraphics g, int mx, int my) {
+        title(g, "Ajustes");
+        int cx = px + 8, cw = W - 16;
+        text(g, "Fondo de pantalla: " + WALLS[Math.floorMod(PhonePrefs.wall, WALLS.length)].name, cx, top - 0, 0xFF9aa3b5);
+        int tw = 25, gap = 3;
+        for (int i = 0; i < WALLS.length; i++) {
+            int x = cx + (i % 5) * (tw + gap), y = top + 11 + (i / 5) * 27;
+            int idx = i;
+            boolean sel = Math.floorMod(PhonePrefs.wall, WALLS.length) == i;
+            if (sel) rrect(g, x - 1, y - 1, x + tw + 1, y + 25, 5, 0xFFFFFFFF);
+            rrect(g, x, y, x + tw, y + 24, 4, argb(WALLS[i].c1));
+            g.fillGradient(x + 1, y + 4, x + tw - 1, y + 20, argb(WALLS[i].c1), argb(WALLS[i].c2));
+            rrect(g, x, y + 16, x + tw, y + 24, 4, argb(WALLS[i].c2));
+            btns.add(new Btn(x, y, tw, 24, "", 0, () -> { PhonePrefs.wall = idx; PhonePrefs.save(); }));
+        }
+        text(g, "Estilo de menú", cx, top + 68, 0xFF9aa3b5);
+        String[] names = {"Dock", "Completo", "Lista"};
+        int bw = (cw - 6) / 3;
+        for (int i = 0; i < 3; i++) {
+            int idx = i;
+            boolean sel = Math.floorMod(PhonePrefs.menu, 3) == i;
+            btn(g, cx + i * (bw + 3), top + 79, bw, 14, names[i], sel ? 0x2e9e5b : 0x44506e, () -> { PhonePrefs.menu = idx; homePage = 0; PhonePrefs.save(); }, mx, my);
+        }
+        text(g, "Pantalla de bloqueo", cx, top + 98, 0xFF9aa3b5);
+        btn(g, cx, top + 108, cw, 14, PhonePrefs.lock ? "Activada: toca para desactivar" : "Desactivada: toca para activar",
+                PhonePrefs.lock ? 0x2e9e5b : 0x44506e, () -> { PhonePrefs.lock = !PhonePrefs.lock; PhonePrefs.save(); }, mx, my);
+        int half = (cw - 3) / 2;
+        btn(g, cx, top + 142, half, 14, "Guardar PIN", 0x4a90e2, () -> {
+            String v = val("pin");
+            if (v.length() == 4) {
+                PhonePrefs.pin = v; PhonePrefs.lock = true; PhonePrefs.save();
+                clear("pin"); toast = "PIN guardado"; toastOk = true; toastTicks = 60;
+            } else { toast = "El PIN son 4 números"; toastOk = false; toastTicks = 60; }
+        }, mx, my);
+        btn(g, cx + half + 3, top + 142, half, 14, "Quitar PIN", 0x8a3a3a, () -> {
+            PhonePrefs.pin = ""; PhonePrefs.save(); toast = "PIN eliminado"; toastOk = true; toastTicks = 60;
+        }, mx, my);
+        text(g, PhonePrefs.pin.isEmpty() ? "Sin PIN: se abre deslizando" : "PIN activo", cx, top + 160, 0xFF7f8aa3);
+        btn(g, cx, top + 172, cw, 16, "Bloquear ahora", 0x6b4fd6, this::lockNow, mx, my);
+    }
+
+    private static String calcFmt(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return "Error";
+        if (v == Math.rint(v) && Math.abs(v) < 1e12) return String.valueOf((long) v);
+        String t = String.format(Locale.ROOT, "%.6f", v);
+        t = t.replaceAll("0+$", "").replaceAll("\\.$", "");
+        return t;
+    }
+
+    private static double calcApply(double a, char op, double b) {
+        return switch (op) {
+            case '+' -> a + b;
+            case '-' -> a - b;
+            case 'x' -> a * b;
+            case '/' -> b == 0 ? Double.NaN : a / b;
+            default -> b;
+        };
+    }
+
+    private void calcKey(String k) {
+        char c = k.charAt(0);
+        if (calcCur.equals("Error") && c != 'C') return;
+        if (Character.isDigit(c)) {
+            if (calcFresh || calcCur.equals("0")) calcCur = k; else if (calcCur.length() < 12) calcCur += k;
+            calcFresh = false;
+        } else if (c == '.') {
+            if (calcFresh) { calcCur = "0."; calcFresh = false; } else if (!calcCur.contains(".")) calcCur += ".";
+        } else if (c == 'C') {
+            calcCur = "0"; calcAcc = 0; calcOp = 0; calcFresh = false;
+        } else if (c == '<') {
+            calcCur = (!calcFresh && calcCur.length() > 1) ? calcCur.substring(0, calcCur.length() - 1) : "0";
+        } else if (c == '=') {
+            if (calcOp != 0) {
+                calcAcc = calcApply(calcAcc, calcOp, Double.parseDouble(calcCur));
+                calcCur = calcFmt(calcAcc); calcOp = 0; calcFresh = true;
+            }
+        } else {
+            double cur = Double.parseDouble(calcCur);
+            calcAcc = (calcOp != 0 && !calcFresh) ? calcApply(calcAcc, calcOp, cur) : cur;
+            calcOp = c; calcFresh = true; calcCur = calcFmt(calcAcc);
+        }
+    }
+
+    private void drawCalc(GuiGraphics g, int mx, int my) {
+        title(g, "Calculadora");
+        int cx = px + 8, cw = W - 16;
+        rrect(g, cx, top, cx + cw, top + 30, 5, 0xFF1d2230);
+        String disp = calcCur;
+        float sc = disp.length() > 9 ? 1.4f : 2f;
+        g.pose().pushPose();
+        g.pose().translate(cx + cw - 6 - font.width(disp) * sc, top + 15 - 4 * sc, 0);
+        g.pose().scale(sc, sc, 1f);
+        text(g, disp, 0, 0, 0xFFFFFFFF);
+        g.pose().popPose();
+        if (calcOp != 0) text(g, String.valueOf(calcOp), cx + 5, top + 4, 0xFF6fa8ff);
+        String[][] rows = {{"C", "<", "/", "x"}, {"7", "8", "9", "-"}, {"4", "5", "6", "+"}, {"1", "2", "3", "="}, {"0", "0", ".", "="}};
+        int kw = (cw - 9) / 4;
+        for (int r = 0; r < 5; r++) {
+            for (int c = 0; c < 4; c++) {
+                String k = rows[r][c];
+                if (r == 4 && c == 1) continue;
+                if (r == 4 && c == 3) continue;
+                int x = cx + c * (kw + 3), y = top + 36 + r * 24, w = (r == 4 && c == 0) ? kw * 2 + 3 : kw;
+                int col = Character.isDigit(k.charAt(0)) || k.equals(".") ? 0x3a4258 : k.equals("=") ? 0x2e9e5b : (k.equals("C") || k.equals("<")) ? 0x8a3a3a : 0xe08a2b;
+                btn(g, x, y, w, 20, k.equals("/") ? "÷" : k.equals("x") ? "×" : k, col, () -> calcKey(k), mx, my);
+            }
+        }
+    }
+
+    private void drawCamera(GuiGraphics g, int mx, int my) {
+        title(g, "Cámara");
+        int x1 = px + 8, x2 = px + W - 8, y1 = top, y2 = top + 130;
+        rrect(g, x1, y1, x2, y2, 6, 0xFF05060a);
+        int L = 12;
+        for (int[] c : new int[][]{{x1 + 6, y1 + 6, 1, 1}, {x2 - 6, y1 + 6, -1, 1}, {x1 + 6, y2 - 6, 1, -1}, {x2 - 6, y2 - 6, -1, -1}}) {
+            g.fill(Math.min(c[0], c[0] + c[2] * L), c[1], Math.max(c[0], c[0] + c[2] * L), c[1] + 1, 0xFFFFFFFF);
+            g.fill(c[0], Math.min(c[1], c[1] + c[3] * L), c[0] + 1, Math.max(c[1], c[1] + c[3] * L), 0xFFFFFFFF);
+        }
+        text(g, "Apunta y toma la foto", px + (W - font.width("Apunta y toma la foto")) / 2, y1 + 58, 0xFF9aa3b5);
+        int cx = px + W / 2, cy = y2 + 26;
+        boolean hov = mx >= cx - 15 && mx < cx + 15 && my >= cy - 15 && my < cy + 15;
+        rrect(g, cx - 15, cy - 15, cx + 15, cy + 15, 15, 0xFFFFFFFF);
+        rrect(g, cx - 12, cy - 12, cx + 12, cy + 12, 12, hov ? 0xFFd8d8d8 : 0xFFf2f2f2);
+        btns.add(new Btn(cx - 15, cy - 15, 30, 30, "", 0, PhoneCamera::shoot));
+        text(g, "Se guarda en la carpeta screenshots", px + (W - font.width("Se guarda en la carpeta screenshots")) / 2, cy + 22, 0xFF7f8aa3);
+    }
+
+    private void loadShots() {
+        shots = new ArrayList<>();
+        File dir = new File(Minecraft.getInstance().gameDirectory, "screenshots");
+        File[] fs = dir.listFiles((d, n) -> n.toLowerCase().endsWith(".png"));
+        if (fs != null) {
+            Arrays.sort(fs, Comparator.comparingLong(File::lastModified).reversed());
+            for (int i = 0; i < Math.min(40, fs.length); i++) shots.add(fs[i]);
+        }
+        shotIdx = 0;
+        loadShotTex();
+    }
+
+    private void freeShot() {
+        if (shotTex != null) {
+            Minecraft.getInstance().getTextureManager().release(shotRl);
+            shotTex = null;
+        }
+    }
+
+    private void loadShotTex() {
+        freeShot();
+        if (shots.isEmpty()) return;
+        try (FileInputStream in = new FileInputStream(shots.get(shotIdx))) {
+            com.mojang.blaze3d.platform.NativeImage img = com.mojang.blaze3d.platform.NativeImage.read(in);
+            shotW = img.getWidth();
+            shotH = img.getHeight();
+            shotTex = new net.minecraft.client.renderer.texture.DynamicTexture(img);
+            shotRl = new net.minecraft.resources.ResourceLocation("lapobla", "phone_shot");
+            Minecraft.getInstance().getTextureManager().register(shotRl, shotTex);
+        } catch (Exception e) {
+            shotTex = null;
+        }
+    }
+
+    @Override
+    public void removed() {
+        freeShot();
+        super.removed();
+    }
+
+    private void drawGallery(GuiGraphics g, int mx, int my) {
+        title(g, "Galería");
+        int cx = px + 8, cw = W - 16;
+        if (shots.isEmpty()) {
+            text(g, "Aún no hay fotos.", cx, top + 6, 0xFFD0D4DE);
+            text(g, "Usa la Cámara o F2.", cx, top + 18, 0xFF9aa3b5);
+        } else {
+            int bh = 100;
+            rrect(g, cx, top, cx + cw, top + bh, 5, 0xFF05060a);
+            if (shotTex != null && shotW > 0) {
+                float s = Math.min((cw - 4f) / shotW, (bh - 4f) / shotH);
+                int dw = (int) (shotW * s), dh = (int) (shotH * s);
+                g.blit(shotRl, cx + (cw - dw) / 2, top + (bh - dh) / 2, dw, dh, 0f, 0f, shotW, shotH, shotW, shotH);
+            }
+            text(g, (shotIdx + 1) + " / " + shots.size(), cx, top + bh + 4, 0xFF9aa3b5);
+            String nm = fit(shots.get(shotIdx).getName(), cw - 40);
+            text(g, nm, cx, top + bh + 14, 0xFF7f8aa3);
+            int half = (cw - 3) / 2;
+            btn(g, cx, top + bh + 28, half, 16, "< Anterior", 0x44506e, () -> { shotIdx = (shotIdx + shots.size() - 1) % shots.size(); loadShotTex(); }, mx, my);
+            btn(g, cx + half + 3, top + bh + 28, half, 16, "Siguiente >", 0x44506e, () -> { shotIdx = (shotIdx + 1) % shots.size(); loadShotTex(); }, mx, my);
+        }
+        btn(g, cx, top + 160, cw, 16, "Abrir carpeta de fotos", 0xa855f7, () -> Util.getPlatform().openFile(new File(Minecraft.getInstance().gameDirectory, "screenshots")), mx, my);
+    }
+
+    private void drawWeather(GuiGraphics g) {
+        title(g, "Clima");
+        var mc = Minecraft.getInstance();
+        var lv = mc.level;
+        var pl = mc.player;
+        if (lv == null || pl == null) return;
+        int cx = px + 8;
+        long dt = lv.getDayTime() % 24000;
+        boolean day = dt < 12500 || dt > 23500;
+        String cond = lv.isThundering() ? "Tormenta" : lv.isRaining() ? "Lluvia" : "Despejado";
+        int ix = px + W / 2 - 22, iy = top + 6;
+        if (!lv.isRaining() && !lv.isThundering()) {
+            if (day) rrect(g, ix + 4, iy, ix + 40, iy + 36, 18, 0xFFFFD34D);
+            else { rrect(g, ix + 4, iy, ix + 40, iy + 36, 18, 0xFFE8EAF2); rrect(g, ix + 14, iy - 2, ix + 46, iy + 30, 16, 0xFF12141a); }
+        } else {
+            rrect(g, ix, iy + 4, ix + 44, iy + 28, 11, lv.isThundering() ? 0xFF7d8496 : 0xFFB8BECC);
+            rrect(g, ix + 6, iy, ix + 30, iy + 20, 10, lv.isThundering() ? 0xFF7d8496 : 0xFFB8BECC);
+            for (int i = 0; i < 4; i++) g.fill(ix + 8 + i * 9, iy + 32 + (tickCount + i * 3) % 8, ix + 10 + i * 9, iy + 37 + (tickCount + i * 3) % 8, 0xFF6fa8ff);
+        }
+        String c = cond;
+        g.pose().pushPose();
+        g.pose().translate(px + W / 2f - font.width(c) * 1.6f, top + 52, 0);
+        g.pose().scale(3.2f, 3.2f, 1f);
+        g.pose().popPose();
+        text(g, c, px + (W - font.width(c)) / 2, top + 50, 0xFFFFFFFF);
+        var h = lv.getBiome(pl.blockPosition());
+        String biome = h.unwrapKey().map(k -> k.location().getPath()).orElse("desconocido").replace('_', ' ');
+        int t = Math.round(h.value().getBaseTemperature() * 25f);
+        text(g, "Bioma: " + fit(biome, W - 60), cx, top + 72, 0xFFD0D4DE);
+        text(g, "Temperatura aprox.: " + t + " °C", cx, top + 84, 0xFFD0D4DE);
+        text(g, "Momento: " + (day ? "día" : "noche"), cx, top + 96, 0xFFD0D4DE);
+        text(g, String.format("Posición: %d, %d, %d", pl.blockPosition().getX(), pl.blockPosition().getY(), pl.blockPosition().getZ()), cx, top + 108, 0xFF9aa3b5);
+    }
+
+    private long swElapsed() {
+        return swAcc + (swRun ? (System.nanoTime() - swStart) / 1_000_000L : 0);
+    }
+
+    private static String swFmt(long ms) {
+        return String.format(Locale.ROOT, "%02d:%02d.%02d", ms / 60000, (ms / 1000) % 60, (ms / 10) % 100);
+    }
+
+    private void drawStopwatch(GuiGraphics g, int mx, int my) {
+        title(g, "Cronómetro");
+        int cx = px + 8, cw = W - 16;
+        String t = swFmt(swElapsed());
+        float sc = 2.3f;
+        g.pose().pushPose();
+        g.pose().translate(px + W / 2f - font.width(t) * sc / 2f, top + 6, 0);
+        g.pose().scale(sc, sc, 1f);
+        text(g, t, 0, 0, 0xFFFFFFFF);
+        g.pose().popPose();
+        int third = (cw - 6) / 3;
+        btn(g, cx, top + 34, third, 16, swRun ? "Pausar" : "Iniciar", swRun ? 0xc99a1f : 0x2e9e5b, () -> {
+            if (swRun) { swAcc = swElapsed(); swRun = false; } else { swStart = System.nanoTime(); swRun = true; }
+        }, mx, my);
+        btn(g, cx + third + 3, top + 34, third, 16, "Vuelta", 0x44506e, () -> { if (swRun || swAcc > 0) { laps.add(0, swElapsed()); if (laps.size() > 8) laps.remove(8); } }, mx, my);
+        btn(g, cx + 2 * (third + 3), top + 34, third, 16, "Cero", 0x8a3a3a, () -> { swRun = false; swAcc = 0; laps.clear(); }, mx, my);
+        for (int i = 0; i < laps.size(); i++) {
+            text(g, "Vuelta " + (laps.size() - i) + "   " + swFmt(laps.get(i)), cx + 4, top + 60 + i * 11, 0xFFD0D4DE);
+        }
+    }
+
+    private void snakeFood() {
+        for (int tries = 0; tries < 200; tries++) {
+            fx = rnd.nextInt(SN); fy = rnd.nextInt(SN);
+            boolean ok = true;
+            for (int i = 0; i < slen; i++) if (sx[i] == fx && sy[i] == fy) { ok = false; break; }
+            if (ok) return;
+        }
+    }
+
+    private void snakeReset() {
+        slen = 3;
+        for (int i = 0; i < 3; i++) { sx[i] = 6 - i; sy[i] = 7; }
+        sdir = sndir = 1;
+        score = 0;
+        snakeOver = false;
+        snakeStarted = true;
+        snakeFood();
+    }
+
+    private void snakeStep() {
+        sdir = sndir;
+        int nx = Math.floorMod(sx[0] + (sdir == 1 ? 1 : sdir == 3 ? -1 : 0), SN);
+        int ny = Math.floorMod(sy[0] + (sdir == 2 ? 1 : sdir == 0 ? -1 : 0), SN);
+        for (int i = 0; i < slen - 1; i++) if (sx[i] == nx && sy[i] == ny) { snakeOver = true; return; }
+        boolean eat = nx == fx && ny == fy;
+        if (eat && slen < sx.length - 1) slen++;
+        for (int i = slen - 1; i > 0; i--) { sx[i] = sx[i - 1]; sy[i] = sy[i - 1]; }
+        sx[0] = nx; sy[0] = ny;
+        if (eat) { score++; snakeFood(); }
+    }
+
+    private void snakeDir(int d) {
+        if (!snakeStarted || snakeOver) { snakeReset(); }
+        if ((d + 2) % 4 != sdir) sndir = d;
+    }
+
+    private void drawSnake(GuiGraphics g, int mx, int my) {
+        title(g, "Snake   Puntos: " + score);
+        int bx = px + (W - SN * SC) / 2, by = top + 4;
+        g.fill(bx - 1, by - 1, bx + SN * SC + 1, by + SN * SC + 1, 0xFF3a4258);
+        g.fill(bx, by, bx + SN * SC, by + SN * SC, 0xFF0e1a12);
+        if (snakeStarted) {
+            rrect(g, bx + fx * SC + 1, by + fy * SC + 1, bx + fx * SC + SC - 1, by + fy * SC + SC - 1, 3, 0xFFe0405a);
+            for (int i = slen - 1; i >= 0; i--) {
+                g.fill(bx + sx[i] * SC + 1, by + sy[i] * SC + 1, bx + sx[i] * SC + SC - 1, by + sy[i] * SC + SC - 1, i == 0 ? 0xFF9be27a : 0xFF3fa66a);
+            }
+        }
+        if (!snakeStarted || snakeOver) {
+            String m = snakeOver ? "Perdiste. Toca para reiniciar" : "Toca o usa flechas/WASD";
+            g.fill(bx, by + 52, bx + SN * SC, by + 72, 0xCC000000);
+            text(g, fit(m, SN * SC - 4), px + (W - font.width(fit(m, SN * SC - 4))) / 2, by + 58, 0xFFFFFFFF);
+            btns.add(new Btn(bx, by, SN * SC, SN * SC, "", 0, this::snakeReset));
+        }
+        int cx = px + W / 2, y = by + SN * SC + 6;
+        btn(g, cx - 14, y, 28, 16, "^", 0x44506e, () -> snakeDir(0), mx, my);
+        btn(g, cx - 44, y + 18, 28, 16, "<", 0x44506e, () -> snakeDir(3), mx, my);
+        btn(g, cx - 14, y + 18, 28, 16, "v", 0x44506e, () -> snakeDir(2), mx, my);
+        btn(g, cx + 16, y + 18, 28, 16, ">", 0x44506e, () -> snakeDir(1), mx, my);
+    }
+
     // ---------- listas con scroll ----------
 
     @FunctionalInterface
@@ -816,25 +1361,87 @@ public class PhoneScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
+        if (locked) return true;
+        if (page == Page.HOME && Math.floorMod(PhonePrefs.menu, 3) != 2) {
+            changePage(delta < 0 ? 1 : -1);
+            return true;
+        }
         scroll = Math.max(0, scroll - (int) Math.signum(delta) * (page == Page.NEWS ? 20 : 1));
         return true;
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        pressing = false;
+        pressedBtn = null;
         if (super.mouseClicked(mx, my, button)) return true;
+        // boton lateral: bloquear
+        if (mx >= px + W + 5 && mx < px + W + 10 && my >= py + 58 && my < py + 90) {
+            if (!locked) lockNow();
+            return true;
+        }
+        Btn hit = null;
         for (int i = btns.size() - 1; i >= 0; i--) {
             Btn b = btns.get(i);
             if (mx >= b.x && mx < b.x + b.w && my >= b.y && my < b.y + b.h && my >= py + 14 && my < py + H) {
-                b.run.run();
-                return true;
+                hit = b;
+                break;
             }
         }
-        return false;
+        pressing = true;
+        pressX = mx;
+        pressY = my;
+        if (hit == null) return false;
+        if (page == Page.HOME && !locked) {
+            pressedBtn = hit;
+        } else {
+            pressing = locked;
+            hit.run.run();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (!pressing) return super.mouseReleased(mx, my, button);
+        pressing = false;
+        double dx = mx - pressX, dy = my - pressY;
+        Btn b = pressedBtn;
+        pressedBtn = null;
+        if (locked) {
+            if (dy < -30 && PhonePrefs.pin.isEmpty()) unlock();
+            return true;
+        }
+        if (page == Page.HOME) {
+            if (Math.abs(dx) >= 22 && Math.abs(dx) > Math.abs(dy) && Math.floorMod(PhonePrefs.menu, 3) != 2) {
+                changePage(dx < 0 ? 1 : -1);
+                return true;
+            }
+            if (b != null) b.run.run();
+            return true;
+        }
+        return super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (locked && !PhonePrefs.pin.isEmpty()) {
+            if (key >= 48 && key <= 57) { padKey(String.valueOf(key - 48)); return true; }
+            if (key >= 320 && key <= 329) { padKey(String.valueOf(key - 320)); return true; }
+            if (key == 259) { padKey("<"); return true; }
+        } else if (locked && (key == 257 || key == 335 || key == 265 || key == 32)) {
+            unlock();
+            return true;
+        }
+        if (locked) return super.keyPressed(key, scan, mods);
+        if (page == Page.HOME && Math.floorMod(PhonePrefs.menu, 3) != 2) {
+            if (key == 263) { changePage(-1); return true; }
+            if (key == 262) { changePage(1); return true; }
+        }
+        if (page == Page.SNAKE) {
+            int d = switch (key) { case 265, 87 -> 0; case 262, 68 -> 1; case 264, 83 -> 2; case 263, 65 -> 3; default -> -1; };
+            if (d >= 0) { snakeDir(d); return true; }
+        }
         if (page == Page.CHAT && (key == 257 || key == 335) && boxes.get("text") != null && boxes.get("text").isFocused()) {
             sendChat();
             return true;
