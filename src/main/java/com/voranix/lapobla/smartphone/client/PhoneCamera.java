@@ -27,7 +27,7 @@ public final class PhoneCamera {
         if (--wait == 0) {
             wait = -1;
             Minecraft mc = Minecraft.getInstance();
-            Screenshot.grab(mc.gameDirectory, mc.getMainTarget(), msg -> mc.execute(() -> {
+            Screenshot.grab(mc.gameDirectory, mc.getMainRenderTarget(), msg -> mc.execute(() -> {
                 if (mc.player != null) mc.player.displayClientMessage(msg, false);
             }));
         }
