@@ -264,14 +264,28 @@ def icon(value):
     return im
 
 def bundle(value):
+    """Icono 16x16: pila de billetes en perspectiva con su banda de papel."""
     p = NOTES[value]
-    base, light, dark = p["base"], p["light"], p["dark"]
+    base, light, dark, mid = p["base"], p["light"], p["dark"], p["mid"]
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for i in range(4):
-        y = 9 - i
-        d.rectangle([1, y, 14, y + 4], fill=(base if i % 2 == 0 else light) + (255,), outline=dark + (255,))
-    d.rectangle([6, 5, 9, 13], fill=(236, 226, 196, 255), outline=(150, 136, 96, 255))
+    # cara superior (el billete de arriba) en paralelogramo
+    for r in range(5):
+        d.line([3 + (4 - r), 3 + r, 14 - r, 3 + r], fill=(base if r % 2 == 0 else light) + (255,))
+    d.line([7, 3, 14, 3], fill=dark + (255,))
+    # canto frontal: hojas apiladas
+    for i in range(5):
+        y = 8 + i
+        col = (236, 236, 226) if i % 2 == 0 else tuple(int(c * 0.55 + 120) for c in base)
+        d.line([2, y, 11, y], fill=col + (255,))
+        d.point((1, y), fill=dark + (255,))
+        d.point((12, y), fill=dark + (255,))
+    d.line([1, 13, 12, 13], fill=dark + (255,))
+    # canto lateral
+    for i in range(5):
+        d.line([12 + (1 if i < 4 else 0), 8 + i - 4 if i > 0 else 8, 13, 8 + i - 1], fill=tuple(int(c * 0.6) for c in base) + (255,))
+    # banda de papel
+    d.rectangle([6, 4, 8, 13], fill=(236, 220, 176, 255), outline=(150, 128, 80, 255))
     return im
 
 def coin_world():
@@ -315,27 +329,45 @@ def _wj(path, obj):
         json.dump(obj, f, indent=2, ensure_ascii=False)
 
 def bundle_top(value):
-    p = NOTES[value]
-    base, light, dark = p["base"], p["light"], p["dark"]
-    im = Image.new("RGBA", (16, 16), dark + (255,))
-    d = ImageDraw.Draw(im)
-    d.rectangle([1, 1, 14, 14], fill=base)
-    for x in range(2, 14, 3):
-        d.line([x, 2, x, 13], fill=light)
-    d.rectangle([6, 0, 9, 15], fill=(236, 226, 196, 255), outline=(150, 136, 96, 255))        # banda de papel
-    digits(d, str(value // 1000), 2, 5, dark, 1, light)
-    return im
+    """Cara superior: el billete de arriba, reducido (64x32)."""
+    return note(value).convert("RGBA").resize((64, 32), Image.LANCZOS)
 
 def bundle_side(value):
+    """Canto de una pila de billetes: hojas finas de papel con el tinte del billete."""
     p = NOTES[value]
-    base, light, dark = p["base"], p["light"], p["dark"]
+    base, dark = p["base"], p["dark"]
     im = Image.new("RGBA", (16, 16), dark + (255,))
     d = ImageDraw.Draw(im)
-    for y in range(0, 16, 2):
-        d.rectangle([0, y, 15, y], fill=base)
-        d.rectangle([0, y + 1, 15, y + 1], fill=light)
-    d.rectangle([6, 0, 9, 15], fill=(236, 226, 196, 255), outline=(150, 136, 96, 255))
+    for y in range(16):
+        k = y % 4
+        if k == 0: col = (238, 238, 228)
+        elif k == 1: col = tuple(int(c * 0.45 + 130) for c in base)
+        elif k == 2: col = (226, 226, 214)
+        else: col = tuple(int(c * 0.8) for c in base)
+        d.line([0, y, 15, y], fill=col + (255,))
     return im
+
+def bundle_band(value):
+    p = NOTES[value]
+    im = Image.new("RGBA", (16, 16), (236, 220, 176, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 15, 15], outline=(150, 128, 80, 255))
+    d.line([0, 4, 15, 4], fill=(205, 184, 130, 255)); d.line([0, 11, 15, 11], fill=(205, 184, 130, 255))
+    digits(d, str(value // 1000), 5, 5, p["dark"], 1)
+    return im
+
+def bundle_model(f):
+    def face(tex, uv): return {"uv": uv, "texture": tex}
+    return {
+        "textures": {"top": f"lapobla:block/{f}_top", "side": f"lapobla:block/{f}_side", "band": f"lapobla:block/{f}_band", "particle": f"lapobla:block/{f}_side"},
+        "elements": [
+            {"from": [2, 0, 4], "to": [14, 5, 10], "faces": {
+                "up": face("#top", [0, 0, 16, 8]), "down": face("#side", [0, 0, 16, 8]),
+                "north": face("#side", [0, 0, 16, 5]), "south": face("#side", [0, 0, 16, 5]),
+                "east": face("#side", [0, 0, 8, 5]), "west": face("#side", [0, 0, 8, 5])}},
+            {"from": [6.5, 0, 3.8], "to": [9.5, 5.2, 10.2], "faces": {
+                "up": face("#band", [0, 0, 16, 16]), "down": face("#band", [0, 0, 16, 16]),
+                "north": face("#band", [0, 0, 16, 16]), "south": face("#band", [0, 0, 16, 16])}}]}
 
 def write_mod(root):
     tex = os.path.join(root, "assets", "lapobla", "textures")
@@ -349,7 +381,7 @@ def write_mod(root):
         sheet.save(f"{tex}/block/{n}.png")
         icon(v).save(f"{tex}/item/{n}.png")
         bundle(v).save(f"{tex}/item/{f}.png")
-        bundle_top(v).save(f"{tex}/block/{f}_top.png"); bundle_side(v).save(f"{tex}/block/{f}_side.png")
+        bundle_top(v).save(f"{tex}/block/{f}_top.png"); bundle_side(v).save(f"{tex}/block/{f}_side.png"); bundle_band(v).save(f"{tex}/block/{f}_band.png")
         # modelos de bloque
         _wj(f"{mod}/block/{n}.json", {
             "textures": {"note": f"lapobla:block/{n}", "particle": f"lapobla:block/{n}"},
@@ -357,12 +389,7 @@ def write_mod(root):
                 "up": {"uv": [0, 0, 16, 8], "texture": "#note"},
                 "north": {"uv": [0, 0, 16, 1], "texture": "#note"}, "south": {"uv": [0, 0, 16, 1], "texture": "#note"},
                 "east": {"uv": [0, 0, 8, 1], "texture": "#note"}, "west": {"uv": [0, 0, 8, 1], "texture": "#note"}}}]})
-        _wj(f"{mod}/block/{f}.json", {
-            "textures": {"top": f"lapobla:block/{f}_top", "side": f"lapobla:block/{f}_side", "particle": f"lapobla:block/{f}_side"},
-            "elements": [{"from": [3, 0, 4], "to": [13, 4, 12], "faces": {
-                "up": {"uv": [0, 0, 16, 16], "texture": "#top"}, "down": {"uv": [0, 0, 16, 16], "texture": "#top"},
-                "north": {"uv": [0, 0, 16, 4], "texture": "#side"}, "south": {"uv": [0, 0, 16, 4], "texture": "#side"},
-                "east": {"uv": [0, 0, 16, 4], "texture": "#side"}, "west": {"uv": [0, 0, 16, 4], "texture": "#side"}}}]})
+        _wj(f"{mod}/block/{f}.json", bundle_model(f))
         _wj(f"{mod}/item/{n}.json", {
             "textures": {"note": f"lapobla:block/{n}", "particle": f"lapobla:block/{n}"},
             "elements": [{"from": [0, 4, 7.5], "to": [16, 12, 8.5], "faces": {

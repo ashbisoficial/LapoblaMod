@@ -2,19 +2,88 @@
   "textures": {
     "top": "lapobla:block/fajo_2000_top",
     "side": "lapobla:block/fajo_2000_side",
+    "band": "lapobla:block/fajo_2000_band",
     "particle": "lapobla:block/fajo_2000_side"
   },
   "elements": [
     {
       "from": [
-        3,
+        2,
         0,
         4
       ],
       "to": [
-        13,
-        4,
-        12
+        14,
+        5,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "texture": "#side"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            5
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            8,
+            5
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            5
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0,
+        3.8
+      ],
+      "to": [
+        9.5,
+        5.2,
+        10.2
       ],
       "faces": {
         "up": {
@@ -24,7 +93,7 @@
             16,
             16
           ],
-          "texture": "#top"
+          "texture": "#band"
         },
         "down": {
           "uv": [
@@ -33,43 +102,25 @@
             16,
             16
           ],
-          "texture": "#top"
+          "texture": "#band"
         },
         "north": {
           "uv": [
             0,
             0,
             16,
-            4
+            16
           ],
-          "texture": "#side"
+          "texture": "#band"
         },
         "south": {
           "uv": [
             0,
             0,
             16,
-            4
+            16
           ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            4
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            4
-          ],
-          "texture": "#side"
+          "texture": "#band"
         }
       }
     }

@@ -162,7 +162,9 @@ public class PhoneScreen extends Screen {
             default -> { W = 156; hm = 268; }
         }
         W = Math.min(W, Math.max(100, (model == PhoneModel.DUO ? (width - 50) / 2 : width - 28)));
-        H = Math.min(hm, height - 8);
+        PhoneCase pc0 = curCase();
+        int extra = pc0.ears() ? 34 : 0;     // espacio para orejitas arriba y colgante abajo
+        H = Math.min(hm, height - 8 - 2 * extra);
         if (model == PhoneModel.DUO) {
             px0 = (width - (2 * W + 14)) / 2;
             px = px0 + W + 14;
@@ -171,7 +173,7 @@ public class PhoneScreen extends Screen {
         }
         py = (height - H) / 2;
         float tw = model == PhoneModel.DUO ? 2 * W + 14 : W;
-        zoom = Math.max(1f, Math.min(1.9f, Math.min((height - 20f) / (H + 26f), (width - 20f) / (tw + 26f))));
+        zoom = Math.max(1f, Math.min(1.9f, Math.min((height - 20f) / (H + 26f + 2 * extra), (width - 20f) / (tw + 26f))));
         top = py + 34;
         bottom = py + H - 26;
         rebuild();
