@@ -133,7 +133,11 @@ public final class PhoneServer {
     private static boolean gate(ServerPlayer p, PhoneData d, String action, CompoundTag a) {
         ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
         if (action.equals("close")) { UNLOCKED.remove(p.getUUID()); return false; }
-        if (!PhoneItem.hasLock(ph)) return true;
+        if (!PhoneItem.hasLock(ph)) {
+            if (action.equals("lock_set")) return true;
+            PhoneNet.sendState(p, lockedState(ph));   // sin PIN: obligatorio crearlo antes de usar el telefono
+            return false;
+        }
         String id = PhoneItem.phoneId(ph);
         if (action.equals("relock")) { UNLOCKED.remove(p.getUUID()); PhoneNet.sendState(p, lockedState(ph)); return false; }
         if (id.equals(UNLOCKED.get(p.getUUID()))) return true;
@@ -236,10 +240,8 @@ public final class PhoneServer {
                     }
                 }
                 case "lock_clear" -> {
-                    ItemStack ph = p.getItemInHand(PhoneItem.holding(p));
-                    if (ph.hasTag()) { ph.getTag().remove(PhoneItem.LOCK_TYPE); ph.getTag().remove(PhoneItem.LOCK_CODE); ph.getTag().remove(PhoneItem.LOCK_LEN); }
-                    UNLOCKED.remove(p.getUUID());
-                    toast = "Bloqueo quitado.";
+                    toast = "El PIN es obligatorio.";
+                    ok = false;
                 }
                 case "deposit" -> {
                     var r = BankOps.deposit(p, a.getLong("amount") <= 0 ? -1 : a.getLong("amount"));
