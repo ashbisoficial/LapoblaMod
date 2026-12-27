@@ -985,6 +985,7 @@ public class PhoneScreen extends Screen {
 
     private void openApp(App a) {
         if (a.page == Page.MSGS || a.page == Page.CHAT) peer = "";
+        if (a.page == Page.CAMERA) { PhoneCamera.enter(); return; }
         if (a.page == Page.GALLERY) loadShots();
         go(a.page);
         if (a.page == Page.MSGS) sendSync();

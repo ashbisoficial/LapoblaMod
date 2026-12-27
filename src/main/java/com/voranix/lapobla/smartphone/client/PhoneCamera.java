@@ -3,6 +3,7 @@ package com.voranix.lapobla.smartphone.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.voranix.lapobla.LaPobla;
 import net.minecraft.Util;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
@@ -37,6 +38,12 @@ public final class PhoneCamera {
     /** Hay una videollamada con video en curso: se mandan cuadros de lo que ves. */
     public static boolean callLive;
 
+    /** true = camara delantera (selfie), false = trasera. */
+    public static boolean front;
+    /** true = foto vertical, false = horizontal. */
+    public static boolean portrait;
+    private static CameraType prevCam = CameraType.FIRST_PERSON;
+
     private static boolean shotPending;
     private static int flash;
     private static long lastFrame;
@@ -49,13 +56,17 @@ public final class PhoneCamera {
         Minecraft mc = Minecraft.getInstance();
         active = true;
         zoom = 1.0;
+        front = false;
+        prevCam = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
         mc.setScreen(null);
-        if (mc.player != null) mc.player.displayClientMessage(Component.literal("Cámara: rueda = zoom · clic izquierdo = foto · clic derecho = salir"), true);
     }
 
     public static void exit() {
+        if (active) Minecraft.getInstance().options.setCameraType(prevCam);
         active = false;
         zoom = 1.0;
+        front = false;
     }
 
     /** Se mantiene por compatibilidad con atajos antiguos. */
@@ -69,6 +80,34 @@ public final class PhoneCamera {
         if (flash > 0) flash--;
         Minecraft mc = Minecraft.getInstance();
         if (active && (mc.player == null || mc.level == null || !mc.player.isAlive())) exit();
+    }
+
+    @SubscribeEvent
+    public static void key(InputEvent.Key e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!active || mc.screen != null || e.getAction() != 1) return;
+        if (e.getKey() == 67) {            // C: camara delantera / trasera
+            front = !front;
+            mc.options.setCameraType(front ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
+        } else if (e.getKey() == 86) {     // V: girar el telefono (vertical / horizontal)
+            portrait = !portrait;
+        }
+    }
+
+    /** Marco de la foto en coordenadas de pantalla: {x1, y1, x2, y2}. */
+    private static int[] frameRect(int w, int h) {
+        int m = Math.max(10, Math.min(w, h) / 12);
+        if (!portrait) return new int[]{m, m, w - m, h - m};
+        int fh = h - 2 * m, fw = Math.min(w - 2 * m, fh * 9 / 16);
+        return new int[]{(w - fw) / 2, m, (w + fw) / 2, m + fh};
+    }
+
+    private static NativeImage crop(NativeImage src, int sw, int sh) {
+        int[] r = frameRect(sw, sh);
+        int cw = r[2] - r[0], ch = r[3] - r[1];
+        NativeImage out = new NativeImage(cw, ch, false);
+        for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) out.setPixelRGBA(x, y, src.getPixelRGBA(r[0] + x, r[1] + y));
+        return out;
     }
 
     @SubscribeEvent
@@ -133,7 +172,20 @@ public final class PhoneCamera {
                     File dir = new File(mc.gameDirectory, "screenshots");
                     dir.mkdirs();
                     String name = "lapobla_" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".png";
-                    fimg.writeToFile(new File(dir, name));
+                    NativeImage out = fimg;
+                    if (portrait || true) {
+                        double k = (double) fimg.getWidth() / mc.getWindow().getGuiScaledWidth();
+                        int gw = mc.getWindow().getGuiScaledWidth(), gh = mc.getWindow().getGuiScaledHeight();
+                        int[] r = frameRect(gw, gh);
+                        int x1 = (int) (r[0] * k), y1 = (int) (r[1] * k);
+                        int cw = Math.min(fimg.getWidth() - x1, (int) ((r[2] - r[0]) * k)), ch = Math.min(fimg.getHeight() - y1, (int) ((r[3] - r[1]) * k));
+                        if (cw > 8 && ch > 8) {
+                            out = new NativeImage(cw, ch, false);
+                            for (int yy = 0; yy < ch; yy++) for (int xx = 0; xx < cw; xx++) out.setPixelRGBA(xx, yy, fimg.getPixelRGBA(x1 + xx, y1 + yy));
+                        }
+                    }
+                    out.writeToFile(new File(dir, name));
+                    if (out != fimg) out.close();
                     mc.execute(() -> {
                         lastName = name;
                         if (mc.player != null) {
@@ -174,8 +226,13 @@ public final class PhoneCamera {
     }
 
     private static void drawViewfinder(GuiGraphics g, Minecraft mc, int w, int h) {
-        int m = Math.max(10, Math.min(w, h) / 12), L = 14, c = 0xFFFFFFFF;
-        int x1 = m, y1 = m, x2 = w - m, y2 = h - m;
+        int L = 14, c = 0xFFFFFFFF;
+        int[] fr = frameRect(w, h);
+        int x1 = fr[0], y1 = fr[1], x2 = fr[2], y2 = fr[3];
+        if (portrait) {
+            g.fill(0, 0, x1, h, 0xAA000000);
+            g.fill(x2, 0, w, h, 0xAA000000);
+        }
         for (int[] k : new int[][]{{x1, y1, 1, 1}, {x2, y1, -1, 1}, {x1, y2, 1, -1}, {x2, y2, -1, -1}}) {
             g.fill(Math.min(k[0], k[0] + k[2] * L), k[1] - (k[3] < 0 ? 1 : 0), Math.max(k[0], k[0] + k[2] * L), k[1] + (k[3] > 0 ? 1 : 0), c);
             g.fill(k[0] - (k[2] < 0 ? 1 : 0), Math.min(k[1], k[1] + k[3] * L), k[0] + (k[2] > 0 ? 1 : 0), Math.max(k[1], k[1] + k[3] * L), c);
@@ -196,7 +253,14 @@ public final class PhoneCamera {
         g.fill(bx, by, bx + 2, by + bh, 0x66FFFFFF);
         int ky = by + bh - (int) ((zoom - 1.0) / 4.0 * bh);
         g.fill(bx - 3, ky - 1, bx + 5, ky + 2, 0xFFFFFFFF);
-        String hint = "Rueda: zoom   Clic izquierdo: foto   Clic derecho: salir";
+        String[] btn = {"[C] Cámara " + (front ? "delantera" : "trasera"), "[V] Girar: " + (portrait ? "vertical" : "horizontal")};
+        for (int i = 0; i < 2; i++) {
+            int bw = mc.font.width(btn[i]) + 10, by = y1 + 24 + i * 18;
+            g.fill(x1 + 6, by, x1 + 6 + bw, by + 14, 0xAA000000);
+            g.fill(x1 + 6, by, x1 + 8, by + 14, 0xFF2b7de0);
+            g.drawString(mc.font, btn[i], x1 + 12, by + 3, 0xFFFFFFFF, false);
+        }
+        String hint = "Rueda: zoom   Clic izq.: foto   Clic der.: salir";
         g.fill(cx - mc.font.width(hint) / 2 - 4, y2 - 16, cx + mc.font.width(hint) / 2 + 4, y2 - 3, 0x99000000);
         g.drawCenteredString(mc.font, hint, cx, y2 - 13, 0xFFE8ECF5);
         if ((System.currentTimeMillis() / 600) % 2 == 0) g.fill(x1 + 6, y1 + 6, x1 + 12, y1 + 12, 0xFFE14646);
