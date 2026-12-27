@@ -24,7 +24,7 @@ public class AtmScreen extends Screen {
     private float zoom = 1f;
     private String local = "";       // pantalla local: "" = la del servidor, "dep", "ret", "chpin"
     private String entry = "", first = "";
-    private boolean notes;
+    private boolean notes = true;
     private String toast = "";
     private boolean toastOk;
     private int toastTicks, tickN;

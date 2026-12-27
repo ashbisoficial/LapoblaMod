@@ -1,0 +1,11 @@
+{
+  "item.voranixmod.coin_estano": "Moneda de Estaño",
+  "item.voranixmod.coin_silver": "Moneda de Plata",
+  "item.voranixmod.coin_gold": "Moneda de Oro",
+  "item.voranixmod.coin_mithril": "Moneda de Mithril",
+  "item.voranixmod.coin_oricalco": "Moneda de Oricalco",
+  "item.voranixmod.coin_ajna": "Moneda de Ajna",
+  "itemGroup.voranixcoins": "Monedas Voranix",
+  "effect.voranixmod.grow": "Agrandar",
+  "effect.voranixmod.shrink": "Encoger"
+}

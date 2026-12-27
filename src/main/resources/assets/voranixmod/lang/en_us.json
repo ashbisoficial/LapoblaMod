@@ -1,0 +1,11 @@
+{
+  "item.voranixmod.coin_estano": "Tin Coin",
+  "item.voranixmod.coin_silver": "Silver Coin",
+  "item.voranixmod.coin_gold": "Gold Coin",
+  "item.voranixmod.coin_mithril": "Mithril Coin",
+  "item.voranixmod.coin_oricalco": "Orichalcum Coin",
+  "item.voranixmod.coin_ajna": "Ajna Coin",
+  "itemGroup.voranixcoins": "Voranix Coins",
+  "effect.voranixmod.grow": "Grow",
+  "effect.voranixmod.shrink": "Shrink"
+}
