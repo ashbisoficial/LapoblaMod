@@ -42,6 +42,10 @@ public final class ClientPhone {
     }
 
     public static void receive(CompoundTag tag) {
+        if (tag.getBoolean("_atm")) {
+            if (Minecraft.getInstance().screen instanceof com.voranix.lapobla.atm.client.AtmScreen as) as.onState(tag);
+            return;
+        }
         state = tag;
         if (Minecraft.getInstance().screen instanceof PhoneScreen ps) ps.onState();
     }

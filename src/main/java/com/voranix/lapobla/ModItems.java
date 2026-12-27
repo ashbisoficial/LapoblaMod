@@ -20,6 +20,8 @@ public final class ModItems {
     public static final RegistryObject<Item> WALLET = ITEMS.register("billetera",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> CARD = ITEMS.register("tarjeta",
+            () -> new com.voranix.lapobla.atm.CardItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> CASE = ITEMS.register("carcasa",
             () -> new com.voranix.lapobla.smartphone.CaseItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> PHONE = ITEMS.register("telefono",

@@ -107,5 +107,6 @@
   "block.lapobla.banca": "Banca de Plaza",
   "itemGroup.lapobla_ciudad": "La Pobla - Ciudad",
   "item.lapobla.telefono": "Teléfono",
-  "item.lapobla.carcasa": "Carcasa"
+  "item.lapobla.carcasa": "Carcasa",
+  "item.lapobla.tarjeta": "Tarjeta bancaria"
 }

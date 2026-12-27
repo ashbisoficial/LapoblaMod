@@ -157,11 +157,10 @@ public class AtmBlock extends HorizontalDirectionalBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+        if (level.isClientSide) {
             BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-            player.openMenu(new SimpleMenuProvider(
-                    (id, inventory, p) -> new AtmMenu(id, inventory, serverLevel, lower),
-                    Component.translatable("block.lapobla.atm")));
+            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.voranix.lapobla.atm.client.AtmScreen.open(lower));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

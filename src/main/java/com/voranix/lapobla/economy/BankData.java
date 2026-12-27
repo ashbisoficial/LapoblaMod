@@ -21,6 +21,7 @@ public class BankData extends SavedData {
     public static final long MAX_BALANCE = 1_000_000_000_000L;
 
     private final Map<UUID, Long> balances = new HashMap<>();
+    private final Map<UUID, String> pins = new HashMap<>();
 
     public static BankData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(BankData::load, BankData::new, NAME);
@@ -37,6 +38,11 @@ public class BankData extends SavedData {
                 // cuenta con UUID corrupto: se omite
             }
         }
+        ListTag pl = tag.getList("pins", Tag.TAG_COMPOUND);
+        for (int i = 0; i < pl.size(); i++) {
+            try { data.pins.put(UUID.fromString(pl.getCompound(i).getString("id")), pl.getCompound(i).getString("h")); }
+            catch (IllegalArgumentException ignored) { }
+        }
         return data;
     }
 
@@ -50,8 +56,33 @@ public class BankData extends SavedData {
             list.add(entry);
         }
         tag.put("accounts", list);
+        ListTag pl = new ListTag();
+        for (Map.Entry<UUID, String> e : pins.entrySet()) {
+            CompoundTag c = new CompoundTag();
+            c.putString("id", e.getKey().toString());
+            c.putString("h", e.getValue());
+            pl.add(c);
+        }
+        tag.put("pins", pl);
         return tag;
     }
+
+    private static String hashPin(UUID id, String pin) {
+        try {
+            byte[] b = java.security.MessageDigest.getInstance("SHA-256").digest(("atm|" + id + "|" + pin).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte x : b) sb.append(String.format("%02x", x));
+            return sb.toString();
+        } catch (Exception e) {
+            return id + pin;
+        }
+    }
+
+    public boolean hasPin(UUID id) { return pins.containsKey(id); }
+
+    public void setPin(UUID id, String pin) { pins.put(id, hashPin(id, pin)); setDirty(); }
+
+    public boolean checkPin(UUID id, String pin) { return hashPin(id, pin).equals(pins.get(id)); }
 
     public long balance(UUID id) {
         return balances.getOrDefault(id, 0L);

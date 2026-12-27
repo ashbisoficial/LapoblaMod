@@ -188,6 +188,7 @@ public final class PhoneServer {
     }
 
     public static void handle(ServerPlayer p, String action, CompoundTag a) {
+        if (action.startsWith("atm_")) { com.voranix.lapobla.atm.AtmServer.handle(p, action, a); return; }
         PhoneData d = PhoneData.get(p.server);
         d.names.put(p.getUUID(), p.getGameProfile().getName());
         if (!gate(p, d, action, a)) return;
