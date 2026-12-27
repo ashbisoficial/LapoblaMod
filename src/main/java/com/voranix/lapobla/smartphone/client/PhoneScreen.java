@@ -385,16 +385,48 @@ public class PhoneScreen extends Screen {
         g.pose().translate(-width / 2f, -height / 2f, 0);
         float ap = animP();
         boolean anim = ap < 1f;
-        if (anim) {
+        if (!anim) {
+            drawBody(g, mx, my);
+        } else {
+            boolean duo0 = model == PhoneModel.DUO;
+            boolean vert = model == PhoneModel.FLIP;
+            float sw = (float) Math.sin(ap * Math.PI / 2);          // 0 = cerrado, 1 = abierto (angulo de la bisagra)
+            float E = vert ? H / 2f + 8 : (duo0 ? (2 * W + 14) / 2f + 8 : W / 2f + 8);
+            float hinge = vert ? py + H / 2f : (duo0 ? px0 + W + 7 : px + W / 2f);
+            float shift = (1f - sw) * E / 2f * (vert ? -1f : 1f);
+            // mitad fija
             g.pose().pushPose();
-            if (model == PhoneModel.FLIP) {
-                float cy = py + H + 6;
-                g.pose().translate(0, cy, 0); g.pose().scale(1f, 0.5f + 0.5f * ap, 1f); g.pose().translate(0, -cy, 0);
+            if (vert) g.pose().translate(0, shift, 0); else g.pose().translate(shift, 0, 0);
+            if (vert) scis(g, 0, (int) hinge, width, height); else scis(g, 0, 0, (int) hinge, height);
+            if (vert) { g.pose().translate(0, 0, 0); }
+            drawBody(g, mx, my);
+            g.disableScissor();
+            g.pose().popPose();
+            // mitad que gira: se angosta (se pliega) alrededor de la bisagra y queda en perspectiva
+            g.pose().pushPose();
+            if (vert) g.pose().translate(0, shift, 0); else g.pose().translate(shift, 0, 0);
+            float persp = 0.88f + 0.12f * sw;
+            if (vert) {
+                g.pose().translate(width / 2f, hinge, 0); g.pose().scale(persp, sw, 1f); g.pose().translate(-width / 2f, -hinge, 0);
+                scis(g, 0, 0, width, (int) hinge);
             } else {
-                float cx = width / 2f;
-                g.pose().translate(cx, 0, 0); g.pose().scale(0.5f + 0.5f * ap, 1f, 1f); g.pose().translate(-cx, 0, 0);
+                float cy = py + H / 2f;
+                g.pose().translate(hinge, cy, 0); g.pose().scale(sw, persp, 1f); g.pose().translate(-hinge, -cy, 0);
+                scis(g, (int) hinge, 0, width, height);
             }
+            drawBody(g, mx, my);
+            int sh = (int) ((1f - sw) * 170) << 24;
+            if (vert) g.fill(0, 0, width, (int) hinge, sh); else g.fill((int) hinge, 0, width, height, sh);
+            g.disableScissor();
+            g.pose().popPose();
+            btns.clear();
         }
+        drawFocus(g);
+        super.render(g, mx, my, pt);
+        g.pose().popPose();
+    }
+
+    private void drawBody(GuiGraphics g, int mx, int my) {
         clipTop = Integer.MIN_VALUE;
         clipBottom = Integer.MAX_VALUE;
         PhoneCase pc = curCase();
@@ -426,16 +458,6 @@ public class PhoneScreen extends Screen {
             if (model == PhoneModel.FLIP) { g.fill(px + 2, py + H / 2, px + W - 2, py + H / 2 + 1, 0x66000000); g.fill(px + 2, py + H / 2 + 1, px + W - 2, py + H / 2 + 2, 0x22FFFFFF); }
             if (model == PhoneModel.FOLD) { g.fill(px + W / 2, py + 14, px + W / 2 + 1, py + H - 14, 0x44000000); g.fill(px + W / 2 + 1, py + 14, px + W / 2 + 2, py + H - 14, 0x18FFFFFF); }
         }
-        if (anim) {
-            int sh = (int) ((1f - ap) * 150) << 24;
-            if (model == PhoneModel.FLIP) g.fill(L - 8, py - 8, px + W + 8, py + H / 2, sh);
-            else if (model == PhoneModel.FOLD) g.fill(px + W / 2, py - 8, px + W + 8, py + H + 8, sh);
-            g.pose().popPose();
-            btns.clear();
-        }
-        drawFocus(g);
-        super.render(g, mx, my, pt);
-        g.pose().popPose();
     }
 
     private void drawFocus(GuiGraphics g) {
