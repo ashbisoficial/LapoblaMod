@@ -51,6 +51,102 @@
     "lapobla:case": 7
    },
    "model": "lapobla:item/carcasa_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8
+   },
+   "model": "lapobla:item/carcasa_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9
+   },
+   "model": "lapobla:item/carcasa_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10
+   },
+   "model": "lapobla:item/carcasa_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11
+   },
+   "model": "lapobla:item/carcasa_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12
+   },
+   "model": "lapobla:item/carcasa_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13
+   },
+   "model": "lapobla:item/carcasa_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14
+   },
+   "model": "lapobla:item/carcasa_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15
+   },
+   "model": "lapobla:item/carcasa_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16
+   },
+   "model": "lapobla:item/carcasa_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17
+   },
+   "model": "lapobla:item/carcasa_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18
+   },
+   "model": "lapobla:item/carcasa_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19
+   },
+   "model": "lapobla:item/carcasa_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20
+   },
+   "model": "lapobla:item/carcasa_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21
+   },
+   "model": "lapobla:item/carcasa_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22
+   },
+   "model": "lapobla:item/carcasa_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23
+   },
+   "model": "lapobla:item/carcasa_blanca_brillos"
   }
  ]
 }

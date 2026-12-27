@@ -10,10 +10,16 @@ CASES = [("clasica", 0x1c1c22, 0x3a3a44, "Clásica negra", "Classic black"), ("r
 
 def rgb(v): return ((v >> 16) & 255, (v >> 8) & 255, v & 255, 255)
 
+BASE = list(CASES)
+CASES = []
+for suf, fin in (("", 0), ("_orejas", 1), ("_brillos", 2)):
+    for (cid, body, acc, es, en) in BASE:
+        CASES.append((cid + suf, body, acc, es + ("", " con orejitas", " con brillos")[fin], en, fin))
+
 models = os.path.join(ROOT, "models", "item")
 tex = os.path.join(ROOT, "textures", "item")
 overrides = []
-for i, (cid, body, acc, es, en) in enumerate(CASES):
+for i, (cid, body, acc, es, en, fin) in enumerate(CASES):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     b, a = rgb(body), rgb(acc)
     dark = tuple(max(0, c - 40) for c in b[:3]) + (255,)
@@ -28,6 +34,14 @@ for i, (cid, body, acc, es, en) in enumerate(CASES):
     for (x, y) in ((6, 3), (7, 3), (6, 4), (7, 4)): im.putpixel((x, y), (20, 22, 30, 255))
     im.putpixel((6, 3), (110, 140, 220, 255))
     for x in range(6, 10): im.putpixel((x, 13), a)
+    if fin == 1:   # orejitas arriba + colgante abajo
+        inner = tuple(min(255, c + 70) for c in b[:3]) + (255,)
+        for (x, y) in ((4, 0), (5, 0), (4, 1), (10, 0), (11, 0), (11, 1)): im.putpixel((x, y), dark)
+        for (x, y) in ((5, 1), (10, 1)): im.putpixel((x, y), inner)
+        im.putpixel((11, 15), (255, 255, 255, 255)); im.putpixel((12, 14), a)
+    if fin == 2:   # destellos
+        for (x, y) in ((6, 6), (9, 4), (7, 10), (10, 9), (5, 12)): im.putpixel((x, y), (255, 255, 255, 255))
+        for (x, y) in ((6, 5), (6, 7), (5, 6), (7, 6), (9, 3), (9, 5)): im.putpixel((x, y), (255, 244, 190, 255))
     im.save(os.path.join(tex, f"phone_case_{cid}.png"))
     json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"lapobla:item/phone_case_{cid}"}},
               open(os.path.join(models, f"carcasa_{cid}.json"), "w"), indent=1)

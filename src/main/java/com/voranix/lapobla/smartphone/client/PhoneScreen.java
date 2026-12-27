@@ -374,12 +374,15 @@ public class PhoneScreen extends Screen {
         PhoneCase pc = curCase();
         boolean duo = model == PhoneModel.DUO;
         int L = duo ? px0 : px;
+        if (pc.ears()) drawEars(g, pc, L);
         // cuerpo del telefono: marco redondeado (hueco para que se vea el mundo a traves de la pantalla), botones laterales
         band(g, L - 6, py - 6, px + W + 6, py + H + 6, 18, L - 5, py - 5, px + W + 5, py + H + 5, 17, argb(pc.accent));
         band(g, L - 5, py - 5, px + W + 5, py + H + 5, 17, L, py, px + W, py + H, 13, argb(pc.body));
         g.fill(L - 8, py + 50, L - 6, py + 64, argb(pc.accent));
         g.fill(L - 8, py + 70, L - 6, py + 84, argb(pc.accent));
         g.fill(px + W + 6, py + 62, px + W + 8, py + 86, argb(pc.accent));
+        if (pc.ears()) drawCharm(g, pc, L);
+        if (pc.glitter()) drawSparkles(g, pc, L);
         if (duo) {
             // bisagra entre las dos pantallas
             g.fill(px0 + W, py - 5, px, py + H + 5, argb(pc.body));
@@ -1440,6 +1443,100 @@ public class PhoneScreen extends Screen {
             act(commentId == 0 ? "post_add" : "post_comment", a);
         }, mx, my);
         btn(g, cx, top + 80, cw, 14, "Cancelar", 0x3a4152, () -> go(Page.SOCIAL), mx, my);
+    }
+
+    // ---------- accesorios de carcasa: orejitas, colgante y brillos ----------
+    private static int shade(int rgb, int d) {
+        int r = Math.max(0, Math.min(255, ((rgb >> 16) & 255) + d)), gg = Math.max(0, Math.min(255, ((rgb >> 8) & 255) + d)), b = Math.max(0, Math.min(255, (rgb & 255) + d));
+        return (r << 16) | (gg << 8) | b;
+    }
+
+    private void drawEars(GuiGraphics g, PhoneCase pc, int L) {
+        int avail = py - 6;
+        if (avail < 6) return;
+        int body = argb(pc.body), edge = argb(shade(pc.body, -35)), inner = argb(shade(pc.accent, 25));
+        String kind = pc.earKind();
+        int[] xs = {L + 8, px + W - 8 - (kind.equals("conejo") ? 10 : 16)};
+        for (int x : xs) {
+            switch (kind) {
+                case "gato" -> {
+                    int h = Math.min(13, avail);
+                    for (int r = 0; r < h; r++) {            // triangulo: ancho 16 abajo -> 2 arriba
+                        int w = 2 + (r * 14) / Math.max(1, h - 1);
+                        int y = py - 5 - r;
+                        int x0 = x + (16 - w) / 2;
+                        g.fill(x0, y, x0 + w, y + 1, body);
+                        g.fill(x0, y, x0 + 1, y + 1, edge); g.fill(x0 + w - 1, y, x0 + w, y + 1, edge);
+                    }
+                    for (int r = 2; r < h - 3; r++) {
+                        int w = Math.max(2, (2 + (r * 14) / Math.max(1, h - 1)) - 7);
+                        int y = py - 5 - r, x0 = x + (16 - w) / 2;
+                        g.fill(x0, y, x0 + w, y + 1, inner);
+                    }
+                }
+                case "oso" -> {
+                    int h = Math.min(12, avail);
+                    rrect(g, x, py - 5 - h, x + 16, py - 4, 6, edge);
+                    rrect(g, x + 1, py - 4 - h, x + 15, py - 4, 5, body);
+                    rrect(g, x + 4, py - 1 - h + 3, x + 12, py - 5, 3, inner);
+                }
+                default -> {  // conejo: orejas largas y delgadas
+                    int h = Math.min(24, avail);
+                    rrect(g, x, py - 5 - h, x + 10, py - 4, 5, edge);
+                    rrect(g, x + 1, py - 4 - h, x + 9, py - 4, 4, body);
+                    rrect(g, x + 3, py - 1 - h + 4, x + 7, py - 6, 2, inner);
+                }
+            }
+        }
+    }
+
+    private static final java.util.Map<String, String[]> PEND = java.util.Map.of(
+            "corazon", new String[]{".X.X.", "XXXXX", "XXXXX", ".XXX.", "..X.."},
+            "estrella", new String[]{"..X..", ".XXX.", "XXXXX", ".XXX.", ".X.X."},
+            "pompon", new String[]{".XXX.", "XXXXX", "XXXXX", "XXXXX", ".XXX."},
+            "cereza", new String[]{"..X..", ".X.X.", "XX.XX", "XX.XX", "....."},
+            "moneda", new String[]{".XXX.", "XXXXX", "XXXXX", "XXXXX", ".XXX."},
+            "luna", new String[]{".XX..", "XX...", "X....", "XX...", ".XX.."});
+
+    private void drawCharm(GuiGraphics g, PhoneCase pc, int L) {
+        int ax = px + W - 18, ay = py + H + 5;
+        if (ay + 22 > this.height) { ax = px + W + 10; ay = py + H - 40; if (ay < py + 100) return; }
+        int cord = argb(shade(pc.accent, -20));
+        g.fill(ax, ay, ax + 1, ay + 7, cord);
+        g.fill(ax - 1, ay + 7, ax + 2, ay + 9, cord);
+        String[] grid = PEND.get(pc.charmKind());
+        if (grid == null) return;
+        int col = argb(pc.charmColor()), dark = argb(shade(pc.charmColor(), -60));
+        int s = 2, x0 = ax - 5, y0 = ay + 9;
+        for (int r = 0; r < grid.length; r++) for (int c = 0; c < grid[r].length(); c++) {
+            if (grid[r].charAt(c) != 'X') continue;
+            g.fill(x0 + c * s - 1, y0 + r * s - 1, x0 + c * s + s + 1, y0 + r * s + s + 1, dark);
+        }
+        for (int r = 0; r < grid.length; r++) for (int c = 0; c < grid[r].length(); c++) {
+            if (grid[r].charAt(c) != 'X') continue;
+            g.fill(x0 + c * s, y0 + r * s, x0 + c * s + s, y0 + r * s + s, col);
+        }
+        g.fill(x0 + 2, y0 + 2, x0 + 4, y0 + 4, 0xAAFFFFFF);
+    }
+
+    private void drawSparkles(GuiGraphics g, PhoneCase pc, int L) {
+        int x1 = px + W + 5, y1 = py + H + 5, x0 = L - 5, y0 = py - 5;
+        int w = x1 - x0, h = y1 - y0, per = 2 * (w + h);
+        for (int i = 0; i < 16; i++) {
+            int t = (i * 977 + 131) % per;
+            int sx, sy;
+            if (t < w) { sx = x0 + t; sy = y0 + 2; }
+            else if (t < w + h) { sx = x1 - 2; sy = y0 + (t - w); }
+            else if (t < 2 * w + h) { sx = x1 - (t - w - h); sy = y1 - 2; }
+            else { sx = x0 + 2; sy = y1 - (t - 2 * w - h); }
+            int ph = (tickCount / 4 + i * 3) % 12;
+            int a = ph < 6 ? 0xFF : 0x55;
+            int r = ph < 3 ? 3 : (ph < 6 ? 2 : 1);
+            int c = i % 3 == 0 ? 0xFFE9A0 : 0xFFFFFF;
+            int col = (a << 24) | c;
+            g.fill(sx - r, sy, sx + r + 1, sy + 1, col);
+            g.fill(sx, sy - r, sx + 1, sy + r + 1, col);
+        }
     }
 
     private void drawSos(GuiGraphics g, int mx, int my) {

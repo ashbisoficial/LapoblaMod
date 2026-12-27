@@ -4,7 +4,9 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets", "lapobla")
 MI = os.path.join(ROOT, "models", "item")
-CASES = ["clasica", "rosa", "azul", "verde", "roja", "dorada", "morada", "blanca"]
+BASES = ["clasica", "rosa", "azul", "verde", "roja", "dorada", "morada", "blanca"]
+CASES = [b + suf for suf in ("", "_orejas", "_brillos") for b in BASES]
+BODY = {"clasica": (0x1c, 0x1c, 0x22), "rosa": (0xe8, 0x6a, 0xa0), "azul": (0x2b, 0x6f, 0xd6), "verde": (0x2f, 0x9e, 0x5b), "roja": (0xc9, 0x30, 0x2c), "dorada": (0xc9, 0xa2, 0x27), "morada": (0x7a, 0x3f, 0xc4), "blanca": (0xe8, 0xe8, 0xee)}
 MODELS = ["lite", "air", "mini", "pro", "max", "duo", "fold", "flip"]
 
 # textura de lente
@@ -79,12 +81,13 @@ def build(model):
     raise ValueError(model)
 
 # ---- accesorios de carcasa: orejitas estilo peluche + colgante ----
-STYLE = {  # case: (orejas, colgante, color del colgante)
+STYLE = {  # color base: (orejas, colgante, color del colgante)
+    "clasica": ("gato", "luna", (220, 220, 230)),
     "rosa": ("gato", "corazon", (255, 70, 120)), "azul": ("oso", "estrella", (255, 215, 70)),
     "verde": ("conejo", "pompon", (250, 250, 250)), "roja": ("gato", "cereza", (225, 30, 50)),
     "dorada": ("oso", "moneda", (255, 214, 80)), "morada": ("conejo", "luna", (245, 235, 150)),
     "blanca": ("oso", "pompon", (255, 175, 200))}
-EAR_IN = {"rosa": (255, 170, 195), "azul": (150, 195, 255), "verde": (255, 190, 210), "roja": (255, 170, 160),
+EAR_IN = {"clasica": (125, 125, 150), "rosa": (255, 170, 195), "azul": (150, 195, 255), "verde": (255, 190, 210), "roja": (255, 170, 160),
           "dorada": (255, 240, 170), "morada": (225, 190, 255), "blanca": (255, 175, 195)}
 PEND = {
  "corazon": [".X.X.", "XXXXX", "XXXXX", ".XXX.", "..X.."],
@@ -97,15 +100,27 @@ EARS = {  # lista de (ancho, alto) apilados de abajo hacia arriba
  "gato": [(2.4, .7), (1.6, .7), (.8, .6)], "oso": [(2.0, .9), (1.4, .6)],
  "conejo": [(1.3, 1.2), (1.3, 1.2), (.9, 1.0)]}
 
-for _c in CASES:
+import random
+for _c in BASES:
     _e = EAR_IN.get(_c, (255, 255, 255)); _ch = STYLE.get(_c, (0, 0, (255, 255, 255)))[2]
-    for _n, _col in (("ear", _e), ("charm", _ch)):
+    for _n, _col in (("ear", _e), ("charm", _ch), ("ebody", BODY[_c])):
         _im = Image.new("RGBA", (8, 8), _col + (255,))
         for _i in range(8):
             for _j in range(8):
                 if _i in (0, 7) or _j in (0, 7): _im.putpixel((_i, _j), tuple(max(0, v - 45) for v in _col) + (255,))
         _im.putpixel((2, 2), tuple(min(255, v + 40) for v in _col) + (255,))
         _im.save(os.path.join(ROOT, "textures", "item", f"phone_{_n}_{_c}.png"))
+    # espalda con brillos: destellos blancos/dorados sobre la espalda normal
+    _bk = Image.open(os.path.join(ROOT, "textures", "item", f"phone_back_{_c}.png")).convert("RGBA")
+    _rnd = random.Random(hash(_c) & 0xffff)
+    for _k in range(70):
+        _x, _y = _rnd.randrange(1, _bk.width - 1), _rnd.randrange(1, _bk.height - 1)
+        _c1 = (255, 255, 255, 255) if _k % 3 else (255, 232, 140, 255)
+        _bk.putpixel((_x, _y), _c1)
+        if _k % 5 == 0:
+            for _dx, _dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                _bk.putpixel((_x + _dx, _y + _dy), (255, 255, 255, 220))
+    _bk.save(os.path.join(ROOT, "textures", "item", f"phone_back_{_c}_brillos.png"))
 
 def bounds(els):
     return (min(e["from"][0] for e in els), max(e["to"][0] for e in els), min(e["from"][1] for e in els),
@@ -114,8 +129,16 @@ def bounds(els):
 def all6(tex, uv=(0, 0, 8, 8)):
     return {k: {"uv": list(uv), "texture": tex} for k in ("north", "south", "east", "west", "up", "down")}
 
-def accessories(case, b):
-    if case not in STYLE: return []
+def accessories(cid, b):
+    base_id, _, fin = cid.partition("_")
+    if fin == "brillos":
+        x0, x1, y0, y1, z0, z1 = b
+        gems = []
+        for (gx, gy) in ((x0 + 0.5, y1 - 0.9), (x1 - 0.5, y1 - 0.9), (x0 + 0.5, y0 + 0.9), (x1 - 0.5, y0 + 0.9), ((x0 + x1) / 2, y1 - 0.4)):
+            gems.append({"from": [gx - .3, gy - .3, z0 - .25], "to": [gx + .3, gy + .3, z0 + .05], "faces": all6("#charm")})
+        return gems
+    if fin != "orejas": return []
+    case = base_id
     ear, pend, _ = STYLE[case]
     x0, x1, y0, y1, z0, z1 = b
     zc = (z0 + z1) / 2
@@ -123,7 +146,7 @@ def accessories(case, b):
     for cx in (x0 + 1.7, x1 - 1.7):
         y = y1 - 0.6
         for (w, h) in EARS[ear]:
-            els.append({"from": [cx - w / 2, y, zc - .4], "to": [cx + w / 2, y + h, zc + .4], "faces": all6("#back")})
+            els.append({"from": [cx - w / 2, y, zc - .4], "to": [cx + w / 2, y + h, zc + .4], "faces": all6("#ebody")})
             if w > 1.0:
                 iw = w * .55
                 f = {"north": {"uv": [0, 0, 8, 8], "texture": "#ear"}, "south": {"uv": [0, 0, 8, 8], "texture": "#ear"}}
@@ -160,13 +183,14 @@ def display_for(model):
 
 overrides = []
 for ci, c in enumerate(CASES):
+    bc = c.split("_")[0]
     for mi, m in enumerate(MODELS):
         name = f"telefono_{c}" if m == "lite" else f"telefono_{m}_{c}"
         model = {"gui_light": "front",
-                 "textures": {"face": f"lapobla:item/phone_face_{c}", "back": f"lapobla:item/phone_back_{c}",
-                              "edge": f"lapobla:item/phone_edge_{c}", "lens": "lapobla:item/phone_lens",
-                              "particle": f"lapobla:item/phone_edge_{c}",
-                              "ear": f"lapobla:item/phone_ear_{c}", "charm": f"lapobla:item/phone_charm_{c}"},
+                 "textures": {"face": f"lapobla:item/phone_face_{bc}", "back": f"lapobla:item/phone_back_{bc}" + ("_brillos" if c.endswith("_brillos") else ""),
+                              "edge": f"lapobla:item/phone_edge_{bc}", "lens": "lapobla:item/phone_lens",
+                              "particle": f"lapobla:item/phone_edge_{bc}",
+                              "ear": f"lapobla:item/phone_ear_{bc}", "charm": f"lapobla:item/phone_charm_{bc}", "ebody": f"lapobla:item/phone_ebody_{bc}"},
                  "elements": build(m) + accessories(c, bounds(build(m))), "display": display_for(m)}
         json.dump(model, open(os.path.join(MI, name + ".json"), "w"), indent=1)
         overrides.append({"predicate": {"lapobla:case": ci, "lapobla:model": mi}, "model": f"lapobla:item/{name}"})

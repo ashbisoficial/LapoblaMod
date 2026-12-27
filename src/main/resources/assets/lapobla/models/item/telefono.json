@@ -7,7 +7,8 @@
   "lens": "lapobla:item/phone_lens",
   "particle": "lapobla:item/phone_edge_clasica",
   "ear": "lapobla:item/phone_ear_clasica",
-  "charm": "lapobla:item/phone_charm_clasica"
+  "charm": "lapobla:item/phone_charm_clasica",
+  "ebody": "lapobla:item/phone_ebody_clasica"
  },
  "elements": [
   {
@@ -1237,6 +1238,902 @@
     "lapobla:model": 7
    },
    "model": "lapobla:item/telefono_flip_blanca"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 8,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_clasica_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 9,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_rosa_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 10,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_azul_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 11,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_verde_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 12,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_roja_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 13,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_dorada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 14,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_morada_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 15,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_blanca_orejas"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 16,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_clasica_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 17,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_rosa_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 18,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_azul_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 19,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_verde_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 20,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_roja_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 21,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_dorada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 22,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_morada_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 0
+   },
+   "model": "lapobla:item/telefono_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 1
+   },
+   "model": "lapobla:item/telefono_air_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 2
+   },
+   "model": "lapobla:item/telefono_mini_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 3
+   },
+   "model": "lapobla:item/telefono_pro_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 4
+   },
+   "model": "lapobla:item/telefono_max_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 5
+   },
+   "model": "lapobla:item/telefono_duo_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 6
+   },
+   "model": "lapobla:item/telefono_fold_blanca_brillos"
+  },
+  {
+   "predicate": {
+    "lapobla:case": 23,
+    "lapobla:model": 7
+   },
+   "model": "lapobla:item/telefono_flip_blanca_brillos"
   }
  ]
 }

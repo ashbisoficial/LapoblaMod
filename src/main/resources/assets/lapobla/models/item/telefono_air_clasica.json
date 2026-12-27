@@ -7,7 +7,8 @@
   "lens": "lapobla:item/phone_lens",
   "particle": "lapobla:item/phone_edge_clasica",
   "ear": "lapobla:item/phone_ear_clasica",
-  "charm": "lapobla:item/phone_charm_clasica"
+  "charm": "lapobla:item/phone_charm_clasica",
+  "ebody": "lapobla:item/phone_ebody_clasica"
  },
  "elements": [
   {
