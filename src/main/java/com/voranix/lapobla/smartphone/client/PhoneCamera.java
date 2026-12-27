@@ -255,10 +255,10 @@ public final class PhoneCamera {
         g.fill(bx - 3, ky - 1, bx + 5, ky + 2, 0xFFFFFFFF);
         String[] btn = {"[C] Cámara " + (front ? "delantera" : "trasera"), "[V] Girar: " + (portrait ? "vertical" : "horizontal")};
         for (int i = 0; i < 2; i++) {
-            int bw = mc.font.width(btn[i]) + 10, by = y1 + 24 + i * 18;
-            g.fill(x1 + 6, by, x1 + 6 + bw, by + 14, 0xAA000000);
-            g.fill(x1 + 6, by, x1 + 8, by + 14, 0xFF2b7de0);
-            g.drawString(mc.font, btn[i], x1 + 12, by + 3, 0xFFFFFFFF, false);
+            int bw = mc.font.width(btn[i]) + 10, bty = y1 + 24 + i * 18;
+            g.fill(x1 + 6, bty, x1 + 6 + bw, bty + 14, 0xAA000000);
+            g.fill(x1 + 6, bty, x1 + 8, bty + 14, 0xFF2b7de0);
+            g.drawString(mc.font, btn[i], x1 + 12, bty + 3, 0xFFFFFFFF, false);
         }
         String hint = "Rueda: zoom   Clic izq.: foto   Clic der.: salir";
         g.fill(cx - mc.font.width(hint) / 2 - 4, y2 - 16, cx + mc.font.width(hint) / 2 + 4, y2 - 3, 0x99000000);
