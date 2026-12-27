@@ -46,7 +46,16 @@ public final class ClientPhone {
             if (Minecraft.getInstance().screen instanceof com.voranix.lapobla.atm.client.AtmScreen as) as.onState(tag);
             return;
         }
+        if (tag.getBoolean("_photo")) { PhotoCache.put(tag.getString("id"), tag.getByteArray("data")); return; }
+        if (tag.getBoolean("_frame")) {
+            if (tag.getBoolean("off")) { PhoneCamera.callLive = false; PhotoCache.clearFrame(); }
+            else PhotoCache.setFrame(tag.getByteArray("data"));
+            return;
+        }
         state = tag;
+        CompoundTag call = tag.getCompound("call");
+        PhoneCamera.callLive = tag.contains("call") && call.getString("status").equals("active") && call.getBoolean("video");
+        if (!PhoneCamera.callLive) PhotoCache.clearFrame();
         if (Minecraft.getInstance().screen instanceof PhoneScreen ps) ps.onState();
     }
 }

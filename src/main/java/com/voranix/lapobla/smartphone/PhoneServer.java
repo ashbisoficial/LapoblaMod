@@ -61,6 +61,30 @@ public final class PhoneServer {
     private static final Map<UUID, Call> CALLS = new HashMap<>();
     private static final long RING_MS = 30_000L;
 
+    private static final Map<UUID, Long> LAST_FRAME = new HashMap<>();
+
+    /** Un cuadro de la videollamada: lo que ve el jugador, reenviado a quien esta al otro lado. */
+    private static void callFrame(ServerPlayer p, CompoundTag a) {
+        Call c = CALLS.get(p.getUUID());
+        if (c == null || !c.active || !c.video) {
+            CompoundTag off = new CompoundTag();
+            off.putBoolean("_frame", true); off.putBoolean("off", true);
+            PhoneNet.sendState(p, off);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Long last = LAST_FRAME.get(p.getUUID());
+        if (last != null && now - last < 700) return;
+        byte[] img = a.getByteArray("img");
+        if (!PhotoStore.valid(img, PhotoStore.MAX_FRAME)) return;
+        LAST_FRAME.put(p.getUUID(), now);
+        ServerPlayer o = p.server.getPlayerList().getPlayer(c.other(p.getUUID()));
+        if (o == null) return;
+        CompoundTag t = new CompoundTag();
+        t.putBoolean("_frame", true); t.putByteArray("data", img);
+        PhoneNet.sendState(o, t);
+    }
+
     private static boolean hasPhone(ServerPlayer p) {
         return p.getMainHandItem().getItem() instanceof PhoneItem || p.getOffhandItem().getItem() instanceof PhoneItem;
     }
@@ -189,9 +213,19 @@ public final class PhoneServer {
 
     public static void handle(ServerPlayer p, String action, CompoundTag a) {
         if (action.startsWith("atm_")) { com.voranix.lapobla.atm.AtmServer.handle(p, action, a); return; }
+        if (action.equals("call_frame")) { callFrame(p, a); return; }
         PhoneData d = PhoneData.get(p.server);
         d.names.put(p.getUUID(), p.getGameProfile().getName());
         if (!gate(p, d, action, a)) return;
+        if (action.equals("photo_get")) {
+            byte[] data = PhotoStore.get(p.server, a.getString("id"));
+            if (data != null) {
+                CompoundTag t = new CompoundTag();
+                t.putBoolean("_photo", true); t.putString("id", a.getString("id")); t.putByteArray("data", data);
+                PhoneNet.sendState(p, t);
+            }
+            return;
+        }
         String toast = null;
         boolean ok = true;
         boolean full = PhoneItem.isFull(p.getItemInHand(PhoneItem.holding(p)));
@@ -324,9 +358,11 @@ public final class PhoneServer {
                 }
                 case "post_add" -> {
                     String text = clean(a.getString("text"), 200);
-                    if (text.isEmpty()) { ok = false; toast = "Escribe algo."; }
+                    String img = a.contains("img") ? PhotoStore.put(p.server, a.getByteArray("img")) : "";
+                    if (text.isEmpty() && img.isEmpty()) { ok = false; toast = "Escribe algo o agrega una foto."; }
                     else {
                         CompoundTag e = new CompoundTag();
+                        e.putString("img", img);
                         e.putInt("id", d.nextId++); e.putString("uid", p.getUUID().toString()); e.putString("name", p.getGameProfile().getName());
                         e.putString("text", text); e.putLong("time", System.currentTimeMillis());
                         e.put("likes", new ListTag()); e.put("comments", new ListTag());
@@ -378,13 +414,18 @@ public final class PhoneServer {
                 case "send" -> {
                     String text = clean(a.getString("text"), 240);
                     UUID to = uuid(a.getString("peer"));
-                    if (to == null || text.isEmpty()) { ok = false; toast = "Mensaje vacío."; }
+                    if (a.contains("img")) {
+                        String iid = PhotoStore.put(p.server, a.getByteArray("img"));
+                        if (iid.isEmpty()) { ok = false; toast = "La foto no se pudo enviar."; text = ""; }
+                        else { text = "[img:" + iid + "]" + text; toast = "Foto enviada."; }
+                    }
+                    if (to == null || text.isEmpty()) { ok = false; if (toast == null) toast = "Mensaje vacío."; }
                     else if (!d.names.containsKey(to)) { ok = false; toast = "Jugador desconocido."; }
                     else {
                         d.addMessage(p.getUUID(), to, text);
                         ServerPlayer rec = p.server.getPlayerList().getPlayer(to);
                         if (rec != null) {
-                            rec.sendSystemMessage(Component.literal("[Mensaje] " + p.getGameProfile().getName() + ": " + text).withStyle(ChatFormatting.AQUA));
+                            rec.sendSystemMessage(Component.literal("[Mensaje] " + p.getGameProfile().getName() + ": " + (text.startsWith("[img:") ? "(foto) " + text.substring(text.indexOf(']') + 1) : text)).withStyle(ChatFormatting.AQUA));
                             rec.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.get(), SoundSource.PLAYERS, 0.8f, 1.4f);
                         }
                     }
@@ -638,7 +679,7 @@ public final class PhoneServer {
         for (var en : es) {
             CompoundTag e = new CompoundTag();
             e.putString("id", en.getKey().toString()); e.putString("name", d.nameOf(en.getKey()));
-            e.putString("last", (en.getValue().from().equals(me) ? "Tú: " : "") + en.getValue().text());
+            e.putString("last", (en.getValue().from().equals(me) ? "Tú: " : "") + (en.getValue().text().startsWith("[img:") ? "Foto" : en.getValue().text()));
             e.putLong("time", en.getValue().time());
             threads.add(e);
         }
@@ -714,6 +755,7 @@ public final class PhoneServer {
             CompoundTag o = new CompoundTag();
             o.putInt("id", e.getInt("id")); o.putString("name", e.getString("name")); o.putString("text", e.getString("text"));
             o.putLong("time", e.getLong("time"));
+            o.putString("img", e.getString("img"));
             ListTag likes = e.getList("likes", Tag.TAG_STRING);
             o.putInt("likes", likes.size());
             o.putBoolean("liked", likes.contains(StringTag.valueOf(me.toString())));

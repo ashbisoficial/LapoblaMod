@@ -180,6 +180,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void go(Page p) {
+        if (p == Page.HOME) { attach = null; attachChat = false; pickFor = 0; draft = ""; PhotoCache.setPreview(null); }
         focX = -1;
         page = p;
         scroll = 0;
@@ -260,7 +261,7 @@ public class PhoneScreen extends Screen {
                     case GPS -> clear("a");
                     case CONTACTS -> clear("name");
                     case NEWS_POST -> { clear("title", "text", "url"); page = Page.NEWS; rebuild(); }
-                    case SOCIAL_POST -> { clear("text"); go(Page.SOCIAL); }
+                    case SOCIAL_POST -> { clear("text"); attach = null; PhotoCache.setPreview(null); go(Page.SOCIAL); }
                     case MARKET -> clear("price");
                     case SOS -> clear("note");
                     default -> { }
@@ -610,9 +611,9 @@ public class PhoneScreen extends Screen {
     }
 
     private void title(GuiGraphics g, String s) {
-        Page back = page == Page.CHAT ? Page.MSGS : page == Page.NEWS_POST ? Page.NEWS : page == Page.LOCKSET ? Page.SETTINGS : Page.HOME;
+        Page back = page == Page.GALLERY && pickFor != 0 ? (pickFor == 1 ? Page.SOCIAL_POST : Page.CHAT) : page == Page.CHAT ? Page.MSGS : page == Page.NEWS_POST ? Page.NEWS : page == Page.LOCKSET ? Page.SETTINGS : Page.HOME;
         text(g, "<", px + 9, py + 22, 0xFF6fa8ff);
-        btns.add(new Btn(px + 4, py + 16, 16, 15, "", 0, () -> { if (back == Page.HOME) peer = ""; go(back); }));
+        btns.add(new Btn(px + 4, py + 16, 16, 15, "", 0, () -> { if (back == Page.HOME) peer = ""; boolean pk = page == Page.GALLERY && pickFor != 0; pickFor = 0; go(back); if (pk) restoreDraft(); }));
         text(g, fit(s, W - 34), px + 22, py + 22, 0xFFFFFFFF);
         g.fill(px + 10, py + 32, px + W - 10, py + 33, 0x33FFFFFF);
     }
@@ -924,7 +925,7 @@ public class PhoneScreen extends Screen {
             text(g, fit("Estás al día", tw), px + 37, py + 144, 0xFFB8C0D8);
             int by = py + H - 40;
             padCircle(g, px + 24, by, "I", mx, my, this::toggleTorch);
-            padCircle(g, px + W - 24, by, "o", mx, my, PhoneCamera::shoot);
+            padCircle(g, px + W - 24, by, "o", mx, my, PhoneCamera::enter);
             String h = fit(secretType().isEmpty() ? "Desliza: crea tu PIN" : "Desliza hacia arriba", W - 12);
             int ha = (int) (Math.abs(Math.sin(tickCount / 8.0)) * 3);
             text(g, h, px + (W - font.width(h)) / 2, py + H - 22 - ha, 0xFFEAEFFA);
@@ -1225,11 +1226,13 @@ public class PhoneScreen extends Screen {
         title(g, "WhatsApp");
         btn(g, px + W - 50, py + 20, 42, 11, "Nuevo", 0x2b7de0, () -> go(Page.CONTACTS), mx, my);
         ListTag th = list("threads");
+        int rowTop = top;
+        if (attachChat) { text(g, fit("Elige a quién enviar la foto", W - 16), px + 8, top, 0xFFFFD34D); rowTop = top + 12; }
         if (th.isEmpty()) {
             wrap(g, "Aún no tienes conversaciones. Toca Nuevo y elige un contacto.", px + 8, top + 4, W - 16, 0xFF9aa3b5, 4);
             return;
         }
-        drawRows(g, th.size(), 24, top, bottom, mx, my, (i, y) -> {
+        drawRows(g, th.size(), 24, rowTop, bottom, mx, my, (i, y) -> {
             CompoundTag c = th.getCompound(i);
             text(g, fit(c.getString("name"), W - 24), px + 10, y + 2, 0xFFFFFFFF);
             text(g, fit(c.getString("last"), W - 24), px + 10, y + 12, 0xFF9aa3b5);
@@ -1241,6 +1244,7 @@ public class PhoneScreen extends Screen {
         peer = id;
         go(Page.CHAT);
         sendSync();
+        if (attachChat && attach != null) { sendImg(attach, ""); attach = null; attachChat = false; PhotoCache.setPreview(null); note("Enviando foto..."); }
     }
 
     private void drawChat(GuiGraphics g, int mx, int my) {
@@ -1253,18 +1257,23 @@ public class PhoneScreen extends Screen {
         for (int i = ms.size() - 1; i >= 0 && y > minY - 40; i--) {
             CompoundTag m = ms.getCompound(i);
             boolean me = m.getBoolean("me");
-            List<FormattedCharSequence> lines = font.split(Component.literal(m.getString("x")), 98);
-            int h = lines.size() * 10 + 4;
+            String raw = m.getString("x"), imgId = "", cap = raw;
+            if (raw.startsWith("[img:") && raw.indexOf(']') > 5) { imgId = raw.substring(5, raw.indexOf(']')); cap = raw.substring(raw.indexOf(']') + 1); }
+            List<FormattedCharSequence> lines = cap.isEmpty() ? new ArrayList<>() : font.split(Component.literal(cap), 98);
+            int[] ib = imgId.isEmpty() ? new int[]{0, 0} : imgBox(imgId, 90, 70);
+            int h = (imgId.isEmpty() ? 0 : ib[1] + 3) + lines.size() * 10 + 4;
             y -= h + 3;
-            int bw = 0;
+            int bw = ib[0];
             for (FormattedCharSequence l : lines) bw = Math.max(bw, font.width(l));
             int bx = me ? px + W - 8 - bw - 8 : px + 8;
             g.fill(bx, y, bx + bw + 8, y + h, me ? 0xFF2b7de0 : 0xFF2d3240);
             int ly = y + 2;
+            if (!imgId.isEmpty()) { PhotoCache.draw(g, imgId, bx + 4, ly, ib[0], ib[1]); ly += ib[1] + 3; }
             for (FormattedCharSequence l : lines) { g.drawString(font, l, bx + 4, ly, 0xFFFFFFFF, false); ly += 10; }
         }
         g.disableScissor();
         btn(g, px + W - 8 - 32, py + H - 44, 32, 14, "Enviar", 0x2b7de0, this::sendChat, mx, my);
+        btn(g, px + 8, py + H - 27, 40, 12, "Foto", 0x2e9e5b, () -> { draft = val("text"); pickFor = 2; loadShots(); go(Page.GALLERY); }, mx, my);
     }
 
     private void sendChat() {
@@ -1455,7 +1464,9 @@ public class PhoneScreen extends Screen {
         var mc = Minecraft.getInstance();
         net.minecraft.world.entity.player.Player other = null;
         try { other = mc.level == null ? null : mc.level.getPlayerByUUID(java.util.UUID.fromString(c.getString("peer"))); } catch (IllegalArgumentException ignored) { }
-        if (active && video && other != null) {
+        if (active && video && PhotoCache.hasFrame()) {
+            PhotoCache.drawFrame(g, fx, fy, fw, fh);
+        } else if (active && video && other != null) {
             scis(g, fx, fy, fx + fw, fy + fh);
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, fx + fw / 2, fy + fh - 6, 34, (float) (fx + fw / 2) - mx, (float) (fy + 10) - my, other);
             g.disableScissor();
@@ -1486,6 +1497,7 @@ public class PhoneScreen extends Screen {
             btn(g, cx + cw / 2 + 2, by, cw / 2 - 2, 14, "Colgar", 0xd63a3a, () -> act("call_end", new CompoundTag()), mx, my);
             ListTag ls = c.getList("lines", 10);
             int ly = by + 18;
+            if (video) { text(g, fit("Compartes lo que ves", cw), cx, ly, 0xFF6fe39a); ly += 10; }
             for (int i = Math.max(0, ls.size() - 3); i < ls.size() && ly < py + H - 40; i++) {
                 CompoundTag l = ls.getCompound(i);
                 text(g, fit((l.getBoolean("me") ? "Tú: " : "Él: ") + l.getString("x"), cw), cx, ly, l.getBoolean("me") ? 0xFF9aa3b5 : 0xFFFFFFFF);
@@ -1498,6 +1510,67 @@ public class PhoneScreen extends Screen {
     }
 
     private boolean feedFollow;
+
+    // ---- fotos: adjuntar / compartir ----
+    private byte[] attach;
+    private boolean attachChat;
+    private int pickFor;       // 1 = para publicar en Instagram, 2 = para enviar en el chat
+    private String draft = "";
+
+    private void note(String m) {
+        toast = m;
+        toastOk = false;
+        toastTicks = 90;
+    }
+
+    private byte[] shotBytes() {
+        if (shots.isEmpty()) return null;
+        try (FileInputStream in = new FileInputStream(shots.get(shotIdx));
+             com.mojang.blaze3d.platform.NativeImage im = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+            return PhotoCodec.encode(im, 288, 28000);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void sendImg(byte[] b, String caption) {
+        if (b == null || peer.isEmpty()) return;
+        CompoundTag a = new CompoundTag();
+        a.putByteArray("img", b);
+        a.putString("text", caption);
+        a.putString("peer", peer);
+        ClientPhone.send("send", a);
+    }
+
+    private void restoreDraft() {
+        if (boxes.get("text") != null) boxes.get("text").setValue(draft);
+    }
+
+    private void usePicked() {
+        byte[] b = shotBytes();
+        if (b == null) { note("No se pudo preparar la foto."); return; }
+        int f = pickFor;
+        pickFor = 0;
+        if (f == 1) {
+            attach = b;
+            PhotoCache.setPreview(b);
+            commentId = 0;
+            go(Page.SOCIAL_POST);
+            restoreDraft();
+        } else {
+            sendImg(b, draft);
+            draft = "";
+            go(Page.CHAT);
+            note("Enviando foto...");
+        }
+    }
+
+    private int[] imgBox(String id, int maxW, int maxH) {
+        int h = PhotoCache.heightFor(id, maxW);
+        int w = maxW;
+        if (h > maxH) { w = maxW * maxH / h; h = maxH; }
+        return new int[]{w, h};
+    }
 
     private void drawSocial(GuiGraphics g, int mx, int my) {
         title(g, "Instagram");
@@ -1520,7 +1593,8 @@ public class PhoneScreen extends Screen {
         for (int i = 0; i < ps.size(); i++) {
             CompoundTag c = ps.get(i);
             int lines = Math.min(6, font.split(Component.literal(c.getString("text")), cw - 8).size());
-            hs[i] = 24 + lines * 10 + c.getList("comments", 10).size() * 10 + 20 + 8;
+            String pim = c.getString("img");
+            hs[i] = 24 + lines * 10 + (pim.isEmpty() ? 0 : imgBox(pim, cw - 8, 80)[1] + 4) + c.getList("comments", 10).size() * 10 + 20 + 8;
             total += hs[i];
         }
         scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (bottom - ftop))));
@@ -1547,6 +1621,8 @@ public class PhoneScreen extends Screen {
                 }, mx, my);
             }
             int ny = wrap(g, c.getString("text"), cx + 2, y + 24, cw - 8, 0xFFE3E6EF, 6);
+            String pimg = c.getString("img");
+            if (!pimg.isEmpty()) { int[] pb = imgBox(pimg, cw - 8, 80); PhotoCache.draw(g, pimg, cx + 2, ny + 2, pb[0], pb[1]); ny += pb[1] + 4; }
             ListTag cm = c.getList("comments", 10);
             for (int k = 0; k < cm.size(); k++) {
                 CompoundTag m = cm.getCompound(k);
@@ -1571,13 +1647,30 @@ public class PhoneScreen extends Screen {
     private void drawSocialPost(GuiGraphics g, int mx, int my) {
         title(g, commentId == 0 ? "Nueva publicación" : "Comentar");
         int cx = px + 8, cw = W - 16;
-        wrap(g, commentId == 0 ? "Lo que escribas lo ve todo el servidor." : "Tu comentario aparece bajo la publicación.", cx, top + 22, cw, 0xFF9aa3b5, 3);
-        btn(g, cx, top + 60, cw, 16, commentId == 0 ? "Publicar" : "Comentar", 0xe1306c, () -> {
+        if (commentId != 0) {
+            wrap(g, "Tu comentario aparece bajo la publicación.", cx, top + 22, cw, 0xFF9aa3b5, 3);
+            btn(g, cx, top + 60, cw, 16, "Comentar", 0xe1306c, () -> {
+                CompoundTag a = new CompoundTag(); a.putString("text", val("text")); a.putInt("id", commentId);
+                act("post_comment", a);
+            }, mx, my);
+            btn(g, cx, top + 80, cw, 14, "Cancelar", 0x3a4152, () -> go(Page.SOCIAL), mx, my);
+            return;
+        }
+        int y = top + 20;
+        if (attach != null && PhotoCache.drawPreview(g, cx, y, cw, 52)) {
+            y += 56;
+            btn(g, cx, y, cw, 12, "Quitar foto", 0x8a3333, () -> { attach = null; PhotoCache.setPreview(null); }, mx, my);
+            y += 16;
+        } else {
+            btn(g, cx, y, cw, 14, "Agregar foto de la galería", 0x2b7de0, () -> { draft = val("text"); pickFor = 1; loadShots(); go(Page.GALLERY); }, mx, my);
+            y += 18;
+        }
+        btn(g, cx, y, cw, 16, "Publicar", 0xe1306c, () -> {
             CompoundTag a = new CompoundTag(); a.putString("text", val("text"));
-            if (commentId != 0) a.putInt("id", commentId);
-            act(commentId == 0 ? "post_add" : "post_comment", a);
+            if (attach != null) a.putByteArray("img", attach);
+            act("post_add", a);
         }, mx, my);
-        btn(g, cx, top + 80, cw, 14, "Cancelar", 0x3a4152, () -> go(Page.SOCIAL), mx, my);
+        btn(g, cx, y + 20, cw, 14, "Cancelar", 0x3a4152, () -> { attach = null; PhotoCache.setPreview(null); go(Page.SOCIAL); }, mx, my);
     }
 
     // ---------- accesorios de carcasa: orejitas, colgante y brillos ----------
@@ -2025,20 +2118,17 @@ public class PhoneScreen extends Screen {
 
     private void drawCamera(GuiGraphics g, int mx, int my) {
         title(g, "Cámara");
-        int x1 = px + 8, x2 = px + W - 8, y1 = top, y2 = top + 130;
+        int cx = px + 8, cw = W - 16;
+        int x1 = cx, x2 = cx + cw, y1 = top, y2 = top + 70;
         rrect(g, x1, y1, x2, y2, 6, 0xFF05060a);
-        int L = 12;
+        int L = 10;
         for (int[] c : new int[][]{{x1 + 6, y1 + 6, 1, 1}, {x2 - 6, y1 + 6, -1, 1}, {x1 + 6, y2 - 6, 1, -1}, {x2 - 6, y2 - 6, -1, -1}}) {
             g.fill(Math.min(c[0], c[0] + c[2] * L), c[1], Math.max(c[0], c[0] + c[2] * L), c[1] + 1, 0xFFFFFFFF);
             g.fill(c[0], Math.min(c[1], c[1] + c[3] * L), c[0] + 1, Math.max(c[1], c[1] + c[3] * L), 0xFFFFFFFF);
         }
-        text(g, "Apunta y toma la foto", px + (W - font.width("Apunta y toma la foto")) / 2, y1 + 58, 0xFF9aa3b5);
-        int cx = px + W / 2, cy = y2 + 26;
-        boolean hov = mx >= cx - 15 && mx < cx + 15 && my >= cy - 15 && my < cy + 15;
-        rrect(g, cx - 15, cy - 15, cx + 15, cy + 15, 15, 0xFFFFFFFF);
-        rrect(g, cx - 12, cy - 12, cx + 12, cy + 12, 12, hov ? 0xFFd8d8d8 : 0xFFf2f2f2);
-        btns.add(new Btn(cx - 15, cy - 15, 30, 30, "", 0, PhoneCamera::shoot));
-        text(g, "Se guarda en la carpeta screenshots", px + (W - font.width("Se guarda en la carpeta screenshots")) / 2, cy + 22, 0xFF7f8aa3);
+        ctext(g, "Visor en vivo", px + W / 2, y1 + 30, 0xFF9aa3b5);
+        btn(g, cx, y2 + 8, cw, 18, "Abrir cámara", 0x2b7de0, PhoneCamera::enter, mx, my);
+        wrap(g, "Apuntas con el mouse. Rueda: zoom. Clic izquierdo: foto. Clic derecho: salir.", cx, y2 + 32, cw, 0xFF9aa3b5, 5);
     }
 
     private void loadShots() {
@@ -2077,13 +2167,13 @@ public class PhoneScreen extends Screen {
 
 
     private void drawGallery(GuiGraphics g, int mx, int my) {
-        title(g, "Galería");
+        title(g, pickFor != 0 ? "Elegir foto" : "Galería");
         int cx = px + 8, cw = W - 16;
         if (shots.isEmpty()) {
             text(g, "Aún no hay fotos.", cx, top + 6, 0xFFD0D4DE);
             text(g, "Usa la Cámara o F2.", cx, top + 18, 0xFF9aa3b5);
         } else {
-            int bh = 100;
+            int bh = 84;
             rrect(g, cx, top, cx + cw, top + bh, 5, 0xFF05060a);
             if (shotTex != null && shotW > 0) {
                 float s = Math.min((cw - 4f) / shotW, (bh - 4f) / shotH);
@@ -2094,10 +2184,24 @@ public class PhoneScreen extends Screen {
             String nm = fit(shots.get(shotIdx).getName(), cw - 40);
             text(g, nm, cx, top + bh + 14, 0xFF7f8aa3);
             int half = (cw - 3) / 2;
-            btn(g, cx, top + bh + 28, half, 16, "< Anterior", 0x44506e, () -> { shotIdx = (shotIdx + shots.size() - 1) % shots.size(); loadShotTex(); }, mx, my);
-            btn(g, cx + half + 3, top + bh + 28, half, 16, "Siguiente >", 0x44506e, () -> { shotIdx = (shotIdx + 1) % shots.size(); loadShotTex(); }, mx, my);
+            btn(g, cx, top + bh + 26, half, 14, "< Anterior", 0x44506e, () -> { shotIdx = (shotIdx + shots.size() - 1) % shots.size(); loadShotTex(); }, mx, my);
+            btn(g, cx + half + 3, top + bh + 26, half, 14, "Siguiente >", 0x44506e, () -> { shotIdx = (shotIdx + 1) % shots.size(); loadShotTex(); }, mx, my);
+            if (pickFor != 0) {
+                btn(g, cx, top + bh + 44, cw, 16, "Usar esta foto", 0x2e9e5b, this::usePicked, mx, my);
+            } else {
+                btn(g, cx, top + bh + 44, half, 16, "Instagram", 0xe1306c, () -> {
+                    byte[] b = shotBytes();
+                    if (b == null) { note("No se pudo preparar la foto."); return; }
+                    attach = b; PhotoCache.setPreview(b); commentId = 0; draft = ""; go(Page.SOCIAL_POST);
+                }, mx, my);
+                btn(g, cx + half + 3, top + bh + 44, half, 16, "WhatsApp", 0x25a244, () -> {
+                    byte[] b = shotBytes();
+                    if (b == null) { note("No se pudo preparar la foto."); return; }
+                    attach = b; attachChat = true; peer = ""; go(Page.MSGS); sendSync();
+                }, mx, my);
+            }
         }
-        btn(g, cx, top + 160, cw, 16, "Abrir carpeta de fotos", 0xa855f7, () -> Util.getPlatform().openFile(new File(Minecraft.getInstance().gameDirectory, "screenshots")), mx, my);
+        if (pickFor == 0) btn(g, cx, shots.isEmpty() ? top + 36 : top + 84 + 64, cw, 14, "Abrir carpeta de fotos", 0xa855f7, () -> Util.getPlatform().openFile(new File(Minecraft.getInstance().gameDirectory, "screenshots")), mx, my);
     }
 
     private void drawWeather(GuiGraphics g) {
