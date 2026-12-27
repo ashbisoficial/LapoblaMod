@@ -88,6 +88,8 @@ public class PhoneScreen extends Screen {
 
     // --- estado de pantalla de bloqueo / inicio ---
     private boolean locked;
+    private float zoom = 1f;
+    private int focX = -1, focY = -1;
     private long animStart;
     private boolean closing;
     private int lockStage;               // 0 = pantalla con widgets, 1 = ingresar codigo
@@ -168,12 +170,15 @@ public class PhoneScreen extends Screen {
             px = (width - W) / 2;
         }
         py = (height - H) / 2;
+        float tw = model == PhoneModel.DUO ? 2 * W + 14 : W;
+        zoom = Math.max(1f, Math.min(1.9f, Math.min((height - 20f) / (H + 26f), (width - 20f) / (tw + 26f))));
         top = py + 34;
         bottom = py + H - 26;
         rebuild();
     }
 
     private void go(Page p) {
+        focX = -1;
         page = p;
         scroll = 0;
         rebuild();
@@ -370,9 +375,14 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
+    public void render(GuiGraphics g, int mx0, int my0, float pt) {
         renderBackground(g);
         btns.clear();
+        final int mx = (int) zx(mx0), my = (int) zy(my0);
+        g.pose().pushPose();
+        g.pose().translate(width / 2f, height / 2f, 0);
+        g.pose().scale(zoom, zoom, 1f);
+        g.pose().translate(-width / 2f, -height / 2f, 0);
         float ap = animP();
         boolean anim = ap < 1f;
         if (anim) {
@@ -423,8 +433,57 @@ public class PhoneScreen extends Screen {
             g.pose().popPose();
             btns.clear();
         }
+        drawFocus(g);
         super.render(g, mx, my, pt);
+        g.pose().popPose();
     }
+
+    private void drawFocus(GuiGraphics g) {
+        if (locked || focX < 0) return;
+        Btn b = btnAt(focX, focY);
+        if (b == null) return;
+        int c = 0xFFFFE066;
+        g.fill(b.x - 1, b.y - 1, b.x + b.w + 1, b.y, c); g.fill(b.x - 1, b.y + b.h, b.x + b.w + 1, b.y + b.h + 1, c);
+        g.fill(b.x - 1, b.y, b.x, b.y + b.h, c); g.fill(b.x + b.w, b.y, b.x + b.w + 1, b.y + b.h, c);
+    }
+
+    private Btn btnAt(int x, int y) {
+        Btn best = null;
+        for (Btn b : btns) {
+            if (b.w <= 0 || b.h <= 0 || x < b.x || x >= b.x + b.w || y < b.y || y >= b.y + b.h) continue;
+            if (best == null || b.w * b.h < best.w * best.h) best = b;
+        }
+        return best;
+    }
+
+    /** Navegacion con flechas: mueve el foco al boton mas cercano en esa direccion. Devuelve false si no habia a donde ir. */
+    private boolean moveFocus(int dx, int dy) {
+        Btn cur = focX < 0 ? null : btnAt(focX, focY);
+        int cx = cur == null ? px + W / 2 : cur.x + cur.w / 2, cy = cur == null ? py + 20 : cur.y + cur.h / 2;
+        Btn best = null;
+        double bs = Double.MAX_VALUE;
+        for (Btn b : btns) {
+            if (b == cur || b.w < 6 || b.h < 6 || b.y < py + 14 || b.y + b.h > py + H || b.w > W - 4 && b.h > H / 2) continue;
+            int bx = b.x + b.w / 2, by = b.y + b.h / 2;
+            double fwd = dx != 0 ? (bx - cx) * dx : (by - cy) * dy;
+            double side = dx != 0 ? Math.abs(by - cy) : Math.abs(bx - cx);
+            if (cur == null) { fwd = 1; side = Math.hypot(bx - cx, by - cy); }
+            if (fwd < 3) continue;
+            double sc = fwd + side * 2.5;
+            if (sc < bs) { bs = sc; best = b; }
+        }
+        if (best == null) return false;
+        focX = best.x + best.w / 2; focY = best.y + best.h / 2;
+        return true;
+    }
+
+    private void scis(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        float cx = width / 2f, cy = height / 2f;
+        g.enableScissor(Math.round(cx + (x0 - cx) * zoom), Math.round(cy + (y0 - cy) * zoom), Math.round(cx + (x1 - cx) * zoom), Math.round(cy + (y1 - cy) * zoom));
+    }
+
+    private double zx(double x) { return (x - width / 2.0) / zoom + width / 2.0; }
+    private double zy(double y) { return (y - height / 2.0) / zoom + height / 2.0; }
 
     private float animP() {
         if (model != PhoneModel.FOLD && model != PhoneModel.FLIP && model != PhoneModel.DUO) return 1f;
@@ -982,7 +1041,7 @@ public class PhoneScreen extends Screen {
         slide *= 0.72f;
         if (Math.abs(slide) < 0.6f) slide = 0;
         int x0 = px + (W - cols * cell) / 2, off = (int) slide;
-        g.enableScissor(px, y0 - 4, px + W, py + H - (style == 0 ? 58 : 22));
+        scis(g, px, y0 - 4, px + W, py + H - (style == 0 ? 58 : 22));
         for (int pg = 0; pg < homePages; pg++) {
             int dx = (pg - homePage) * W + off;
             if (Math.abs(dx) >= W) continue;
@@ -1181,7 +1240,7 @@ public class PhoneScreen extends Screen {
         ListTag ms = th.getList("msgs", Tag.TAG_COMPOUND);
         int y = py + H - 52;
         int minY = top;
-        g.enableScissor(px, top, px + W, py + H - 50);
+        scis(g, px, top, px + W, py + H - 50);
         for (int i = ms.size() - 1; i >= 0 && y > minY - 40; i--) {
             CompoundTag m = ms.getCompound(i);
             boolean me = m.getBoolean("me");
@@ -1279,7 +1338,7 @@ public class PhoneScreen extends Screen {
         }
         scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (bottom - top))));
         int y = top - scroll;
-        g.enableScissor(px, top, px + W, bottom);
+        scis(g, px, top, px + W, bottom);
         int oldTop = clipTop, oldBot = clipBottom;
         clipTop = top; clipBottom = bottom;
         for (int i = 0; i < ns.size(); i++) {
@@ -1388,7 +1447,7 @@ public class PhoneScreen extends Screen {
         net.minecraft.world.entity.player.Player other = null;
         try { other = mc.level == null ? null : mc.level.getPlayerByUUID(java.util.UUID.fromString(c.getString("peer"))); } catch (IllegalArgumentException ignored) { }
         if (active && video && other != null) {
-            g.enableScissor(fx, fy, fx + fw, fy + fh);
+            scis(g, fx, fy, fx + fw, fy + fh);
             net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, fx + fw / 2, fy + fh - 6, 34, (float) (fx + fw / 2) - mx, (float) (fy + 10) - my, other);
             g.disableScissor();
         } else {
@@ -1446,7 +1505,7 @@ public class PhoneScreen extends Screen {
         }
         scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (bottom - top))));
         int y = top - scroll;
-        g.enableScissor(px, top, px + W, bottom);
+        scis(g, px, top, px + W, bottom);
         int oldTop = clipTop, oldBot = clipBottom;
         clipTop = top; clipBottom = bottom;
         for (int i = 0; i < ps.size(); i++) {
@@ -2144,7 +2203,7 @@ public class PhoneScreen extends Screen {
         scroll = Math.max(0, Math.min(scroll, Math.max(0, count - visible)));
         int oldTop = clipTop, oldBot = clipBottom;
         clipTop = from; clipBottom = to;
-        g.enableScissor(px, from, px + W, to);
+        scis(g, px, from, px + W, to);
         for (int i = scroll; i < Math.min(count, scroll + visible + 1); i++) {
             int y = from + (i - scroll) * rowH;
             if (y + rowH > to + rowH) break;
@@ -2155,7 +2214,8 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx0, double my0, double delta) {
+        final double mx = zx(mx0), my = zy(my0);
         if (locked) return true;
         if (page == Page.HOME && Math.floorMod(PhonePrefs.menu, 3) != 2) {
             changePage(delta < 0 ? 1 : -1);
@@ -2166,7 +2226,9 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(double mx0, double my0, int button) {
+        final double mx = zx(mx0), my = zy(my0);
+        focX = -1;
         pressing = false;
         pressedBtn = null;
         if (super.mouseClicked(mx, my, button)) return true;
@@ -2201,7 +2263,8 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    public boolean mouseDragged(double mx0, double my0, int button, double dx, double dy) {
+        final double mx = zx(mx0), my = zy(my0);
         if (patDown) {
             patMx = mx; patMy = my;
             int n = patNodeAt(mx, my);
@@ -2212,7 +2275,8 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(double mx0, double my0, int button) {
+        final double mx = zx(mx0), my = zy(my0);
         if (patDown) { patDown = false; patSubmit(); return true; }
         if (!pressing) return super.mouseReleased(mx, my, button);
         pressing = false;
@@ -2253,7 +2317,23 @@ public class PhoneScreen extends Screen {
             if (key == 256 && lockStage >= 1) { lockStage = 0; secret = ""; return true; }
             return super.keyPressed(key, scan, mods);
         }
-        if (page == Page.HOME && Math.floorMod(PhonePrefs.menu, 3) != 2) {
+        boolean typing = getFocused() instanceof net.minecraft.client.gui.components.EditBox eb && eb.isFocused();
+        if (!typing && page != Page.SNAKE && page != Page.CAMERA) {
+            int ddx = key == 263 ? -1 : key == 262 ? 1 : 0, ddy = key == 265 ? -1 : key == 264 ? 1 : 0;
+            if (ddx != 0 || ddy != 0) {
+                if (moveFocus(ddx, ddy)) return true;
+                if (page == Page.HOME && ddx != 0 && Math.floorMod(PhonePrefs.menu, 3) != 2) { focX = -1; changePage(ddx); return true; }
+                if (focX < 0 || ddy == 0) return true;
+                if (ddy != 0 && page != Page.HOME) { scroll = Math.max(0, scroll + ddy); return true; }
+                return true;
+            }
+            if ((key == 257 || key == 335 || key == 32) && focX >= 0 && !(page == Page.CHAT)) {
+                Btn b = btnAt(focX, focY);
+                if (b != null) { b.run.run(); focX = -1; return true; }
+            }
+            if (key == 259 && page != Page.HOME) { peer = ""; focX = -1; go(Page.HOME); return true; }
+        }
+        if (page == Page.HOME && Math.floorMod(PhonePrefs.menu, 3) != 2 && focX < 0) {
             if (key == 263) { changePage(-1); return true; }
             if (key == 262) { changePage(1); return true; }
         }
