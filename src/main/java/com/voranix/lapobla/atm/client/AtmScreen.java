@@ -128,7 +128,7 @@ public class AtmScreen extends Screen {
         rr(g, x0 - 6, y0 - 6, x0 + W + 6, y0 + H + 6, 10, 0xFF4a515d);
         rr(g, x0, y0, x0 + W, y0 + H, 6, 0xFF0d1a33);
         for (int i = 0; i < H; i += 2) g.fill(x0 + 2, y0 + i, x0 + W - 2, y0 + i + 1, 0x10FFFFFF);
-        String stage = local.isEmpty() ? st.getString("stage") : local;
+        String stage = st.getString("stage").equals("collect") ? "collect" : local.isEmpty() ? st.getString("stage") : local;
         boolean authed = st.getBoolean("authed");
         // cabecera: nombre del banco y saldo siempre visibles
         g.fill(x0, y0, x0 + W, y0 + 34, 0xFF14407e);
@@ -157,6 +157,7 @@ public class AtmScreen extends Screen {
             case "setpin", "chpin" -> drawPin(g, mx, my, true);
             case "pin" -> drawPin(g, mx, my, false);
             case "menu" -> drawMenu(g, mx, my);
+            case "collect" -> drawCollect(g, mx, my);
             case "dep", "ret" -> drawAmount(g, mx, my, stage.equals("ret"));
             default -> { }
         }
@@ -166,6 +167,25 @@ public class AtmScreen extends Screen {
             g.drawString(font, m, x0 + (W - font.width(m)) / 2, y0 + H - 18, 0xFFFFFFFF, false);
         }
         g.pose().popPose();
+    }
+
+    private void drawCollect(GuiGraphics g, int mx, int my) {
+        int cx = x0 + W / 2;
+        bigText(g, "Retira tu efectivo", cx, y0 + 46, 1.3f, 0xFFFFFFFF);
+        bigText(g, Money.pesos(st.getLong("pend")), cx, y0 + 64, 1.4f, 0xFF7dffa8);
+        // bandeja y billetes saliendo
+        int sy = y0 + 150;
+        int prog = Math.min(40, tickN % 90);
+        int rise = Math.min(34, prog * 2);
+        for (int i = 0; i < 3; i++) {
+            int bx = cx - 40 + i * 14, by = sy - rise + i * 3 - (i == 1 ? 4 : 0);
+            rr(g, bx, by, bx + 54, by + 26, 2, 0xFF2f7d4b);
+            rr(g, bx + 2, by + 2, bx + 52, by + 24, 2, 0xFF4fbf7a);
+            g.fill(bx + 20, by + 8, bx + 34, by + 18, 0xFF2f7d4b);
+        }
+        rr(g, cx - 56, sy, cx + 56, sy + 10, 3, 0xFF050a14);
+        rr(g, cx - 58, sy + 8, cx + 58, sy + 14, 3, 0xFF3a4252);
+        button(g, cx - 60, y0 + 172, 120, 20, "Recoger efectivo", 0x2e9e5b, mx, my, () -> send("atm_collect", new CompoundTag()));
     }
 
     private void drawCard(GuiGraphics g, int mx, int my, boolean has) {
@@ -301,6 +321,7 @@ public class AtmScreen extends Screen {
         String stage = local.isEmpty() ? st.getString("stage") : local;
         boolean pin = stage.equals("pin") || stage.equals("setpin") || stage.equals("chpin");
         boolean amt = stage.equals("dep") || stage.equals("ret");
+        if (stage.equals("collect") && (key == 257 || key == 335)) { send("atm_collect", new CompoundTag()); return true; }
         if (pin || amt) {
             String d = key >= 48 && key <= 57 ? String.valueOf(key - 48) : key >= 320 && key <= 329 ? String.valueOf(key - 320) : null;
             if (d != null) {

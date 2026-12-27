@@ -29,9 +29,28 @@ public final class AtmServer {
         boolean card, authed;
         int fails;
         long lockUntil;
+        java.util.List<ItemStack> pending = new java.util.ArrayList<>();
+        long pendAmt;
     }
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+
+    private static void addStacks(Session s, net.minecraft.world.item.Item item, long count) {
+        while (count > 0) {
+            int n = (int) Math.min(count, item.getMaxStackSize());
+            s.pending.add(new ItemStack(item, n));
+            count -= n;
+        }
+    }
+
+    private static void collect(ServerPlayer p, Session s) {
+        for (ItemStack st : s.pending) {
+            if (!p.getInventory().add(st)) p.drop(st, false);
+        }
+        s.pending.clear();
+        s.pendAmt = 0;
+        p.containerMenu.broadcastChanges();
+    }
 
     private static boolean hasCard(ServerPlayer p) {
         for (ItemStack s : p.getInventory().items) if (CardItem.isOwnedBy(s, p.getUUID())) return true;
@@ -43,11 +62,13 @@ public final class AtmServer {
         CompoundTag t = new CompoundTag();
         t.putBoolean("_atm", true);
         String stage;
-        if (!s.card) stage = hasCard(p) ? "card" : "nocard";
+        if (s.pendAmt > 0) stage = "collect";
+        else if (!s.card) stage = hasCard(p) ? "card" : "nocard";
         else if (!bank.hasPin(p.getUUID())) stage = "setpin";
         else if (!s.authed) stage = "pin";
         else stage = "menu";
         t.putString("stage", stage);
+        t.putLong("pend", s.pendAmt);
         t.putLong("bal", bank.balance(p.getUUID()));
         t.putLong("cash", Cash.count(p));
         t.putString("name", p.getGameProfile().getName());
@@ -84,8 +105,11 @@ public final class AtmServer {
         String toast = null;
         boolean ok = true;
         switch (action) {
-            case "atm_close" -> { SESSIONS.remove(p.getUUID()); return; }
-            case "atm_sync" -> { }
+            case "atm_close" -> { collect(p, s); SESSIONS.remove(p.getUUID()); return; }
+            case "atm_sync" -> { if (s.pendAmt > 0) AtmBlock.startDispensing(lv, s.pos); }
+            case "atm_collect" -> {
+                if (s.pendAmt > 0) { toast = "Recogiste " + Money.pesos(s.pendAmt) + "."; collect(p, s); lv.playSound(null, s.pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.8f, 1.1f); }
+            }
             case "atm_card_give" -> {
                 if (hasCard(p)) { toast = "Ya tienes tu tarjeta."; ok = false; }
                 else {
@@ -119,28 +143,34 @@ public final class AtmServer {
                 }
             }
             case "atm_deposit" -> {
-                if (!s.authed) return;
+                if (!s.authed || s.pendAmt > 0) return;
                 var r = com.voranix.lapobla.economy.BankOps.deposit(p, a.getLong("amount"));
                 toast = r.message(); ok = r.ok();
                 if (ok) lv.playSound(null, s.pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8f, 1.5f);
             }
             case "atm_withdraw" -> {
-                if (!s.authed) return;
+                if (!s.authed || s.pendAmt > 0) return;
                 long amt = a.getLong("amount");
                 if (amt <= 0) { toast = "Ingresa un monto."; ok = false; }
                 else if (!bank.withdraw(p.getUUID(), amt)) { toast = "Saldo insuficiente."; ok = false; }
                 else {
+                    long left = amt;
                     if (a.getBoolean("notes")) {
-                        long left = amt;
                         for (int i = Money.NOTE_VALUES.length - 1; i >= 0; i--) {
                             long v = Money.NOTE_VALUES[i];
                             long n = left / v;
                             left %= v;
-                            if (n > 0) Cash.giveItem(p, ModItems.NOTES.get(v).get(), (int) n);
+                            addStacks(s, ModItems.NOTES.get(v).get(), n);
                         }
-                        if (left > 0) Cash.give(p, left);
-                    } else Cash.give(p, amt);
-                    toast = "Retiraste " + Money.pesos(amt) + ".";
+                    }
+                    for (com.voranix.lapobla.economy.Coin coin : com.voranix.lapobla.economy.Coin.DESCENDING) {
+                        if (coin.item() == null) continue;
+                        long n = left / coin.units();
+                        left %= coin.units();
+                        addStacks(s, coin.item(), n);
+                    }
+                    s.pendAmt = amt;
+                    toast = "Retira tu efectivo de la bandeja.";
                     AtmBlock.startDispensing(lv, s.pos);
                 }
             }

@@ -150,7 +150,7 @@ public final class PhoneServer {
             } else if (PhoneItem.checkCode(ph, a.getString("code"))) {
                 f[0] = 0;
                 UNLOCKED.put(p.getUUID(), id);
-                PhoneNet.sendState(p, withToast(state(p, d, ""), "Desbloqueado.", true));
+                PhoneNet.sendState(p, state(p, d, ""));
             } else {
                 f[0]++;
                 String msg = "Código incorrecto.";
@@ -356,6 +356,17 @@ public final class PhoneServer {
                         CompoundTag c = new CompoundTag(); c.putString("n", p.getGameProfile().getName()); c.putString("t", text);
                         cs.add(c); e.put("comments", cs); d.setDirty(); toast = "Comentado.";
                     }
+                }
+                case "follow" -> {
+                    String uid = a.getString("uid");
+                    if (uid.equals(p.getUUID().toString())) return;
+                    ListTag fl = d.personal(p.getUUID()).getList("follows", Tag.TAG_STRING);
+                    StringTag u = StringTag.valueOf(uid);
+                    boolean was = fl.remove(u);
+                    if (!was) fl.add(u);
+                    d.personal(p.getUUID()).put("follows", fl);
+                    d.setDirty();
+                    toast = was ? "Dejaste de seguir." : "Ahora sigues a esta cuenta.";
                 }
                 case "post_del" -> {
                     d.social.removeIf(t -> {
@@ -696,7 +707,9 @@ public final class PhoneServer {
         }
         t.put("calls", d.personal(me).getList("calls", Tag.TAG_COMPOUND));
         ListTag posts = new ListTag();
-        for (int i = 0; i < Math.min(25, d.social.size()); i++) {
+        ListTag myFollows = d.personal(me).getList("follows", Tag.TAG_STRING);
+        t.putInt("nfollow", myFollows.size());
+        for (int i = 0; i < Math.min(40, d.social.size()); i++) {
             CompoundTag e = d.social.getCompound(i);
             CompoundTag o = new CompoundTag();
             o.putInt("id", e.getInt("id")); o.putString("name", e.getString("name")); o.putString("text", e.getString("text"));
@@ -705,6 +718,8 @@ public final class PhoneServer {
             o.putInt("likes", likes.size());
             o.putBoolean("liked", likes.contains(StringTag.valueOf(me.toString())));
             o.putBoolean("mine", e.getString("uid").equals(me.toString()));
+            o.putString("uid", e.getString("uid"));
+            o.putBoolean("following", myFollows.contains(StringTag.valueOf(e.getString("uid"))));
             ListTag cs = e.getList("comments", Tag.TAG_COMPOUND);
             o.putInt("ccount", cs.size());
             ListTag lastC = new ListTag();

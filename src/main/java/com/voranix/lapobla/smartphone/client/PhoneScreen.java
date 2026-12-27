@@ -32,8 +32,8 @@ public class PhoneScreen extends Screen {
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
 
     private static final List<App> APPS = List.of(
-            new App("Banco", "$", 0x2e9e5b, Page.BANK), new App("Mensajes", "Msj", 0x2b7de0, Page.MSGS),
-            new App("Contactos", "Ctc", 0x8a5cd6, Page.CONTACTS), new App("Llamadas", "Tel", 0x2fb55a, Page.CALLS), new App("Redes", "@", 0xe1306c, Page.SOCIAL), new App("Mercado", "Mkt", 0xe08a2b, Page.MARKET),
+            new App("Banco", "$", 0x2e9e5b, Page.BANK), new App("WhatsApp", "WA", 0x25a244, Page.MSGS),
+            new App("Contactos", "Ctc", 0x8a5cd6, Page.CONTACTS), new App("Llamadas", "Tel", 0x2fb55a, Page.CALLS), new App("Instagram", "IG", 0xe1306c, Page.SOCIAL), new App("Mercado", "Mkt", 0xe08a2b, Page.MARKET),
             new App("Noticias", "VX", 0xd6a21f, Page.NEWS), new App("SOS", "SOS", 0xd63a3a, Page.SOS),
             new App("Notas", "Nts", 0xc9b02e, Page.NOTES), new App("Calendario", "Cal", 0xe05a7a, Page.EVENTS),
             new App("GPS", "GPS", 0x2aa9a0, Page.GPS), new App("Reloj", "Hr", 0x555a66, Page.CLOCK),
@@ -328,6 +328,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void text(GuiGraphics g, String s, int x, int y, int color) {
+        if (x >= px && x < px + W - 6) s = font.plainSubstrByWidth(s, px + W - 6 - x);
         g.drawString(font, s, x, y, color, false);
     }
 
@@ -1212,19 +1213,20 @@ public class PhoneScreen extends Screen {
         text(g, Money.pesos(st().getLong("bal")), 0, 0, 0xFF6fe39a);
         g.pose().popPose();
         text(g, "Efectivo encima: " + Money.pesos(st().getLong("cash")), cx, top + 26, 0xFF9aa3b5);
-        btn(g, cx, top + 38, cw, 14, "Depositar todo mi efectivo", 0x2e9e5b, () -> act("deposit", new CompoundTag()), mx, my);
+        btn(g, cx, top + 38, cw, 14, "Depositar mi efectivo", 0x2e9e5b, () -> act("deposit", new CompoundTag()), mx, my);
         long[] amts = {1000, 5000, 10000};
+        int bw3 = (cw - 8) / 3;
         for (int i = 0; i < 3; i++) {
             long v = amts[i];
-            btn(g, cx + i * 48, top + 56, 44, 14, "-" + Money.format(v), 0x3a4152, () -> {
+            btn(g, cx + i * (bw3 + 4), top + 56, bw3, 14, "-" + (v / 1000) + "k", 0x3a4152, () -> {
                 CompoundTag a = new CompoundTag(); a.putLong("amount", v); act("withdraw", a);
             }, mx, my);
         }
-        text(g, "Transferir a otro jugador", cx, top + 79, 0xFFFFFFFF);
+        text(g, "Transferir a un jugador", cx, top + 79, 0xFFFFFFFF);
         ListTag on = st().getList("online", Tag.TAG_STRING);
         for (int i = 0; i < Math.min(3, on.size()); i++) {
             String n = on.getString(i);
-            btn(g, cx + i * 48, top + 128, 44, 14, fit(n, 40), 0x3a4152, () -> boxes.get("name").setValue(n), mx, my);
+            btn(g, cx + i * (bw3 + 4), top + 128, bw3, 14, fit(n, bw3 - 4), 0x3a4152, () -> boxes.get("name").setValue(n), mx, my);
         }
         btn(g, cx, top + 146, cw, 16, "Transferir", 0x2b7de0, () -> {
             CompoundTag a = new CompoundTag();
@@ -1235,7 +1237,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void drawMsgs(GuiGraphics g, int mx, int my) {
-        title(g, "Mensajes");
+        title(g, "WhatsApp");
         btn(g, px + W - 50, py + 20, 42, 11, "Nuevo", 0x2b7de0, () -> go(Page.CONTACTS), mx, my);
         ListTag th = list("threads");
         if (th.isEmpty()) {
@@ -1312,8 +1314,8 @@ public class PhoneScreen extends Screen {
     private void drawMarket(GuiGraphics g, int mx, int my) {
         title(g, "Mercado");
         int cx = px + 8, cw = W - 16;
-        btn(g, cx, top - 2 + 0, 68, 13, "Comprar", sellTab ? 0x3a4152 : 0x2b7de0, () -> { sellTab = false; go(Page.MARKET); }, mx, my);
-        btn(g, cx + 72, top - 2, 68, 13, "Vender", sellTab ? 0x2b7de0 : 0x3a4152, () -> { sellTab = true; go(Page.MARKET); }, mx, my);
+        btn(g, cx, top - 2 + 0, (cw - 4) / 2, 13, "Comprar", sellTab ? 0x3a4152 : 0x2b7de0, () -> { sellTab = false; go(Page.MARKET); }, mx, my);
+        btn(g, cx + (cw - 4) / 2 + 4, top - 2, (cw - 4) / 2, 13, "Vender", sellTab ? 0x2b7de0 : 0x3a4152, () -> { sellTab = true; go(Page.MARKET); }, mx, my);
         if (sellTab) {
             wrap(g, "Sostén en la otra mano el ítem que quieres vender, escribe el precio y publica. Pagan a tu cuenta del banco.", cx, top + 18, cw, 0xFF9aa3b5, 4);
             btn(g, cx, top + 70, cw, 16, "Publicar ítem de la otra mano", 0x2e9e5b, () -> {
@@ -1510,46 +1512,69 @@ public class PhoneScreen extends Screen {
         }
     }
 
+    private boolean feedFollow;
+
     private void drawSocial(GuiGraphics g, int mx, int my) {
-        title(g, "Redes");
+        title(g, "Instagram");
         int cx = px + 8, cw = W - 16;
-        btn(g, px + W - 62, py + 20, 54, 11, "Publicar", 0xe1306c, () -> { commentId = 0; go(Page.SOCIAL_POST); }, mx, my);
-        ListTag ps = list("posts");
-        if (ps.isEmpty()) { wrap(g, "Aún no hay publicaciones. Sé el primero en publicar.", cx, top + 4, cw, 0xFF9aa3b5, 4); return; }
+        btn(g, px + W - 38, py + 20, 30, 11, "+", 0xe1306c, () -> { commentId = 0; go(Page.SOCIAL_POST); }, mx, my);
+        int tw = (cw - 4) / 2;
+        btn(g, cx, top - 2, tw, 12, "Para ti", feedFollow ? 0x3a4152 : 0xe1306c, () -> { feedFollow = false; scroll = 0; }, mx, my);
+        btn(g, cx + tw + 4, top - 2, tw, 12, "Siguiendo", feedFollow ? 0xe1306c : 0x3a4152, () -> { feedFollow = true; scroll = 0; }, mx, my);
+        ListTag all = list("posts");
+        List<CompoundTag> ps = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            CompoundTag c = all.getCompound(i);
+            if (!feedFollow || c.getBoolean("following") || c.getBoolean("mine")) ps.add(c);
+        }
+        int ftop = top + 14;
+        if (ps.isEmpty()) { wrap(g, feedFollow ? "Aún no sigues a nadie con publicaciones. Sigue cuentas desde Para ti." : "Aún no hay publicaciones. Sé el primero en publicar.", cx, ftop + 4, cw, 0xFF9aa3b5, 4); return; }
         boolean staff = st().getBoolean("staff");
         int[] hs = new int[ps.size()];
         int total = 0;
         for (int i = 0; i < ps.size(); i++) {
-            CompoundTag c = ps.getCompound(i);
-            int lines = Math.min(6, font.split(Component.literal(c.getString("text")), cw).size());
-            hs[i] = 14 + lines * 10 + c.getList("comments", 10).size() * 10 + 18 + 6;
+            CompoundTag c = ps.get(i);
+            int lines = Math.min(6, font.split(Component.literal(c.getString("text")), cw - 8).size());
+            hs[i] = 24 + lines * 10 + c.getList("comments", 10).size() * 10 + 20 + 8;
             total += hs[i];
         }
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (bottom - top))));
-        int y = top - scroll;
-        scis(g, px, top, px + W, bottom);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, total - (bottom - ftop))));
+        int y = ftop - scroll;
+        scis(g, px, ftop, px + W, bottom);
         int oldTop = clipTop, oldBot = clipBottom;
-        clipTop = top; clipBottom = bottom;
+        clipTop = ftop; clipBottom = bottom;
         for (int i = 0; i < ps.size(); i++) {
-            CompoundTag c = ps.getCompound(i);
-            g.fill(px + 4, y, px + W - 4, y + hs[i] - 3, 0xFF1b1e27);
-            text(g, fit(c.getString("name"), cw - 30), cx, y + 3, 0xFFFF7fb0);
-            String ag = ago(c.getLong("time"));
-            text(g, ag, cx + cw - font.width(ag), y + 3, 0xFF7f8799);
-            int ny = wrap(g, c.getString("text"), cx, y + 14, cw, 0xFFE3E6EF, 6);
+            CompoundTag c = ps.get(i);
+            g.fill(px + 4, y, px + W - 4, y + hs[i] - 4, 0xFF1b1e27);
+            String nm = c.getString("name");
+            int hue = Math.abs(nm.hashCode()) % 360;
+            int av = java.awt.Color.HSBtoRGB(hue / 360f, 0.55f, 0.85f) | 0xFF000000;
+            rrect(g, cx - 1, y + 3, cx + 15, y + 19, 8, 0xFFFFFFFF);
+            rrect(g, cx, y + 4, cx + 14, y + 18, 7, av);
+            text(g, nm.isEmpty() ? "?" : nm.substring(0, 1).toUpperCase(), cx + 5, y + 8, 0xFFFFFFFF);
+            text(g, fit(nm, cw - 80), cx + 20, y + 4, 0xFFFFFFFF);
+            text(g, ago(c.getLong("time")), cx + 20, y + 13, 0xFF7f8799);
+            String uid = c.getString("uid");
+            if (!c.getBoolean("mine")) {
+                boolean fo = c.getBoolean("following");
+                btn(g, cx + cw - 46, y + 5, 44, 12, fo ? "Siguiendo" : "Seguir", fo ? 0x3a4152 : 0x2b7de0, () -> {
+                    CompoundTag a = new CompoundTag(); a.putString("uid", uid); act("follow", a);
+                }, mx, my);
+            }
+            int ny = wrap(g, c.getString("text"), cx + 2, y + 24, cw - 8, 0xFFE3E6EF, 6);
             ListTag cm = c.getList("comments", 10);
             for (int k = 0; k < cm.size(); k++) {
                 CompoundTag m = cm.getCompound(k);
-                text(g, fit(m.getString("n") + ": " + m.getString("t"), cw), cx, ny + 1, 0xFF9aa3b5);
+                text(g, fit(m.getString("n") + " " + m.getString("t"), cw - 6), cx + 2, ny + 1, 0xFF9aa3b5);
                 ny += 10;
             }
             int id = c.getInt("id");
             boolean liked = c.getBoolean("liked");
-            btn(g, cx, ny + 2, 40, 13, (liked ? "♥ " : "♡ ") + c.getInt("likes"), liked ? 0xe1306c : 0x3a4152, () -> {
+            btn(g, cx, ny + 3, 38, 13, (liked ? "♥ " : "♡ ") + c.getInt("likes"), liked ? 0xe1306c : 0x3a4152, () -> {
                 CompoundTag a = new CompoundTag(); a.putInt("id", id); act("post_like", a);
             }, mx, my);
-            btn(g, cx + 44, ny + 2, 46, 13, "Com " + c.getInt("ccount"), 0x2b7de0, () -> { commentId = id; go(Page.SOCIAL_POST); }, mx, my);
-            if (c.getBoolean("mine") || staff) btn(g, cx + cw - 34, ny + 2, 34, 13, "Borrar", 0x8a3333, () -> {
+            btn(g, cx + 42, ny + 3, 38, 13, "Com " + c.getInt("ccount"), 0x2b7de0, () -> { commentId = id; go(Page.SOCIAL_POST); }, mx, my);
+            if (c.getBoolean("mine") || staff) btn(g, cx + cw - 34, ny + 3, 34, 13, "Borrar", 0x8a3333, () -> {
                 CompoundTag a = new CompoundTag(); a.putInt("id", id); act("post_del", a);
             }, mx, my);
             y += hs[i];
