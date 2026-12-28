@@ -78,7 +78,7 @@ public class CoffeeMakerBlock extends HorizontalDirectionalBlock {
             return InteractionResult.CONSUME;
         }
         ItemStack held = player.getItemInHand(hand);
-        if (!held.is(Items.COCOA_BEANS)) {
+        if (!held.is(com.voranix.lapobla.ModItems.COFFEE_BEANS.get()) && !held.is(Items.COCOA_BEANS)) {
             player.displayClientMessage(Component.translatable("lapobla.coffee.empty").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }

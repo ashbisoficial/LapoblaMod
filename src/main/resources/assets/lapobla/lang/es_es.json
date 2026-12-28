@@ -123,7 +123,7 @@
   "lapobla.shop.pay_card": "tarjeta",
   "lapobla.shop.pay_cash": "efectivo",
   "lapobla.coffee.loaded": "Cargaste granos de café.",
-  "lapobla.coffee.empty": "No tiene granos de café. Carga granos de cacao/café.",
+  "lapobla.coffee.empty": "Pon café en grano (o granos de cacao) en la mano.",
   "lapobla.coffee.ready": "Café listo.",
   "lapobla.coffee.brewing": "Preparando café...",
   "lapobla.coffee.unavailable": "Falta el mod de cocteleria para el café.",
@@ -171,5 +171,10 @@
   "lapobla.tattoo.remove_all": "Quitaste todos tus tatuajes (láser, %s).",
   "lapobla.tattoo.unknown": "No tienes ese tatuaje.",
   "lapobla.tattoo.tooltip": "Clic derecho en una máquina de tatuar. Precio: %s",
-  "lapobla.tattoo.cleared": "Tatuajes de %s borrados."
+  "lapobla.tattoo.cleared": "Tatuajes de %s borrados.",
+  "item.lapobla.grano_cafe": "Café en grano",
+  "lapobla.shop.title": "Máquina expendedora",
+  "lapobla.shop.subtitle": "Elige un producto",
+  "lapobla.shop.hint1": "Clic o teclas 1-9 para comprar",
+  "lapobla.shop.hint2": "Tarjeta sin contacto (hasta $30.000) o efectivo"
 }

@@ -23,6 +23,7 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.COFFEE_MAKER.get(), new Item.Properties()));
     public static final RegistryObject<Item> CASH_REGISTER = ITEMS.register("caja_registradora",
             () -> new BlockItem(ModBlocks.CASH_REGISTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> COFFEE_BEANS = ITEMS.register("grano_cafe", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BOLETA = ITEMS.register("boleta",
             () -> new com.voranix.lapobla.shop.BoletaItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> TATTOO_MACHINE = ITEMS.register("maquina_tatuar",

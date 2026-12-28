@@ -47,12 +47,13 @@ public class VendingBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     /** id del item en la coctelería, nombre visible, precio en pesos. */
-    private record Product(String id, long price) {
+    public record Product(String id, long price) {
     }
 
-    private static final Product[] PRODUCTS = {
+    public static final Product[] PRODUCTS = {
             new Product("bebida_cola", 1_200), new Product("bebida_naranja", 1_200), new Product("agua_mineral", 900), new Product("jugo_caja_naranja", 1_000),
-            new Product("energetica", 1_800), new Product("papas_bolsa", 1_300), new Product("galletas_chocolate", 1_000), new Product("chocolate_barra", 1_200)};
+            new Product("energetica", 1_800), new Product("papas_bolsa", 1_300), new Product("galletas_chocolate", 1_000), new Product("chocolate_barra", 1_200),
+            new Product("lapobla:grano_cafe", 800)};
 
     public VendingBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(4.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
@@ -117,7 +118,7 @@ public class VendingBlock extends HorizontalDirectionalBlock {
     }
 
     private static Item itemOf(Product p) {
-        Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation("cocteleria", p.id()));
+        Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(p.id().contains(":") ? p.id() : "cocteleria:" + p.id()));
         return it == null ? Items.AIR : it;
     }
 
@@ -125,40 +126,34 @@ public class VendingBlock extends HorizontalDirectionalBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        ServerPlayer sp = (ServerPlayer) player;
         BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-        BlockState ls = level.getBlockState(lower);
-        if (!ls.is(this)) return InteractionResult.PASS;
-        int sel = ls.getValue(SEL);
-        if (player.isShiftKeyDown()) {
-            sel = (sel + 1) % PRODUCTS.length;
-            for (BlockPos p : new BlockPos[]{lower, lower.above()}) {
-                BlockState s = level.getBlockState(p);
-                if (s.is(this)) level.setBlock(p, s.setValue(SEL, sel), 3);
-            }
-            level.playSound(null, lower, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.6F, 1.4F);
-            Item it = itemOf(PRODUCTS[sel]);
-            player.displayClientMessage(Component.translatable("lapobla.shop.select", new ItemStack(it).getHoverName(), Money.pesos(PRODUCTS[sel].price())), true);
-            return InteractionResult.CONSUME;
-        }
-        Product pr = PRODUCTS[sel];
+        level.playSound(null, lower, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.6F, 1.4F);
+        ShopNet.open((ServerPlayer) player, lower);
+        return InteractionResult.CONSUME;
+    }
+
+    /** Compra el producto indice idx de la maquina en pos (lo pide el cliente desde la interfaz). */
+    public static void buy(ServerPlayer sp, BlockPos pos, int idx) {
+        Level level = sp.level();
+        if (idx < 0 || idx >= PRODUCTS.length || sp.distanceToSqr(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5) > 64) return;
+        if (!(level.getBlockState(pos).getBlock() instanceof VendingBlock)) return;
+        Product pr = PRODUCTS[idx];
         Item it = itemOf(pr);
         if (it == Items.AIR) {
-            player.displayClientMessage(Component.translatable("lapobla.shop.unavailable").withStyle(ChatFormatting.RED), true);
-            return InteractionResult.CONSUME;
+            ShopNet.toast(sp, Component.translatable("lapobla.shop.unavailable"), false);
+            return;
         }
         String how = Pay.charge(sp, pr.price(), null);
         if (how == null) {
-            player.displayClientMessage(Component.translatable("lapobla.shop.no_money", Money.pesos(pr.price())).withStyle(ChatFormatting.RED), true);
-            level.playSound(null, lower, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.6F, 1.0F);
-            return InteractionResult.CONSUME;
+            ShopNet.toast(sp, Component.translatable("lapobla.shop.no_money", Money.pesos(pr.price())), false);
+            level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.6F, 1.0F);
+            return;
         }
-        level.playSound(null, lower, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 0.9F, 0.9F);
-        level.playSound(null, lower, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 1.4F);
+        level.playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 0.9F, 0.9F);
+        level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 1.4F);
         ItemStack out = new ItemStack(it);
-        if (!player.getInventory().add(out)) player.drop(out, false);
-        player.displayClientMessage(Component.translatable("lapobla.shop.bought", out.getHoverName(), Money.pesos(pr.price()),
-                Component.translatable(how.equals("card") ? "lapobla.shop.pay_card" : "lapobla.shop.pay_cash")).withStyle(ChatFormatting.GREEN), true);
-        return InteractionResult.CONSUME;
+        if (!sp.getInventory().add(out)) sp.drop(out, false);
+        ShopNet.toast(sp, Component.translatable("lapobla.shop.bought", out.getHoverName(), Money.pesos(pr.price()),
+                Component.translatable(how.equals("card") ? "lapobla.shop.pay_card" : "lapobla.shop.pay_cash")), true);
     }
 }
