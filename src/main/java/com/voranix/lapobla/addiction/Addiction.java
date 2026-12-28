@@ -67,6 +67,8 @@ public final class Addiction {
     public static void dose(ServerPlayer player, AddictionData data, int potency) {
         long now = player.serverLevel().getGameTime();
         AddictionData.Player p = data.player(player.getUUID());
+        // estar "pasado": la pantalla se distorsiona (nauseas) segun la potencia de la sustancia
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, Math.min(1200, 160 + potency * 12), 0, false, false));
         p.recentDoses = (now - p.lastDose <= OVERDOSE_WINDOW) ? p.recentDoses + 1 : 1;
         p.lastDose = now;
         double before = p.level;
@@ -75,6 +77,7 @@ public final class Addiction {
         p.inWithdrawal = false;
         clearWithdrawal(player);
         data.setDirty();
+        sync(player, p, 0);
 
         if (p.recentDoses >= OVERDOSE_DOSES) {
             player.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 1));
@@ -101,9 +104,11 @@ public final class Addiction {
         AddictionData data = AddictionData.get(player.server);
         AddictionData.Player p = data.peek(player.getUUID());
         if (p == null || p.level <= 0) {
+            if (LAST.remove(player.getUUID()) != null) AddictionNet.send(player, 0, 0);
             return;
         }
         long since = player.serverLevel().getGameTime() - p.lastDose;
+        sync(player, p, since);
         if (since <= GRACE_TICKS) {
             // ansias: pasada la mitad del plazo el cuerpo empieza a pedir la dosis
             if (p.level >= ADDICTED && since > GRACE_TICKS / 2) {
@@ -119,6 +124,16 @@ public final class Addiction {
             return;
         }
         applyWithdrawal(player, p);
+    }
+
+    private static final java.util.Map<java.util.UUID, Integer> LAST = new java.util.HashMap<>();
+
+    /** Manda la barra al jugador si cambio (nivel redondeado o estado). */
+    private static void sync(ServerPlayer player, AddictionData.Player p, long since) {
+        int state = p.inWithdrawal ? 2 : (p.level >= ADDICTED && since > GRACE_TICKS / 2) ? 1 : 0;
+        int key = Math.round((float) p.level) * 4 + state;
+        Integer old = LAST.put(player.getUUID(), key);
+        if (old == null || old != key) AddictionNet.send(player, (float) p.level, state);
     }
 
     private static final String[] CRAVINGS = {

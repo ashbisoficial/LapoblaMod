@@ -25,6 +25,7 @@ public class LaPobla {
         com.voranix.lapobla.shop.ShopRegistry.BES.register(modBus);
         com.voranix.lapobla.smartphone.PhoneNet.init();
         com.voranix.lapobla.tattoo.TattooNet.init();
+        com.voranix.lapobla.addiction.AddictionNet.init();
         LOGGER.info("La Pobla cargado");
     }
 }
