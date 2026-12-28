@@ -1,0 +1,38 @@
+[
+ {
+  "id": "dragon",
+  "price": 60000
+ },
+ {
+  "id": "rosa",
+  "price": 35000
+ },
+ {
+  "id": "calavera",
+  "price": 45000
+ },
+ {
+  "id": "tribal",
+  "price": 30000
+ },
+ {
+  "id": "alas",
+  "price": 70000
+ },
+ {
+  "id": "lagrima",
+  "price": 15000
+ },
+ {
+  "id": "pobla",
+  "price": 25000
+ },
+ {
+  "id": "ancla",
+  "price": 30000
+ },
+ {
+  "id": "serpiente",
+  "price": 50000
+ }
+]

@@ -25,6 +25,14 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.CASH_REGISTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> BOLETA = ITEMS.register("boleta",
             () -> new com.voranix.lapobla.shop.BoletaItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> TATTOO_MACHINE = ITEMS.register("maquina_tatuar",
+            () -> new BlockItem(ModBlocks.TATTOO_MACHINE.get(), new Item.Properties()));
+    public static final Map<String, RegistryObject<Item>> STENCILS = new LinkedHashMap<>();
+    static {
+        for (com.voranix.lapobla.tattoo.Tattoos.Design d : com.voranix.lapobla.tattoo.Tattoos.ALL) {
+            STENCILS.put(d.id(), ITEMS.register("plantilla_" + d.id(), () -> new Item(new Item.Properties().stacksTo(16))));
+        }
+    }
     public static final RegistryObject<Item> WALLET = ITEMS.register("billetera",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
 

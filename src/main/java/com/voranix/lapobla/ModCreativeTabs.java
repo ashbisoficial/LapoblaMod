@@ -18,6 +18,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.VENDING.get());
                 output.accept(ModItems.COFFEE_MAKER.get());
                 output.accept(ModItems.CASH_REGISTER.get());
+                output.accept(ModItems.TATTOO_MACHINE.get());
+                ModItems.STENCILS.values().forEach(i -> output.accept(i.get()));
                 output.accept(ModItems.WALLET.get());
                 output.accept(ModItems.CARD.get());
                 for (com.voranix.lapobla.smartphone.PhoneCase c : com.voranix.lapobla.smartphone.PhoneCase.values()) {
