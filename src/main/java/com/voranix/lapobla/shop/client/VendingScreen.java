@@ -18,7 +18,7 @@ import java.util.List;
 
 /** Interfaz de la maquina expendedora: rejilla de productos con icono, nombre y precio; clic en uno para comprarlo. */
 public class VendingScreen extends Screen {
-    private static final int COLS = 3, CW = 104, CH = 44, GAP = 6, HEAD = 34, FOOT = 34;
+    private static final int COLS = 3, CW = 104, CH = 46, GAP = 4, HEAD = 36, FOOT = 40;
     private static VendingScreen current;
 
     private final BlockPos pos;
@@ -49,6 +49,7 @@ public class VendingScreen extends Screen {
             current.toast = text;
             current.toastOk = ok;
             current.toastTicks = 80;
+            if (ok && current.pending >= 0) { current.dropped = current.stacks.get(current.pending).copy(); current.dispense = 20; }
         }
     }
 
@@ -64,6 +65,7 @@ public class VendingScreen extends Screen {
     @Override
     public void tick() {
         if (toastTicks > 0) toastTicks--;
+        if (dispense > 0) dispense--;
     }
 
     @Override
@@ -79,46 +81,92 @@ public class VendingScreen extends Screen {
         return y0 + HEAD + GAP + (i / COLS) * (CH + GAP);
     }
 
+    private int selected = -1, pending = -1;
+    private int dispense;     // ticks de animacion de caida
+    private ItemStack dropped = ItemStack.EMPTY;
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        g.fill(x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, 0xFF300808);
+        // carcasa roja con borde
+        g.fill(x0 - 3, y0 - 3, x0 + w + 3, y0 + h + 3, 0xFF2A0606);
         g.fill(x0, y0, x0 + w, y0 + h, 0xFFC4202A);
-        g.fill(x0 + 4, y0 + 4, x0 + w - 4, y0 + h - 4, 0xFF161B24);
-        g.fill(x0 + 4, y0 + 4, x0 + w - 4, y0 + HEAD - 2, 0xFFF2B705);
-        g.drawCenteredString(font, Component.translatable("lapobla.shop.title").withStyle(net.minecraft.ChatFormatting.BOLD), x0 + w / 2, y0 + 8, 0xFF3A0A0A);
-        g.drawCenteredString(font, Component.translatable("lapobla.shop.subtitle"), x0 + w / 2, y0 + 20, 0xFF5A1A0A);
+        g.fill(x0 + 3, y0 + 3, x0 + w - 3, y0 + 7, 0xFFE8505A);
+        // cabecera luminosa
+        g.fill(x0 + 6, y0 + 8, x0 + w - 6, y0 + HEAD - 4, 0xFFF2B705);
+        g.drawCenteredString(font, Component.translatable("lapobla.shop.title").withStyle(net.minecraft.ChatFormatting.BOLD), x0 + w / 2, y0 + 11, 0xFF3A0A0A);
+        g.drawCenteredString(font, Component.translatable("lapobla.shop.subtitle"), x0 + w / 2, y0 + 21, 0xFF5A1A0A);
+        // vitrina: fondo oscuro y vidrio
+        int vx0 = x0 + 6, vy0 = y0 + HEAD, vx1 = x0 + w - 6, vy1 = y0 + h - FOOT - 4;
+        g.fill(vx0, vy0, vx1, vy1, 0xFF05080C);
+        long t = System.currentTimeMillis();
         int hover = -1;
+        int rows = (stacks.size() + COLS - 1) / COLS;
+        for (int r = 0; r < rows; r++) {
+            int sy = cellY(r * COLS) + CH - 4;                 // estante metalico
+            g.fill(vx0 + 2, sy, vx1 - 2, sy + 3, 0xFF8E96A2);
+            g.fill(vx0 + 2, sy + 3, vx1 - 2, sy + 4, 0xFF3A404A);
+        }
         for (int i = 0; i < stacks.size(); i++) {
             int cx = cellX(i), cy = cellY(i);
             boolean over = mx >= cx && mx < cx + CW && my >= cy && my < cy + CH;
             if (over) hover = i;
-            g.fill(cx, cy, cx + CW, cy + CH, over ? 0xFF3D8FD6 : 0xFF2A3342);
-            g.fill(cx + 1, cy + 1, cx + CW - 1, cy + CH - 1, over ? 0xFF1F5E96 : 0xFF1E2531);
-            g.fill(cx + 5, cy + 8, cx + 33, cy + 36, 0xFF0E1218);
-            g.pose().pushPose();
-            g.pose().translate(cx + 7, cy + 10, 0);
-            g.pose().scale(1.5F, 1.5F, 1F);
-            g.renderItem(stacks.get(i), 0, 0);
-            g.pose().popPose();
+            boolean sel = i == selected;
+            // luz del compartimento
+            g.fill(cx, cy, cx + CW, cy + CH - 5, sel ? 0xFF2C5A8C : over ? 0xFF1D3550 : 0xFF0F1722);
+            if (over || sel) { g.fill(cx, cy, cx + CW, cy + 1, 0xFF6FB8FF); g.fill(cx, cy + CH - 6, cx + CW, cy + CH - 5, 0xFF6FB8FF); }
+            // producto (3 en fila, como en los espirales reales)
+            for (int k = 0; k < 3; k++) {
+                g.pose().pushPose();
+                g.pose().translate(cx + 4 + k * 11, cy + 4 + (k % 2) * 1, 0);
+                g.pose().scale(0.75F, 0.75F, 1F);
+                g.renderItem(stacks.get(i), 0, 0);
+                g.pose().popPose();
+            }
+            // etiqueta de precio con codigo
+            g.fill(cx + 38, cy + 3, cx + CW - 3, cy + CH - 8, 0xFF1A2230);
             String name = stacks.get(i).getHoverName().getString();
-            g.drawString(font, font.plainSubstrByWidth(name, CW - 40), cx + 37, cy + 9, 0xFFFFFFFF, false);
-            g.drawString(font, Money.pesos(prices.get(i)), cx + 37, cy + 22, 0xFF7CE07C, false);
-            g.drawString(font, "[" + (i + 1) + "]", cx + 37, cy + 33, 0xFF8892A4, false);
+            g.drawString(font, font.plainSubstrByWidth(name, CW - 46), cx + 41, cy + 6, 0xFFFFFFFF, false);
+            g.drawString(font, Money.pesos(prices.get(i)), cx + 41, cy + 17, 0xFF7CE07C, false);
+            g.fill(cx + 2, cy + CH - 15, cx + 18, cy + CH - 7, 0xFFF2B705);
+            g.drawCenteredString(font, "A" + (i + 1), cx + 10, cy + CH - 14, 0xFF2A1400);
         }
-        int fy = y0 + h - FOOT + 2;
-        if (toastTicks > 0) {
-            g.drawCenteredString(font, toast, x0 + w / 2, fy + 6, toastOk ? 0xFF7CE07C : 0xFFFF6B6B);
-        } else {
-            g.drawCenteredString(font, Component.translatable("lapobla.shop.hint1"), x0 + w / 2, fy + 2, 0xFFB8C0D0);
-            g.drawCenteredString(font, Component.translatable("lapobla.shop.hint2"), x0 + w / 2, fy + 14, 0xFF8892A4);
+        // reflejo del vidrio
+        g.fill(vx0, vy0, vx1, vy0 + 2, 0x33FFFFFF);
+        g.fill(vx0 + 10, vy0, vx0 + 16, vy1, 0x0FFFFFFF);
+        g.fill(vx0 + 24, vy0, vx0 + 27, vy1, 0x0AFFFFFF);
+        // pie: pantalla LED, lector de tarjeta y bandeja de salida
+        int fy = y0 + h - FOOT;
+        g.fill(x0 + 6, fy, x0 + w - 6, y0 + h - 6, 0xFF1B1F27);
+        int lx0 = x0 + 10, lx1 = x0 + w / 2 + 40;
+        g.fill(lx0, fy + 4, lx1, fy + 18, 0xFF000000);
+        boolean blink = (t / 400) % 2 == 0;
+        Component msg = toastTicks > 0 ? toast : (selected >= 0 ? Component.literal("A" + (selected + 1) + "  " + Money.pesos(prices.get(selected))) : Component.translatable("lapobla.shop.hint1"));
+        int col = toastTicks > 0 ? (toastOk ? 0xFF7CE07C : 0xFFFF6B6B) : 0xFFFFB000;
+        g.drawString(font, font.plainSubstrByWidth(msg.getString(), lx1 - lx0 - 8), lx0 + 4, fy + 8, col, false);
+        g.drawString(font, Component.translatable("lapobla.shop.hint2").getString(), lx0, fy + 21, 0xFF8892A4, false);
+        // lector de tarjeta
+        int rx = lx1 + 8;
+        g.fill(rx, fy + 4, rx + 30, fy + 22, 0xFF2E3440);
+        g.fill(rx + 4, fy + 8, rx + 26, fy + 10, blink ? 0xFF3DDC6A : 0xFF1C5A30);
+        g.fill(rx + 4, fy + 14, rx + 26, fy + 17, 0xFF0A0C10);
+        // bandeja de salida
+        int tx = x0 + w - 62;
+        g.fill(tx, fy + 3, x0 + w - 10, fy + 25, 0xFF0A0C10);
+        g.fill(tx, fy + 3, x0 + w - 10, fy + 5, 0xFF555C68);
+        if (dispense > 0 && !dropped.isEmpty()) {
+            float f = 1F - dispense / 20F;
+            int iy = (int) (vy1 - 4 + f * (fy + 8 - (vy1 - 4)));
+            g.renderItem(dropped, tx + 18, Math.min(iy, fy + 8));
+        } else if (!dropped.isEmpty()) {
+            g.renderItem(dropped, tx + 18, fy + 8);
         }
         super.render(g, mx, my, pt);
         if (hover >= 0) g.renderTooltip(font, stacks.get(hover), mx, my);
     }
 
     private void buy(int i) {
-        if (i >= 0 && i < stacks.size()) ShopNet.CHANNEL.sendToServer(new ShopNet.Buy(pos, i));
+        if (i >= 0 && i < stacks.size()) { selected = i; pending = i; ShopNet.CHANNEL.sendToServer(new ShopNet.Buy(pos, i)); }
     }
 
     @Override

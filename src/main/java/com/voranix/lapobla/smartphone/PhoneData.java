@@ -50,7 +50,7 @@ public class PhoneData extends SavedData {
     public final Map<Integer, ShopItem> shop = new LinkedHashMap<>();
 
     public long price(String key) {
-        return prices.getOrDefault(key, DEFAULTS.getOrDefault(key, 0L));
+        return prices.getOrDefault(key, DEFAULTS.getOrDefault(key, com.voranix.lapobla.shop.ShopPrices.defaultOf(key)));
     }
     public int nextId = 1;
 

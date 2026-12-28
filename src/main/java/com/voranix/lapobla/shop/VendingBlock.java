@@ -143,9 +143,10 @@ public class VendingBlock extends HorizontalDirectionalBlock {
             ShopNet.toast(sp, Component.translatable("lapobla.shop.unavailable"), false);
             return;
         }
-        String how = Pay.charge(sp, pr.price(), null);
+        long price = ShopPrices.price(sp.server, ShopPrices.vendKey(pr.id()));
+        String how = Pay.charge(sp, price, null);
         if (how == null) {
-            ShopNet.toast(sp, Component.translatable("lapobla.shop.no_money", Money.pesos(pr.price())), false);
+            ShopNet.toast(sp, Component.translatable("lapobla.shop.no_money", Money.pesos(price)), false);
             level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.6F, 1.0F);
             return;
         }
@@ -153,7 +154,7 @@ public class VendingBlock extends HorizontalDirectionalBlock {
         level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 1.4F);
         ItemStack out = new ItemStack(it);
         if (!sp.getInventory().add(out)) sp.drop(out, false);
-        ShopNet.toast(sp, Component.translatable("lapobla.shop.bought", out.getHoverName(), Money.pesos(pr.price()),
+        ShopNet.toast(sp, Component.translatable("lapobla.shop.bought", out.getHoverName(), Money.pesos(price),
                 Component.translatable(how.equals("card") ? "lapobla.shop.pay_card" : "lapobla.shop.pay_cash")), true);
     }
 }

@@ -26,7 +26,7 @@ import java.util.*;
 
 /** Pantalla del telefono: un solo Screen con varias paginas (apps). Todo el estado viene del servidor. */
 public class PhoneScreen extends Screen {
-    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, SETTINGS, LOCKSET, SEARCH, PHONES, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE, CALLS, CALL, SOCIAL, SOCIAL_POST }
+    private enum Page { HOME, BANK, MSGS, CHAT, CONTACTS, MARKET, NEWS, NEWS_POST, SOS, CASES, NOTES, EVENTS, GPS, CLOCK, UPGRADE, SHOP, ADMIN, ADMIN2, SETTINGS, LOCKSET, SEARCH, PHONES, CALC, CAMERA, GALLERY, WEATHER, STOPWATCH, SNAKE, CALLS, CALL, SOCIAL, SOCIAL_POST }
 
     private record App(String name, String abbr, int color, Page page) {}
     private record Btn(int x, int y, int w, int h, String label, int color, Runnable run) {}
@@ -44,14 +44,15 @@ public class PhoneScreen extends Screen {
             new App("Cámara", "Cam", 0x374151, Page.CAMERA), new App("Galería", "Gal", 0xa855f7, Page.GALLERY),
             new App("Snake", "Snk", 0x22a55a, Page.SNAKE),
             new App("Mejorar", "+", 0x4a90e2, Page.UPGRADE),
-            new App("Admin", "Adm", 0x9a2f2f, Page.ADMIN));
+            new App("Admin", "Adm", 0x9a2f2f, Page.ADMIN),
+            new App("Máquinas", "$", 0xb5651d, Page.ADMIN2));
     private static final Set<Page> PREMIUM = Set.of(Page.MARKET, Page.NOTES, Page.EVENTS, Page.GPS, Page.CASES, Page.SHOP, Page.CAMERA, Page.GALLERY, Page.SNAKE);
 
     private List<App> visibleApps() {
         boolean full = st().getBoolean("full");
         List<App> out = new ArrayList<>();
         for (App a : APPS) {
-            if (a.page == Page.ADMIN) { if (st().getBoolean("staff")) out.add(a); }
+            if (a.page == Page.ADMIN || a.page == Page.ADMIN2) { if (st().getBoolean("staff")) out.add(a); }
             else if (a.page == Page.UPGRADE ? !full : (full || !PREMIUM.contains(a.page))) out.add(a);
         }
         return out;
@@ -229,7 +230,7 @@ public class PhoneScreen extends Screen {
             case SEARCH -> box("q", cx, top, cw, "Buscar apps", 20);
             case CALL -> { if (st().getCompound("call").getString("status").equals("active")) box("line", cx, py + H - 34, cw - 34, "Decir algo", 100); }
             case SOCIAL_POST -> box("text", cx, top, cw, commentId == 0 ? "¿Qué estás pensando?" : "Escribe un comentario", commentId == 0 ? 200 : 120);
-            case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
+            case ADMIN, ADMIN2 -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
     }
@@ -552,6 +553,7 @@ public class PhoneScreen extends Screen {
                 case UPGRADE -> drawUpgrade(g, mx, my);
                 case SHOP -> drawShop(g, mx, my);
                 case ADMIN -> drawAdmin(g, mx, my);
+                case ADMIN2 -> drawAdmin2(g, mx, my);
                 case SETTINGS -> drawSettings(g, mx, my);
                 case LOCKSET -> drawLockSet(g, mx, my);
                 case SEARCH -> drawSearch(g, mx, my);
@@ -1148,7 +1150,7 @@ public class PhoneScreen extends Screen {
                 g.fill(x + 13, y + 5, x + 15, y + 6, w); g.fill(x + 11, y + 6, x + 17, y + 7, w); g.fill(x + 9, y + 7, x + 19, y + 8, w);
                 g.fill(x + 7, y + 8, x + 21, y + 9, w); g.fill(x + 12, y + 9, x + 16, y + 23, w);
             }
-            case ADMIN -> {
+            case ADMIN, ADMIN2 -> {
                 rrect(g, x + 7, y + 5, x + 21, y + 19, 3, w); g.fill(x + 9, y + 19, x + 19, y + 21, w); g.fill(x + 12, y + 21, x + 16, y + 23, w);
                 g.fill(x + 13, y + 9, x + 15, y + 15, argb(bg));
             }
@@ -1947,6 +1949,22 @@ public class PhoneScreen extends Screen {
             }, mx, my);
             btn(g, cx + cw - 22, y + 3, 22, 14, "x", 0x8a3333, () -> {
                 CompoundTag a = new CompoundTag(); a.putInt("id", id); act("shop_del", a);
+            }, mx, my);
+        });
+    }
+
+    private void drawAdmin2(GuiGraphics g, int mx, int my) {
+        title(g, "Máquinas y tatuajes");
+        int cx = px + 8, cw = W - 16;
+        ListTag ls = list("shopPrices");
+        text(g, "Escribe el valor arriba y toca $ en la fila", cx, top + 20, 0xFF9aa3b5);
+        drawRows(g, ls.size(), 22, top + 32, bottom, mx, my, (i, y) -> {
+            CompoundTag c = ls.getCompound(i);
+            text(g, fit(c.getString("label"), W - 64), cx, y + 1, 0xFFFFFFFF);
+            text(g, Money.pesos(c.getLong("price")), cx, y + 11, 0xFF6fe39a);
+            String key = c.getString("key");
+            btn(g, cx + cw - 22, y + 3, 22, 14, "$", 0x2b7de0, () -> {
+                CompoundTag a = new CompoundTag(); a.putString("key", key); a.putLong("value", boxNum()); act("admin_set", a);
             }, mx, my);
         });
     }

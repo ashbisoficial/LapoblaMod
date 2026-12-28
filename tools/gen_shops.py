@@ -33,24 +33,35 @@ def model(name, els, folder="block", extra=None):
 
 # ---------------- expendedora (frente hacia el norte, z pequeño) ----------------
 PROD = ["red", "orange", "blue", "yellow", "green", "brown", "pink", "white"]
+XS = (3.2, 6.6, 10.0)      # centros (px) de las 3 columnas de productos
+def tags(y, z=1.15):
+    return [box((XS[c] - 1.4, y, z), (XS[c] + 1.4, y + 0.8, z + 0.4), "white") for c in range(3)] + [box((XS[c] - 1.2, y + 0.15, z - 0.05), (XS[c] + 1.2, y + 0.65, z + 0.05), "yellow") for c in range(3)]
+def prods(y, h, seed):
+    out = []
+    for c in range(3):
+        for d in range(2):
+            col = PROD[(seed + c * 3 + d) % 8]; z0 = 1.9 + d * 2.8
+            out.append(box((XS[c] - 1.3, y, z0), (XS[c] + 1.3, y + h, z0 + 2.4), col))
+            out.append(box((XS[c] - 1.0, y + h * 0.55, z0 - 0.05), (XS[c] + 1.0, y + h * 0.85, z0 + 0.0), "white"))
+    return out
 def vend_lower():
-    e = [box((1, 0, 1), (15, 16, 15), "red"), box((0.8, 0, 0.8), (15.2, 1.5, 15.2), "dark")]
-    e += [box((3, 3, 0.4), (11, 8, 1), "black"), box((3.4, 3.4, 0.2), (10.6, 7.6, 0.4), "dark")]            # bandeja de salida
-    e += [box((12, 7, 0.4), (14.2, 14, 1), "dark"), box((12.4, 11, 0.2), (13.8, 13, 0.4), "led"), box((12.4, 8, 0.2), (13.8, 9.6, 0.4), "silver")]  # lector de tarjeta
-    for r in range(2):
-        for c in range(4): e.append(box((1.6 + c * 3, 9 + r * 3, 0.2), (3.6 + c * 3, 11 + r * 3, 0.4), PROD[r * 4 + c]))  # fila baja de productos
+    e = [box((1, 0, 1), (15, 9, 15), "red"), box((0.8, 0, 0.8), (15.2, 1.5, 15.2), "dark"),
+         box((1, 9, 8), (15, 16, 15), "red"), box((1, 9, 1), (1.8, 16, 8), "red"), box((12.2, 9, 1), (15, 16, 8), "red"),
+         box((1.8, 9, 7.5), (12.2, 16, 8), "dark"), box((1.8, 9.5, 1.6), (12.2, 10.5, 7.5), "silver")]
+    e += tags(9.6) + prods(10.5, 4.6, 0) + [box((1.8, 9.5, 0.8), (12.2, 16, 1.0), "glass")]
+    e += [box((3, 2.6, 0.4), (11, 7.6, 1), "black"), box((3.4, 3, 0.2), (10.6, 7.2, 0.4), "dark"), box((3.4, 7.2, 0.2), (10.6, 7.6, 0.4), "silver")]      # bandeja de salida
+    e += [box((12.4, 3, 0.4), (14.6, 8.2, 1), "dark"), box((12.7, 6.3, 0.2), (14.3, 7.9, 0.4), "led"), box((12.7, 4.6, 0.2), (14.3, 5.8, 0.4), "silver"), box((12.9, 3.4, 0.2), (14.1, 3.9, 0.4), "black")]   # lector de tarjeta y ranura
     return e
 def vend_upper(sel=-1):
-    e = [box((1, 0, 1), (15, 14, 15), "red"), box((0.8, 14, 0.8), (15.2, 16, 15.2), "white")]
-    e += [box((2, 1.5, 0.3), (11, 13.5, 1), "glass"), box((2, 1.5, 0.2), (11, 13.5, 0.3), "dark")]
-    for r in range(4):
-        e.append(box((2, 2.5 + r * 2.8, 0.9), (11, 2.8 + r * 2.8, 4), "silver"))
-        for c in range(4):
-            col = PROD[(r * 2 + c) % 8]
-            e.append(box((2.5 + c * 2.1, 2.8 + r * 2.8, 1.2), (4.2 + c * 2.1, 5.0 + r * 2.8, 2.9), col))
-    e += [box((11.8, 2, 0.4), (14.4, 13, 1), "dark"), box((12.2, 10.4, 0.2), (14, 12.4, 0.4), "glass")]
-    for i in range(6): e.append(box((12.3 + (i % 2) * 1.0, 3.2 + (i // 2) * 2.0, 0.2), (13.1 + (i % 2) * 1.0, 4.4 + (i // 2) * 2.0, 0.4), "silver"))
-    e.append(box((2, 14.3, 0.2), (11, 15.5, 0.4), "yellow")); return e
+    e = [box((1, 0, 8), (15, 14, 15), "red"), box((1, 0, 1), (1.8, 14, 8), "red"), box((12.2, 0, 1), (15, 14, 8), "red"), box((1, 13.2, 1), (15, 14, 8), "red"),
+         box((1.8, 0, 7.5), (12.2, 13.2, 8), "dark"), box((0.8, 14, 0.8), (15.2, 16, 15.2), "white"),
+         box((1.8, 1.2, 1.6), (12.2, 2.2, 7.5), "silver"), box((1.8, 8.9, 1.6), (12.2, 9.9, 7.5), "silver")]
+    e += tags(1.3) + tags(9.0) + prods(2.2, 5.6, 3) + prods(9.9, 3.2, 5) + [box((1.8, 1.2, 0.8), (12.2, 13.2, 1.0), "glass")]
+    e.append(box((2, 14.3, 0.4), (14, 15.7, 0.8), "dark"))                                    # pantalla LED (el texto lo dibuja el cliente)
+    e += [box((12.6, 9.6, 0.4), (14.6, 12.8, 1), "dark"), box((12.9, 10, 0.2), (14.3, 12.4, 0.4), "led")]
+    for i in range(9): e.append(box((12.9 + (i % 3) * 0.7, 4.0 + (i // 3) * 1.3, 0.2), (13.4 + (i % 3) * 0.7, 4.9 + (i // 3) * 1.3, 0.4), "silver"))   # teclado
+    e += [box((12.8, 8.2, 0.3), (14.4, 8.8, 0.5), "yellow"), box((1.2, 2.2, 0.3), (1.8, 12, 0.6), "silver")]
+    return e
 model("vending_lower", vend_lower()); model("vending_upper", vend_upper())
 items_el = vend_lower() + [dict(e, **{"from": [e["from"][0], e["from"][1] + 16, e["from"][2]], "to": [e["to"][0], e["to"][1] + 16, e["to"][2]]}) for e in vend_upper()]
 model("vending_item", items_el, "item", {"display": {"gui": {"rotation": [30, 225, 0], "scale": [0.34, 0.34, 0.34], "translation": [0, -2.5, 0]},

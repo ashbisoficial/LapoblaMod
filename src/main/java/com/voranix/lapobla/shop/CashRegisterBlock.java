@@ -118,7 +118,7 @@ public class CashRegisterBlock extends HorizontalDirectionalBlock implements Ent
             level.playSound(null, pos, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.6F, 1.0F);
             return InteractionResult.CONSUME;
         }
-        be.pending = 0;
+        be.pending = 0; be.sync();
         be.total += amount;
         be.sales++;
         be.setChanged();

@@ -43,7 +43,7 @@ public final class RegisterCommands {
                 .then(Commands.literal("cobrar").then(Commands.argument("monto", LongArgumentType.longArg(1, 100_000_000L)).executes(ctx -> {
                     CashRegisterBE be = target(ctx.getSource());
                     if (be == null) return 0;
-                    be.pending = LongArgumentType.getLong(ctx, "monto");
+                    be.pending = LongArgumentType.getLong(ctx, "monto"); be.sync();
                     be.setChanged();
                     ctx.getSource().sendSuccess(() -> Component.translatable("lapobla.reg.charge_set", Money.pesos(be.pending)), false);
                     return 1;
@@ -61,7 +61,7 @@ public final class RegisterCommands {
                     long t = be.total;
                     be.sales = 0;
                     be.total = 0;
-                    be.pending = 0;
+                    be.pending = 0; be.sync();
                     be.setChanged();
                     ctx.getSource().sendSuccess(() -> Component.translatable("lapobla.reg.closed", String.valueOf(s), Money.pesos(t)), false);
                     return 1;

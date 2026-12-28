@@ -123,7 +123,7 @@
   "lapobla.shop.pay_card": "tarjeta",
   "lapobla.shop.pay_cash": "efectivo",
   "lapobla.coffee.loaded": "Cargaste granos de café.",
-  "lapobla.coffee.empty": "Clic para preparar la bebida elegida; agáchate y clic para cambiar de bebida.",
+  "lapobla.coffee.empty": "No tiene granos de café. Carga granos de cacao/café.",
   "lapobla.coffee.ready": "Café listo.",
   "lapobla.coffee.brewing": "Preparando café...",
   "lapobla.coffee.unavailable": "Falta el mod de cocteleria para el café.",

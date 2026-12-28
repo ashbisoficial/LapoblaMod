@@ -44,7 +44,7 @@ public final class TattooEvents {
                             TattooData d = TattooData.get(p.server);
                             int n = d.of(p.getUUID()).size();
                             if (n == 0) { ctx.getSource().sendFailure(Component.translatable("lapobla.tattoo.none")); return 0; }
-                            long cost = Tattoos.REMOVE_COST * n;
+                            long cost = com.voranix.lapobla.shop.ShopPrices.price(p.server, "tattoo_remove") * n;
                             if (com.voranix.lapobla.shop.Pay.charge(p, cost, null) == null) { ctx.getSource().sendFailure(Component.translatable("lapobla.shop.no_money", Money.pesos(cost))); return 0; }
                             d.clear(p.getUUID());
                             TattooNet.broadcast(p.server, p.getUUID());
@@ -56,10 +56,10 @@ public final class TattooEvents {
                             String id = StringArgumentType.getString(ctx, "diseno");
                             TattooData d = TattooData.get(p.server);
                             if (d.of(p.getUUID()).stream().noneMatch(e -> e.equals(id) || TattooPart.designOf(e).equals(id) || TattooPart.partOf(e).id.equals(id))) { ctx.getSource().sendFailure(Component.translatable("lapobla.tattoo.unknown")); return 0; }
-                            if (com.voranix.lapobla.shop.Pay.charge(p, Tattoos.REMOVE_COST, null) == null) { ctx.getSource().sendFailure(Component.translatable("lapobla.shop.no_money", Money.pesos(Tattoos.REMOVE_COST))); return 0; }
+                            if (com.voranix.lapobla.shop.Pay.charge(p, com.voranix.lapobla.shop.ShopPrices.price(p.server, "tattoo_remove"), null) == null) { ctx.getSource().sendFailure(Component.translatable("lapobla.shop.no_money", Money.pesos(com.voranix.lapobla.shop.ShopPrices.price(p.server, "tattoo_remove")))); return 0; }
                             d.remove(p.getUUID(), id);
                             TattooNet.broadcast(p.server, p.getUUID());
-                            ctx.getSource().sendSuccess(() -> Component.translatable("lapobla.tattoo.removed", id, Money.pesos(Tattoos.REMOVE_COST)), false);
+                            ctx.getSource().sendSuccess(() -> Component.translatable("lapobla.tattoo.removed", id, Money.pesos(com.voranix.lapobla.shop.ShopPrices.price(p.server, "tattoo_remove"))), false);
                             return 1;
                         })))
                 .then(Commands.literal("admin").requires(s -> s.hasPermission(2))

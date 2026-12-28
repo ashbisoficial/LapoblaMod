@@ -34,6 +34,7 @@ public final class ShopRenderers {
     public static void register(EntityRenderersEvent.RegisterRenderers e) {
         e.registerBlockEntityRenderer(ShopRegistry.SHELF_BE.get(), ShelfRenderer::new);
         e.registerBlockEntityRenderer(ShopRegistry.SIGN_BE.get(), SignRenderer::new);
+        e.registerBlockEntityRenderer(ShopRegistry.REGISTER_BE.get(), RegRenderer::new);
     }
 
     /** Sistema de coordenadas del bloque con el frente-norte girado hacia el frente real. */
@@ -81,6 +82,25 @@ public final class ShopRenderers {
                 if (be.prices[i] > 0) text(ctx.getFont(), ps, buf, light, Money.pesos(be.prices[i]), t.itemX(i), t.textY(i), t.textZ(i), 0.0075F, t.textMaxW, 0xFF1A1A1A);
                 ps.popPose();
             }
+        }
+    }
+
+    static class RegRenderer implements BlockEntityRenderer<com.voranix.lapobla.shop.CashRegisterBE> {
+        private final BlockEntityRendererProvider.Context ctx;
+
+        RegRenderer(BlockEntityRendererProvider.Context ctx) {
+            this.ctx = ctx;
+        }
+
+        @Override
+        public void render(com.voranix.lapobla.shop.CashRegisterBE be, float pt, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
+            if (be.pending <= 0) return;
+            BlockState st = be.getBlockState();
+            if (!(st.getBlock() instanceof com.voranix.lapobla.shop.CashRegisterBlock)) return;
+            ps.pushPose();
+            frame(ps, st.getValue(com.voranix.lapobla.shop.CashRegisterBlock.FACING));
+            text(ctx.getFont(), ps, buf, 0xF000F0, Money.pesos(be.pending), 0.5F, 0.62F, 0.2F, 0.02F, 0.9F, 0xFF55FF55);
+            ps.popPose();
         }
     }
 

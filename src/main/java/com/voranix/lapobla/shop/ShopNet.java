@@ -37,7 +37,7 @@ public final class ShopNet {
         List<Long> prices = new ArrayList<>();
         for (VendingBlock.Product pr : VendingBlock.PRODUCTS) {
             ids.add(pr.id());
-            prices.add(pr.price());
+            prices.add(ShopPrices.price(p.server, ShopPrices.vendKey(pr.id())));
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Open(pos, ids, prices));
     }

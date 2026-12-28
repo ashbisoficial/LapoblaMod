@@ -484,7 +484,7 @@ public final class PhoneServer {
                     String key = a.getString("key");
                     long v = a.getLong("value");
                     if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
-                    else if (!PhoneData.DEFAULTS.containsKey(key)) { ok = false; toast = "Precio desconocido."; }
+                    else if (!PhoneData.DEFAULTS.containsKey(key) && !com.voranix.lapobla.shop.ShopPrices.has(key)) { ok = false; toast = "Precio desconocido."; }
                     else {
                         long max = key.equals("feepct") ? 50 : 1_000_000_000_000L;
                         long min = key.equals("maxprice") ? 1 : 0;
@@ -646,6 +646,23 @@ public final class PhoneServer {
         t.put("models", models);
         t.putString("lockType", PhoneItem.hasLock(p.getItemInHand(h)) ? PhoneItem.lockType(p.getItemInHand(h)) : "");
         t.putInt("lockLen", PhoneItem.lockLen(p.getItemInHand(h)));
+        if (isStaff(p)) {
+            ListTag sp = new ListTag();
+            for (var e : com.voranix.lapobla.shop.ShopPrices.ALL.entrySet()) {
+                CompoundTag c = new CompoundTag();
+                String lab = (String) e.getValue()[0];
+                if (lab.startsWith("vend:")) {
+                    String id = lab.substring(5);
+                    net.minecraft.world.item.Item it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(id.contains(":") ? id : "cocteleria:" + id));
+                    lab = "Expendedora: " + (it == null ? id : new ItemStack(it).getHoverName().getString());
+                } else if (lab.startsWith("tattoo:")) {
+                    lab = "Tatuaje: " + net.minecraft.network.chat.Component.translatable("lapobla.tattoo.name." + lab.substring(7)).getString();
+                }
+                c.putString("key", e.getKey()); c.putString("label", lab); c.putLong("price", d.price(e.getKey()));
+                sp.add(c);
+            }
+            t.put("shopPrices", sp);
+        }
         t.putLong("maxprice", d.price("maxprice"));
         t.putLong("feepct", d.price("feepct"));
         t.putInt("x", p.getBlockX()); t.putInt("y", p.getBlockY()); t.putInt("z", p.getBlockZ());
