@@ -1,0 +1,2024 @@
+{
+ "vehicles": [
+  {
+   "id": "metrochile_l1_trailer",
+   "name": "Metro de Chile L\u00ednea 1 (trailer)",
+   "color": "E4002B",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l1",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l1_cab_1",
+   "name": "Metro de Chile L\u00ednea 1 (cab 1)",
+   "color": "E4002B",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l1",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l1_cab_2",
+   "name": "Metro de Chile L\u00ednea 1 (cab 2)",
+   "color": "E4002B",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l1",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l1_cab_3",
+   "name": "Metro de Chile L\u00ednea 1 (cab 3)",
+   "color": "E4002B",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l1",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l2_trailer",
+   "name": "Metro de Chile L\u00ednea 2 (trailer)",
+   "color": "FFC20E",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l2",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l2_cab_1",
+   "name": "Metro de Chile L\u00ednea 2 (cab 1)",
+   "color": "FFC20E",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l2",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l2_cab_2",
+   "name": "Metro de Chile L\u00ednea 2 (cab 2)",
+   "color": "FFC20E",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l2",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l2_cab_3",
+   "name": "Metro de Chile L\u00ednea 2 (cab 3)",
+   "color": "FFC20E",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l2",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l2.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l3_trailer",
+   "name": "Metro de Chile L\u00ednea 3 (trailer)",
+   "color": "7B4A2A",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l3",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l3_cab_1",
+   "name": "Metro de Chile L\u00ednea 3 (cab 1)",
+   "color": "7B4A2A",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l3",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l3_cab_2",
+   "name": "Metro de Chile L\u00ednea 3 (cab 2)",
+   "color": "7B4A2A",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l3",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l3_cab_3",
+   "name": "Metro de Chile L\u00ednea 3 (cab 3)",
+   "color": "7B4A2A",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l3",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l3.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4_trailer",
+   "name": "Metro de Chile L\u00ednea 4 (trailer)",
+   "color": "1F4E9C",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l4",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4_cab_1",
+   "name": "Metro de Chile L\u00ednea 4 (cab 1)",
+   "color": "1F4E9C",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l4",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4_cab_2",
+   "name": "Metro de Chile L\u00ednea 4 (cab 2)",
+   "color": "1F4E9C",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l4",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4_cab_3",
+   "name": "Metro de Chile L\u00ednea 4 (cab 3)",
+   "color": "1F4E9C",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l4",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4a_trailer",
+   "name": "Metro de Chile L\u00ednea 4A (trailer)",
+   "color": "4AA8E0",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l4a",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4a_cab_1",
+   "name": "Metro de Chile L\u00ednea 4A (cab 1)",
+   "color": "4AA8E0",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l4a",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4a_cab_2",
+   "name": "Metro de Chile L\u00ednea 4A (cab 2)",
+   "color": "4AA8E0",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l4a",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l4a_cab_3",
+   "name": "Metro de Chile L\u00ednea 4A (cab 3)",
+   "color": "4AA8E0",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l4a",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l4a.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l5_trailer",
+   "name": "Metro de Chile L\u00ednea 5 (trailer)",
+   "color": "00A650",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l5",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l5_cab_1",
+   "name": "Metro de Chile L\u00ednea 5 (cab 1)",
+   "color": "00A650",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l5",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l5_cab_2",
+   "name": "Metro de Chile L\u00ednea 5 (cab 2)",
+   "color": "00A650",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l5",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l5_cab_3",
+   "name": "Metro de Chile L\u00ednea 5 (cab 3)",
+   "color": "00A650",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l5",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l5.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l6_trailer",
+   "name": "Metro de Chile L\u00ednea 6 (trailer)",
+   "color": "8E3B97",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:trailer",
+    "family:metrochile_l6",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l6_cab_1",
+   "name": "Metro de Chile L\u00ednea 6 (cab 1)",
+   "color": "8E3B97",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 0,
+   "tags": [
+    "doors:5",
+    "type:cab_1",
+    "family:metrochile_l6",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": true,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l6_cab_2",
+   "name": "Metro de Chile L\u00ednea 6 (cab 2)",
+   "color": "8E3B97",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 0,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_2",
+    "family:metrochile_l6",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_end_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": true,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  },
+  {
+   "id": "metrochile_l6_cab_3",
+   "name": "Metro de Chile L\u00ednea 6 (cab 3)",
+   "color": "8E3B97",
+   "transportMode": "TRAIN",
+   "width": 2,
+   "couplingPadding1": 1,
+   "couplingPadding2": 1,
+   "tags": [
+    "doors:5",
+    "type:cab_3",
+    "family:metrochile_l6",
+    "iso_3166:CL"
+   ],
+   "models": [
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_common.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/m_train.bbmodel",
+     "textureResource": "mtr:textures/vehicle/metrochile_l6.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_head_2.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_left.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_left_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    },
+    {
+     "modelResource": "mtr:models/vehicle/door_overlay.bbmodel",
+     "textureResource": "mtr:textures/overlay/door_overlay_m_train_right.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/m_train_door_right_overlay.json",
+     "positionDefinitionsResource": "mtr:properties/definition/urban_line_base.json"
+    }
+   ],
+   "bogie1Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "bogie2Models": [
+    {
+     "modelResource": "mtr:models/vehicle/bogie_1.bbmodel",
+     "textureResource": "mtr:textures/vehicle/bogie_1.png",
+     "modelPropertiesResource": "mtr:properties/vehicle/bogie_1.json",
+     "positionDefinitionsResource": "mtr:properties/definition/origin.json"
+    }
+   ],
+   "hasGangway1": false,
+   "hasGangway2": false,
+   "legacySpeedSoundBaseResource": "m_train",
+   "legacySpeedSoundCount": 90,
+   "legacyDoorSoundBaseResource": "m_train",
+   "legacyDoorCloseSoundTime": 0.5,
+   "length": 25.0,
+   "bogie1Position": -8.5,
+   "bogie2Position": 8.5
+  }
+ ],
+ "signs": [],
+ "rails": [],
+ "objects": [],
+ "lifts": []
+}

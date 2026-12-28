@@ -1,0 +1,13 @@
+METRO DE CHILE para Minecraft Transit Railway (MTR 4, Minecraft 1.20.1)
+
+Instalación: copia esta carpeta (o el .zip) en resourcepacks y actívala. Al crear un tren en el depósito aparecen
+los vehículos "Metro de Chile Línea X" (cabina, vagón, doble cabina) con la franja de cada línea.
+
+Colores de línea para las rutas (pégalos en el color de la ruta en el panel de MTR):
+  Línea 1  rojo      E4002B     Línea 4   azul          1F4E9C
+  Línea 2  amarillo  FFC20E     Línea 4A  celeste       4AA8E0
+  Línea 3  café      7B4A2A     Línea 5   verde         00A650
+                                Línea 6   morado        8E3B97
+
+Nota: usa el modelo M-Train de MTR como base (no es una réplica exacta del NS-74); solo cambia los colores.
+Un modelo NS-74 propio requiere modelarlo en Blockbench.
