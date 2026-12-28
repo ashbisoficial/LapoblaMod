@@ -105,6 +105,10 @@ public final class Addiction {
         }
         long since = player.serverLevel().getGameTime() - p.lastDose;
         if (since <= GRACE_TICKS) {
+            // ansias: pasada la mitad del plazo el cuerpo empieza a pedir la dosis
+            if (p.level >= ADDICTED && since > GRACE_TICKS / 2) {
+                applyCraving(player, p, since);
+            }
             return;
         }
         // limpio: el nivel baja de a poco
@@ -115,6 +119,25 @@ public final class Addiction {
             return;
         }
         applyWithdrawal(player, p);
+    }
+
+    private static final String[] CRAVINGS = {
+            "Te late la cabeza... necesitas una dosis.", "Se te va la mente, solo piensas en consumir.",
+            "Te sudan las manos. Tienes ansias.", "No puedes concentrarte: tu cuerpo te pide más."};
+
+    /** Fase previa a la abstinencia: mensajes, inquietud y malestar leve que crecen con el tiempo sin consumir. */
+    private static void applyCraving(ServerPlayer player, AddictionData.Player p, long since) {
+        double t = (since - GRACE_TICKS / 2.0) / (GRACE_TICKS / 2.0);
+        if (player.getRandom().nextInt(8) == 0) {
+            player.displayClientMessage(Component.literal(CRAVINGS[player.getRandom().nextInt(CRAVINGS.length)])
+                    .withStyle(ChatFormatting.GOLD), true);
+        }
+        if (t > 0.35) {
+            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, CHECK_EVERY + 40, 0, true, false));
+        }
+        if (t > 0.7 && p.level >= 50) {
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CHECK_EVERY + 40, 0, true, false));
+        }
     }
 
     private static void applyWithdrawal(ServerPlayer player, AddictionData.Player p) {
