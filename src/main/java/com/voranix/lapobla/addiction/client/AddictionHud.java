@@ -19,6 +19,10 @@ public final class AddictionHud {
     private AddictionHud() {
     }
 
+    public static float level() { return level; }
+
+    public static int state() { return state; }
+
     public static void set(float l, int s) {
         level = l;
         state = s;
