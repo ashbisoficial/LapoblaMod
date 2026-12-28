@@ -41,7 +41,7 @@ def vend_lower():
         for c in range(4): e.append(box((1.6 + c * 3, 9 + r * 3, 0.2), (3.6 + c * 3, 11 + r * 3, 0.4), PROD[r * 4 + c]))  # fila baja de productos
     return e
 def vend_upper(sel=-1):
-    e = [box((1, 0, 1), (15, 16, 15), "red"), box((0.8, 14, 0.8), (15.2, 16, 15.2), "white")]
+    e = [box((1, 0, 1), (15, 14, 15), "red"), box((0.8, 14, 0.8), (15.2, 16, 15.2), "white")]
     e += [box((2, 1.5, 0.3), (11, 13.5, 1), "glass"), box((2, 1.5, 0.2), (11, 13.5, 0.3), "dark")]
     for r in range(4):
         e.append(box((2, 2.5 + r * 2.8, 0.9), (11, 2.8 + r * 2.8, 4), "silver"))
