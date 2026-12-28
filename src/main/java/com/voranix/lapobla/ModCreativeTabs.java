@@ -15,6 +15,9 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.ATM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.ATM.get());
+                output.accept(ModItems.VENDING.get());
+                output.accept(ModItems.COFFEE_MAKER.get());
+                output.accept(ModItems.CASH_REGISTER.get());
                 output.accept(ModItems.WALLET.get());
                 output.accept(ModItems.CARD.get());
                 for (com.voranix.lapobla.smartphone.PhoneCase c : com.voranix.lapobla.smartphone.PhoneCase.values()) {

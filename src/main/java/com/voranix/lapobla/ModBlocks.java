@@ -19,6 +19,10 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> ATM = BLOCKS.register("atm", AtmBlock::new);
 
+    public static final RegistryObject<Block> VENDING = BLOCKS.register("maquina_expendedora", com.voranix.lapobla.shop.VendingBlock::new);
+    public static final RegistryObject<Block> COFFEE_MAKER = BLOCKS.register("cafetera", com.voranix.lapobla.shop.CoffeeMakerBlock::new);
+    public static final RegistryObject<Block> CASH_REGISTER = BLOCKS.register("caja_registradora", com.voranix.lapobla.shop.CashRegisterBlock::new);
+
     private static final VoxelShape NOTE_SHAPE = Block.box(2, 0, 5, 14, 1, 11);
     private static final VoxelShape BUNDLE_SHAPE = Block.box(3, 0, 4, 13, 4, 12);
 

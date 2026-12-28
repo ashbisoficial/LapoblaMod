@@ -1,0 +1,244 @@
+{
+ "variants": {
+  "facing=north,half=lower,sel=0": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=1": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=2": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=3": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=4": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=5": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=6": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=lower,sel=7": {
+   "model": "lapobla:block/vending_lower"
+  },
+  "facing=north,half=upper,sel=0": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=1": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=2": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=3": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=4": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=5": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=6": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=north,half=upper,sel=7": {
+   "model": "lapobla:block/vending_upper"
+  },
+  "facing=east,half=lower,sel=0": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=1": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=2": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=3": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=4": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=5": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=6": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=lower,sel=7": {
+   "model": "lapobla:block/vending_lower",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=0": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=1": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=2": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=3": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=4": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=5": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=6": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=east,half=upper,sel=7": {
+   "model": "lapobla:block/vending_upper",
+   "y": 90
+  },
+  "facing=south,half=lower,sel=0": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=1": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=2": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=3": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=4": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=5": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=6": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=lower,sel=7": {
+   "model": "lapobla:block/vending_lower",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=0": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=1": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=2": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=3": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=4": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=5": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=6": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=south,half=upper,sel=7": {
+   "model": "lapobla:block/vending_upper",
+   "y": 180
+  },
+  "facing=west,half=lower,sel=0": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=1": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=2": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=3": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=4": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=5": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=6": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=lower,sel=7": {
+   "model": "lapobla:block/vending_lower",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=0": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=1": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=2": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=3": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=4": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=5": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=6": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  },
+  "facing=west,half=upper,sel=7": {
+   "model": "lapobla:block/vending_upper",
+   "y": 270
+  }
+ }
+}

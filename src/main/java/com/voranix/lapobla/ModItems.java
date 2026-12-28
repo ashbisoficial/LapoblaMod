@@ -17,6 +17,14 @@ public final class ModItems {
 
     public static final RegistryObject<Item> ATM = ITEMS.register("atm",
             () -> new BlockItem(ModBlocks.ATM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> VENDING = ITEMS.register("maquina_expendedora",
+            () -> new BlockItem(ModBlocks.VENDING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> COFFEE_MAKER = ITEMS.register("cafetera",
+            () -> new BlockItem(ModBlocks.COFFEE_MAKER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CASH_REGISTER = ITEMS.register("caja_registradora",
+            () -> new BlockItem(ModBlocks.CASH_REGISTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BOLETA = ITEMS.register("boleta",
+            () -> new com.voranix.lapobla.shop.BoletaItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> WALLET = ITEMS.register("billetera",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
 

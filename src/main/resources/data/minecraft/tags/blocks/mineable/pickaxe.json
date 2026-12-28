@@ -84,6 +84,9 @@
     "lapobla:hidrante",
     "lapobla:poste",
     "lapobla:luminaria",
-    "lapobla:banca"
+    "lapobla:banca",
+    "lapobla:maquina_expendedora",
+    "lapobla:cafetera",
+    "lapobla:caja_registradora"
   ]
 }
