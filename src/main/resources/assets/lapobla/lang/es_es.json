@@ -215,5 +215,11 @@
   "lapobla.tattoo.part.pecho": "Pecho",
   "lapobla.tattoo.part.espalda": "Espalda",
   "lapobla.tattoo.part.mejilla_der": "Mejilla derecha",
-  "lapobla.tattoo.part.mejilla_izq": "Mejilla izquierda"
+  "lapobla.tattoo.part.mejilla_izq": "Mejilla izquierda",
+  "item.lapobla.pastilla_calmante": "Pastilla calmante",
+  "item.lapobla.pastilla_recuperacion": "Pastilla de recuperación",
+  "item.lapobla.pastilla_sustituto": "Pastilla sustituta",
+  "lapobla.pill.calm.tip": "Calma las ansias por 5 minutos",
+  "lapobla.pill.rec.tip": "Baja la dependencia y quita la abstinencia",
+  "lapobla.pill.sub.tip": "Quita las ansias sin subir la dependencia"
 }

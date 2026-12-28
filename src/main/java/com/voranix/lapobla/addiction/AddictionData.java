@@ -26,6 +26,7 @@ public class AddictionData extends SavedData {
         public long lastDose = Long.MIN_VALUE / 2;
         public int recentDoses;
         public boolean inWithdrawal;
+        public long calmUntil = Long.MIN_VALUE / 2;
     }
 
     private final Map<String, Integer> substances = new HashMap<>();
@@ -51,6 +52,7 @@ public class AddictionData extends SavedData {
                 p.lastDose = e.getLong("lastDose");
                 p.recentDoses = e.getInt("recentDoses");
                 p.inWithdrawal = e.getBoolean("withdrawal");
+                p.calmUntil = e.contains("calmUntil") ? e.getLong("calmUntil") : p.calmUntil;
                 data.players.put(UUID.fromString(e.getString("id")), p);
             } catch (IllegalArgumentException ignored) {
                 // UUID corrupto: se omite
@@ -80,6 +82,7 @@ public class AddictionData extends SavedData {
             e.putLong("lastDose", p.lastDose);
             e.putInt("recentDoses", p.recentDoses);
             e.putBoolean("withdrawal", p.inWithdrawal);
+            e.putLong("calmUntil", p.calmUntil);
             list.add(e);
         });
         tag.put("players", list);

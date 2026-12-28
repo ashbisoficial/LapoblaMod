@@ -69,11 +69,13 @@ public final class Addiction {
         AddictionData.Player p = data.player(player.getUUID());
         // estar "pasado": la pantalla se distorsiona (nauseas) segun la potencia de la sustancia
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, Math.min(1200, 160 + potency * 12), 0, false, false));
+        long lastBefore = p.lastDose;
         p.recentDoses = (now - p.lastDose <= OVERDOSE_WINDOW) ? p.recentDoses + 1 : 1;
         p.lastDose = now;
         double before = p.level;
         p.level = Math.min(100, p.level + potency);
         boolean wasWithdrawing = p.inWithdrawal;
+        boolean wasCraving = !wasWithdrawing && before >= ADDICTED && now - lastBefore > GRACE_TICKS / 2;
         p.inWithdrawal = false;
         clearWithdrawal(player);
         data.setDirty();
@@ -86,7 +88,11 @@ public final class Addiction {
             player.displayClientMessage(Component.literal("Sobredosis: te sientes muy mal.")
                     .withStyle(ChatFormatting.DARK_RED), true);
             p.recentDoses = 0;
-        } else if (wasWithdrawing) {
+        } else if (wasWithdrawing || wasCraving) {
+            // alivio: el cuerpo se calma un rato
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 160, 0, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false));
+            player.removeEffect(MobEffects.HUNGER);
             player.displayClientMessage(Component.literal("Se te pasa el malestar... por ahora.")
                     .withStyle(ChatFormatting.GRAY), true);
         } else if (before < ADDICTED && p.level >= ADDICTED) {
@@ -108,6 +114,10 @@ public final class Addiction {
             return;
         }
         long since = player.serverLevel().getGameTime() - p.lastDose;
+        if (player.serverLevel().getGameTime() < p.calmUntil) {       // pastilla calmante activa
+            sync(player, p, 0);
+            return;
+        }
         sync(player, p, since);
         if (since <= GRACE_TICKS) {
             // ansias: pasada la mitad del plazo el cuerpo empieza a pedir la dosis
@@ -124,6 +134,39 @@ public final class Addiction {
             return;
         }
         applyWithdrawal(player, p);
+    }
+
+    /** Efecto de una pastilla. */
+    public static void pill(ServerPlayer player, PillItem.Kind kind) {
+        AddictionData data = AddictionData.get(player.server);
+        AddictionData.Player p = data.player(player.getUUID());
+        long now = player.serverLevel().getGameTime();
+        switch (kind) {
+            case CALM -> {
+                p.calmUntil = now + 6_000L;
+                p.inWithdrawal = false;
+                clearWithdrawal(player);
+                player.removeEffect(MobEffects.HUNGER);
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 0, false, false));
+                player.displayClientMessage(Component.literal("Las ansias se calman por un rato.").withStyle(ChatFormatting.AQUA), true);
+            }
+            case RECOVERY -> {
+                p.level = Math.max(0, p.level - 20);
+                p.inWithdrawal = false;
+                clearWithdrawal(player);
+                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, false, false));
+                player.displayClientMessage(Component.literal("Te sientes más estable: bajó tu dependencia.").withStyle(ChatFormatting.GREEN), true);
+            }
+            case SUBSTITUTE -> {
+                p.lastDose = now;
+                p.inWithdrawal = false;
+                clearWithdrawal(player);
+                player.removeEffect(MobEffects.HUNGER);
+                player.displayClientMessage(Component.literal("El sustituto te quita las ansias sin darte el colocón.").withStyle(ChatFormatting.YELLOW), true);
+            }
+        }
+        data.setDirty();
+        sync(player, p, 0);
     }
 
     private static final java.util.Map<java.util.UUID, Integer> LAST = new java.util.HashMap<>();
