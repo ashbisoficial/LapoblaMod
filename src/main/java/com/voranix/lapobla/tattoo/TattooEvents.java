@@ -55,7 +55,7 @@ public final class TattooEvents {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             String id = StringArgumentType.getString(ctx, "diseno");
                             TattooData d = TattooData.get(p.server);
-                            if (!d.of(p.getUUID()).contains(id)) { ctx.getSource().sendFailure(Component.translatable("lapobla.tattoo.unknown")); return 0; }
+                            if (d.of(p.getUUID()).stream().noneMatch(e -> e.equals(id) || TattooPart.designOf(e).equals(id) || TattooPart.partOf(e).id.equals(id))) { ctx.getSource().sendFailure(Component.translatable("lapobla.tattoo.unknown")); return 0; }
                             if (com.voranix.lapobla.shop.Pay.charge(p, Tattoos.REMOVE_COST, null) == null) { ctx.getSource().sendFailure(Component.translatable("lapobla.shop.no_money", Money.pesos(Tattoos.REMOVE_COST))); return 0; }
                             d.remove(p.getUUID(), id);
                             TattooNet.broadcast(p.server, p.getUUID());
@@ -73,7 +73,7 @@ public final class TattooEvents {
                         .then(Commands.literal("dar").then(Commands.argument("jugador", EntityArgument.player()).then(Commands.argument("diseno", StringArgumentType.word()).executes(ctx -> {
                             ServerPlayer t = EntityArgument.getPlayer(ctx, "jugador");
                             String id = StringArgumentType.getString(ctx, "diseno");
-                            if (Tattoos.find(id) == null || !TattooData.get(t.server).add(t.getUUID(), id)) { ctx.getSource().sendFailure(Component.translatable("lapobla.tattoo.have")); return 0; }
+                            if (Tattoos.find(id) == null || !TattooData.get(t.server).add(t.getUUID(), id, TattooPart.nativeOf(id))) { ctx.getSource().sendFailure(Component.translatable("lapobla.tattoo.have")); return 0; }
                             TattooNet.broadcast(t.server, t.getUUID());
                             return 1;
                         }))))));

@@ -59,28 +59,50 @@ public class TattooMachineBlock extends Block {
             return InteractionResult.CONSUME;
         }
         TattooData data = TattooData.get(sp.server);
-        if (data.of(sp.getUUID()).contains(id)) {
-            player.displayClientMessage(Component.translatable("lapobla.tattoo.have").withStyle(ChatFormatting.RED), true);
-            return InteractionResult.CONSUME;
-        }
         if (data.of(sp.getUUID()).size() >= Tattoos.MAX_PER_PLAYER) {
             player.displayClientMessage(Component.translatable("lapobla.tattoo.max", String.valueOf(Tattoos.MAX_PER_PLAYER)).withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
+        java.util.List<String> taken = new java.util.ArrayList<>();
+        for (String e : data.of(sp.getUUID())) taken.add(TattooPart.partOf(e).id);
+        TattooNet.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> sp), new TattooNet.Open(pos, id, d.price(), taken));
+        return InteractionResult.CONSUME;
+    }
+
+    /** El cliente eligio zona: valida, cobra y tatua. */
+    public static void apply(ServerPlayer sp, BlockPos pos, String id, String partId) {
+        Level level = sp.level();
+        if (!(level.getBlockState(pos).getBlock() instanceof TattooMachineBlock) || sp.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64) return;
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+        if (!id.equals(stencilId(sp.getItemInHand(hand)))) {
+            sp.displayClientMessage(Component.translatable("lapobla.tattoo.need_stencil"), true);
+            return;
+        }
+        Tattoos.Design d = Tattoos.find(id);
+        TattooPart part = TattooPart.byId(partId);
+        if (d == null || part == null || !TattooPart.allowed(id, part)) return;
+        TattooData data = TattooData.get(sp.server);
+        if (data.of(sp.getUUID()).size() >= Tattoos.MAX_PER_PLAYER) {
+            sp.displayClientMessage(Component.translatable("lapobla.tattoo.max", String.valueOf(Tattoos.MAX_PER_PLAYER)).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (data.partTaken(sp.getUUID(), part)) {
+            sp.displayClientMessage(Component.translatable("lapobla.tattoo.part_taken").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         String how = Pay.charge(sp, d.price(), null);
         if (how == null) {
-            player.displayClientMessage(Component.translatable("lapobla.tattoo.nopay", Money.pesos(d.price())).withStyle(ChatFormatting.RED), true);
-            return InteractionResult.CONSUME;
+            sp.displayClientMessage(Component.translatable("lapobla.tattoo.nopay", Money.pesos(d.price())).withStyle(ChatFormatting.RED), true);
+            return;
         }
-        data.add(sp.getUUID(), id);
+        data.add(sp.getUUID(), id, part);
         TattooNet.broadcast(sp.server, sp.getUUID());
-        if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-        player.hurt(level.damageSources().generic(), 1.0F);
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 0));
+        if (!sp.getAbilities().instabuild) sp.getItemInHand(hand).shrink(1);
+        sp.hurt(level.damageSources().generic(), 1.0F);
+        sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 0));
         level.playSound(null, pos, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1.0F, 1.6F);
         level.playSound(null, pos, SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.4F, 1.5F);
-        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.2, player.getZ(), 8, 0.3, 0.3, 0.3, 0.05);
-        player.displayClientMessage(Component.translatable("lapobla.tattoo.done", Component.translatable("lapobla.tattoo.name." + id), Money.pesos(d.price())).withStyle(ChatFormatting.GREEN), true);
-        return InteractionResult.CONSUME;
+        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.CRIT, sp.getX(), sp.getY() + 1.2, sp.getZ(), 8, 0.3, 0.3, 0.3, 0.05);
+        sp.displayClientMessage(Component.translatable("lapobla.tattoo.done_part", Component.translatable("lapobla.tattoo.name." + id), Component.translatable("lapobla.tattoo.part." + part.id), Money.pesos(d.price())).withStyle(ChatFormatting.GREEN), true);
     }
 }

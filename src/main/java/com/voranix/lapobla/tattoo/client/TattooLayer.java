@@ -37,7 +37,7 @@ public class TattooLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
         model.setupAnim(p, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         int overlay = LivingEntityRenderer.getOverlayCoords(p, 0.0F);
         for (String id : list) {
-            VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(new ResourceLocation(LaPobla.MODID, "textures/tattoo/" + id + ".png")));
+            VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(TattooTextures.get(id)));
             model.renderToBuffer(ps, vc, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }

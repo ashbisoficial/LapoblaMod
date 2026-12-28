@@ -57,19 +57,33 @@ public class TattooData extends SavedData {
         return map;
     }
 
-    public boolean add(UUID id, String design) {
+    /** Zonas del cuerpo ya tatuadas (una sola por zona). */
+    public boolean partTaken(UUID id, TattooPart part) {
+        for (String e : of(id)) if (TattooPart.partOf(e) == part) return true;
+        return false;
+    }
+
+    public boolean add(UUID id, String design, TattooPart part) {
         List<String> l = map.computeIfAbsent(id, k -> new ArrayList<>());
-        if (l.contains(design) || l.size() >= Tattoos.MAX_PER_PLAYER) return false;
-        l.add(design);
+        if (l.size() >= Tattoos.MAX_PER_PLAYER || partTaken(id, part)) return false;
+        l.add(TattooPart.entry(design, part));
         setDirty();
         return true;
     }
 
-    public boolean remove(UUID id, String design) {
+    /** Quita por nombre de diseño ("dragon") o entrada completa ("dragon@brazo_der"). */
+    public boolean remove(UUID id, String key) {
         List<String> l = map.get(id);
-        boolean ok = l != null && l.remove(design);
-        if (ok) setDirty();
-        return ok;
+        if (l == null) return false;
+        for (int i = 0; i < l.size(); i++) {
+            String e = l.get(i);
+            if (e.equals(key) || TattooPart.designOf(e).equals(key) || TattooPart.partOf(e).id.equals(key)) {
+                l.remove(i);
+                setDirty();
+                return true;
+            }
+        }
+        return false;
     }
 
     public void clear(UUID id) {
