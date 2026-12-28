@@ -80,17 +80,32 @@ public final class PhoneCamera {
         if (flash > 0) flash--;
         Minecraft mc = Minecraft.getInstance();
         if (active && (mc.player == null || mc.level == null || !mc.player.isAlive())) exit();
+        keys(mc);
     }
 
-    @SubscribeEvent
-    public static void key(InputEvent.Key e) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!active || mc.screen != null || e.getAction() != 1) return;
-        if (e.getKey() == 67) {            // C: camara delantera / trasera
+    /** Teclas propias (se cambian en Opciones > Controles > La Pobla). Por defecto [ y ], que nadie usa. */
+    public static final net.minecraft.client.KeyMapping KEY_SWITCH = new net.minecraft.client.KeyMapping("key.lapobla.camera_switch",
+            com.mojang.blaze3d.platform.InputConstants.KEY_LBRACKET, "key.categories.lapobla");
+    public static final net.minecraft.client.KeyMapping KEY_ROTATE = new net.minecraft.client.KeyMapping("key.lapobla.camera_rotate",
+            com.mojang.blaze3d.platform.InputConstants.KEY_RBRACKET, "key.categories.lapobla");
+
+    @Mod.EventBusSubscriber(modid = LaPobla.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class Keys {
+        @SubscribeEvent
+        public static void register(net.minecraftforge.client.event.RegisterKeyMappingsEvent e) {
+            e.register(KEY_SWITCH);
+            e.register(KEY_ROTATE);
+        }
+    }
+
+    private static void keys(Minecraft mc) {
+        while (KEY_SWITCH.consumeClick()) {
+            if (!active) continue;
             front = !front;
             mc.options.setCameraType(front ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
-        } else if (e.getKey() == 86) {     // V: girar el telefono (vertical / horizontal)
-            portrait = !portrait;
+        }
+        while (KEY_ROTATE.consumeClick()) {
+            if (active) portrait = !portrait;
         }
     }
 
@@ -253,7 +268,8 @@ public final class PhoneCamera {
         g.fill(bx, by, bx + 2, by + bh, 0x66FFFFFF);
         int ky = by + bh - (int) ((zoom - 1.0) / 4.0 * bh);
         g.fill(bx - 3, ky - 1, bx + 5, ky + 2, 0xFFFFFFFF);
-        String[] btn = {"[C] Cámara " + (front ? "delantera" : "trasera"), "[V] Girar: " + (portrait ? "vertical" : "horizontal")};
+        String[] btn = {"[" + KEY_SWITCH.getTranslatedKeyMessage().getString() + "] Cámara " + (front ? "delantera" : "trasera"),
+                "[" + KEY_ROTATE.getTranslatedKeyMessage().getString() + "] Girar: " + (portrait ? "vertical" : "horizontal")};
         for (int i = 0; i < 2; i++) {
             int bw = mc.font.width(btn[i]) + 10, bty = y1 + 24 + i * 18;
             g.fill(x1 + 6, bty, x1 + 6 + bw, bty + 14, 0xAA000000);

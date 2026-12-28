@@ -44,6 +44,9 @@ public final class CityCatalog {
             JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             for (JsonElement el : root.getAsJsonArray("blocks")) {
                 JsonObject o = el.getAsJsonObject();
+                // Señales y letreros salen de La Pobla: ya existe otro mod con unas mas bonitas. Quedan calles, huecos y mobiliario.
+                String k0 = o.get("kind").getAsString();
+                if (k0.equals("post") || k0.equals("plaque")) continue;
                 JsonArray bx = o.getAsJsonArray("boxes");
                 double[][] boxes = new double[bx.size()][6];
                 for (int i = 0; i < bx.size(); i++) {
