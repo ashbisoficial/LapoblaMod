@@ -995,7 +995,8 @@ public class PhoneScreen extends Screen {
     }
 
     private void drawHome(GuiGraphics g, int mx, int my) {
-        int style0 = model == PhoneModel.FLIP ? 1 : Math.floorMod(PhonePrefs.menu, 3);
+        int style0 = Math.floorMod(PhonePrefs.menu, 3);
+        boolean flip = model == PhoneModel.FLIP;
         if (style0 == 0) {
             Wx w = wx();
             rrect(g, px + 8, py + 18, px + W - 8, py + 70, 12, 0xAA2c6190);
@@ -1031,7 +1032,7 @@ public class PhoneScreen extends Screen {
         int style = style0;
         if (style == 2) {
             homePages = 1;
-            int from = py + 54, to = py + H - 16;
+            int from = flip ? py + H / 2 + 6 : py + 54, to = py + H - 16;
             drawRows(g, apps.size(), 31, from, to, mx, my, (i, y) -> {
                 App a = apps.get(i);
                 rrect(g, px + 6, y, px + W - 6, y + 29, 8, 0x30FFFFFF);
@@ -1042,11 +1043,12 @@ public class PhoneScreen extends Screen {
             return;
         }
         List<App> grid = new ArrayList<>(), dock = new ArrayList<>();
-        for (App a : apps) (style == 0 && DOCK.contains(a.page) ? dock : grid).add(a);
+        for (App a : apps) (style == 0 && !flip && DOCK.contains(a.page) ? dock : grid).add(a);
         int cols = model == PhoneModel.FLIP || model == PhoneModel.MINI ? 3 : model == PhoneModel.FOLD ? 6 : 4;
         int cell = Math.min(36, (W - 8) / cols);
-        int y0 = model == PhoneModel.FLIP ? py + H / 2 + 6 : style == 0 ? py + 98 : py + 56;
-        int availBottom = py + H - (style == 0 ? 58 : 24);
+        boolean dockOn = style == 0 && !flip;
+        int y0 = flip ? py + H / 2 + 6 : style == 0 ? py + 98 : py + 56;
+        int availBottom = py + H - (dockOn ? 58 : 24);
         int rows = Math.max(1, (availBottom - y0) / 44);
         int per = cols * rows;
         homePages = Math.max(1, (grid.size() + per - 1) / per);
@@ -1054,7 +1056,7 @@ public class PhoneScreen extends Screen {
         slide *= 0.72f;
         if (Math.abs(slide) < 0.6f) slide = 0;
         int x0 = px + (W - cols * cell) / 2, off = (int) slide;
-        scis(g, px, y0 - 4, px + W, py + H - (style == 0 ? 58 : 22));
+        scis(g, px, y0 - 4, px + W, py + H - (dockOn ? 58 : 22));
         for (int pg = 0; pg < homePages; pg++) {
             int dx = (pg - homePage) * W + off;
             if (Math.abs(dx) >= W) continue;
@@ -1065,7 +1067,7 @@ public class PhoneScreen extends Screen {
         }
         g.disableScissor();
         if (homePages > 1) {
-            int dy = style == 0 ? py + H - 64 : py + H - 18;
+            int dy = dockOn ? py + H - 64 : py + H - 18;
             int dxs = px + W / 2 - homePages * 6;
             for (int i = 0; i < homePages; i++) {
                 int x = dxs + i * 12;
@@ -1074,7 +1076,7 @@ public class PhoneScreen extends Screen {
                 btns.add(new Btn(x - 2, dy - 3, 10, 12, "", 0, () -> { int d = target - homePage; homePage = target; slide = d * W; }));
             }
         }
-        if (style == 0) {
+        if (dockOn) {
             // dock translucido con las apps principales
             rrect(g, px + 6, py + H - 54, px + W - 6, py + H - 16, 10, 0x55FFFFFF);
             int dx0 = px + (W - dock.size() * cell) / 2;
