@@ -21,6 +21,12 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> VENDING = BLOCKS.register("maquina_expendedora", com.voranix.lapobla.shop.VendingBlock::new);
     public static final RegistryObject<Block> COFFEE_MAKER = BLOCKS.register("cafetera", com.voranix.lapobla.shop.CoffeeMakerBlock::new);
+    public static final RegistryObject<Block> REPISA = BLOCKS.register("repisa", () -> new com.voranix.lapobla.shop.ShelfBlock(com.voranix.lapobla.shop.ShelfType.REPISA));
+    public static final RegistryObject<Block> CAJON_EXH = BLOCKS.register("cajon_exhibidor", () -> new com.voranix.lapobla.shop.ShelfBlock(com.voranix.lapobla.shop.ShelfType.CAJON));
+    public static final RegistryObject<Block> ESTANTE = BLOCKS.register("estante", () -> new com.voranix.lapobla.shop.ShelfBlock(com.voranix.lapobla.shop.ShelfType.ESTANTE));
+    public static final RegistryObject<Block> ESTANTE_GRANDE = BLOCKS.register("estante_grande", () -> new com.voranix.lapobla.shop.ShelfBlock(com.voranix.lapobla.shop.ShelfType.GRANDE));
+    public static final RegistryObject<Block> CARTEL_PIZARRA = BLOCKS.register("cartel_pizarra", () -> new com.voranix.lapobla.shop.PriceSignBlock(true));
+    public static final RegistryObject<Block> CARTEL_ETIQUETA = BLOCKS.register("cartel_etiqueta", () -> new com.voranix.lapobla.shop.PriceSignBlock(false));
     public static final RegistryObject<Block> CASH_REGISTER = BLOCKS.register("caja_registradora", com.voranix.lapobla.shop.CashRegisterBlock::new);
 
     public static final RegistryObject<Block> TATTOO_MACHINE = BLOCKS.register("maquina_tatuar", com.voranix.lapobla.tattoo.TattooMachineBlock::new);

@@ -18,6 +18,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.VENDING.get());
                 output.accept(ModItems.COFFEE_MAKER.get());
                 output.accept(ModItems.CASH_REGISTER.get());
+                output.accept(ModItems.REPISA.get());
+                output.accept(ModItems.CAJON_EXH.get());
+                output.accept(ModItems.ESTANTE.get());
+                output.accept(ModItems.ESTANTE_GRANDE.get());
+                output.accept(ModItems.CARTEL_PIZARRA.get());
+                output.accept(ModItems.CARTEL_ETIQUETA.get());
                 output.accept(ModItems.COFFEE_BEANS.get());
                 output.accept(ModItems.TATTOO_MACHINE.get());
                 ModItems.STENCILS.values().forEach(i -> output.accept(i.get()));

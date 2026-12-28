@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "lapobla:block/repisa"
+  },
+  "facing=east": {
+   "model": "lapobla:block/repisa",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "lapobla:block/repisa",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "lapobla:block/repisa",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "lapobla:block/cajon_exhibidor"
+  },
+  "facing=east": {
+   "model": "lapobla:block/cajon_exhibidor",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "lapobla:block/cajon_exhibidor",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "lapobla:block/cajon_exhibidor",
+   "y": 270
+  }
+ }
+}

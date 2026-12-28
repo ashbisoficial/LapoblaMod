@@ -21,6 +21,12 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.VENDING.get(), new Item.Properties()));
     public static final RegistryObject<Item> COFFEE_MAKER = ITEMS.register("cafetera",
             () -> new BlockItem(ModBlocks.COFFEE_MAKER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> REPISA = ITEMS.register("repisa", () -> new BlockItem(ModBlocks.REPISA.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CAJON_EXH = ITEMS.register("cajon_exhibidor", () -> new BlockItem(ModBlocks.CAJON_EXH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ESTANTE = ITEMS.register("estante", () -> new BlockItem(ModBlocks.ESTANTE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ESTANTE_GRANDE = ITEMS.register("estante_grande", () -> new BlockItem(ModBlocks.ESTANTE_GRANDE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CARTEL_PIZARRA = ITEMS.register("cartel_pizarra", () -> new BlockItem(ModBlocks.CARTEL_PIZARRA.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CARTEL_ETIQUETA = ITEMS.register("cartel_etiqueta", () -> new BlockItem(ModBlocks.CARTEL_ETIQUETA.get(), new Item.Properties()));
     public static final RegistryObject<Item> CASH_REGISTER = ITEMS.register("caja_registradora",
             () -> new BlockItem(ModBlocks.CASH_REGISTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> COFFEE_BEANS = ITEMS.register("grano_cafe", () -> new Item(new Item.Properties()));

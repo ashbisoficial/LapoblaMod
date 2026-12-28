@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "lapobla:repisa",
+  "lapobla:cajon_exhibidor",
+  "lapobla:estante",
+  "lapobla:estante_grande",
+  "lapobla:cartel_pizarra"
+ ]
+}

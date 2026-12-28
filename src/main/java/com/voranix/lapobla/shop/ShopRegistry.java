@@ -12,6 +12,11 @@ public final class ShopRegistry {
     public static final RegistryObject<BlockEntityType<CashRegisterBE>> REGISTER_BE = BES.register("caja_registradora",
             () -> BlockEntityType.Builder.of(CashRegisterBE::new, ModBlocks.CASH_REGISTER.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<ShelfBE>> SHELF_BE = BES.register("estante",
+            () -> BlockEntityType.Builder.of(ShelfBE::new, ModBlocks.REPISA.get(), ModBlocks.CAJON_EXH.get(), ModBlocks.ESTANTE.get(), ModBlocks.ESTANTE_GRANDE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<SignBE>> SIGN_BE = BES.register("cartel",
+            () -> BlockEntityType.Builder.of(SignBE::new, ModBlocks.CARTEL_PIZARRA.get(), ModBlocks.CARTEL_ETIQUETA.get()).build(null));
+
     private ShopRegistry() {
     }
 }

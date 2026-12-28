@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "lapobla:block/cartel_pizarra"
+  },
+  "facing=east": {
+   "model": "lapobla:block/cartel_pizarra",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "lapobla:block/cartel_pizarra",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "lapobla:block/cartel_pizarra",
+   "y": 270
+  }
+ }
+}
