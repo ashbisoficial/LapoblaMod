@@ -104,6 +104,13 @@ public class CoffeeMakerBlock extends HorizontalDirectionalBlock {
             player.displayClientMessage(Component.translatable("lapobla.coffee.missing", NAMES[r], missing).withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
+        long cprice = ShopPrices.price(((net.minecraft.server.level.ServerLevel) level).getServer(), "cafe_" + r);
+        if (cprice > 0 && !player.getAbilities().instabuild) {
+            if (Pay.charge((net.minecraft.server.level.ServerPlayer) player, cprice, null) == null) {
+                player.displayClientMessage(Component.translatable("lapobla.shop.no_money", com.voranix.lapobla.economy.Money.pesos(cprice)).withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
+        }
         if (!player.getAbilities().instabuild) {
             for (int k = 1; k < RECIPES[r].length; k++) take(player, RECIPES[r][k]);
         }

@@ -492,6 +492,26 @@ public final class PhoneServer {
                         else { d.prices.put(key, v); d.setDirty(); toast = "Guardado."; }
                     }
                 }
+                case "admin_unit" -> {
+                    if (!isStaff(p)) { ok = false; toast = "Solo el staff."; }
+                    else {
+                        var be = p.level().getBlockEntity(new net.minecraft.core.BlockPos(a.getInt("x"), a.getInt("y"), a.getInt("z")));
+                        String mode = a.getString("mode");
+                        if (be instanceof com.voranix.lapobla.shop.ShelfBE sh) {
+                            if (mode.equals("price")) {
+                                long v = Math.max(0, Math.min(1_000_000_000L, a.getLong("value")));
+                                for (int i = 0; i < sh.items.length; i++) if (!sh.items[i].isEmpty()) sh.prices[i] = v;
+                                sh.sync(); toast = "Precio aplicado a todo el estante.";
+                            } else if (mode.equals("owner_clear")) {
+                                sh.owner = null; sh.ownerName = ""; sh.sync(); toast = "Dueño quitado.";
+                            } else { ok = false; toast = "Acción desconocida."; }
+                        } else if (be instanceof com.voranix.lapobla.shop.SignBE sg) {
+                            String[] parts = a.getString("text").split("\\|", -1);
+                            for (int i = 0; i < 3; i++) sg.lines[i] = i < parts.length ? parts[i].trim().substring(0, Math.min(parts[i].trim().length(), 24)) : "";
+                            sg.sync(); toast = "Cartel actualizado.";
+                        } else { ok = false; toast = "Ya no existe."; }
+                    }
+                }
                 case "shop_add" -> {
                     long price = a.getLong("price");
                     ItemStack st = p.getItemInHand(PhoneItem.holding(p) == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
@@ -662,6 +682,25 @@ public final class PhoneServer {
                 sp.add(c);
             }
             t.put("shopPrices", sp);
+            ListTag units = new ListTag();
+            java.util.List<net.minecraft.world.level.block.entity.BlockEntity> bes = new java.util.ArrayList<>();
+            for (var be : com.voranix.lapobla.shop.ShopPrices.SHELVES)
+                if (!be.isRemoved() && be.getLevel() == p.level()) bes.add(be);
+            bes.sort(java.util.Comparator.comparingDouble(b -> b.getBlockPos().distSqr(p.blockPosition())));
+            for (var be : bes) {
+                if (units.size() >= 40) break;
+                CompoundTag c = new CompoundTag();
+                c.putInt("x", be.getBlockPos().getX()); c.putInt("y", be.getBlockPos().getY()); c.putInt("z", be.getBlockPos().getZ());
+                c.putInt("dist", (int) Math.sqrt(be.getBlockPos().distSqr(p.blockPosition())));
+                if (be instanceof com.voranix.lapobla.shop.ShelfBE sh) {
+                    int n = 0; for (var it : sh.items) if (!it.isEmpty()) n++;
+                    c.putString("kind", "shelf"); c.putString("info", (sh.ownerName.isEmpty() ? "sin dueño" : sh.ownerName) + " · " + n + " ítems");
+                } else if (be instanceof com.voranix.lapobla.shop.SignBE sg) {
+                    c.putString("kind", "sign"); c.putString("info", String.join(" | ", sg.lines));
+                } else continue;
+                units.add(c);
+            }
+            t.put("shopUnits", units);
         }
         t.putLong("maxprice", d.price("maxprice"));
         t.putLong("feepct", d.price("feepct"));

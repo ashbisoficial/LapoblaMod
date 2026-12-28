@@ -26,6 +26,18 @@ public class ShelfBE extends BlockEntity {
         for (int i = 0; i < MAX; i++) items[i] = ItemStack.EMPTY;
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide) ShopPrices.SHELVES.add(this);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        ShopPrices.SHELVES.remove(this);
+    }
+
     public void sync() {
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);

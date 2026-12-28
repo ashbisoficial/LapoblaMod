@@ -230,7 +230,8 @@ public class PhoneScreen extends Screen {
             case SEARCH -> box("q", cx, top, cw, "Buscar apps", 20);
             case CALL -> { if (st().getCompound("call").getString("status").equals("active")) box("line", cx, py + H - 34, cw - 34, "Decir algo", 100); }
             case SOCIAL_POST -> box("text", cx, top, cw, commentId == 0 ? "¿Qué estás pensando?" : "Escribe un comentario", commentId == 0 ? 200 : 120);
-            case ADMIN, ADMIN2 -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
+            case ADMIN2 -> { box("val", cx, top, cw, "Valor en pesos (para $)", 12).setFilter(s -> s.matches("\\d*")); box("txt", cx, top + 17, cw, "Texto cartel: linea1|linea2|linea3", 80); }
+            case ADMIN -> box("val", cx, top, cw, "Valor (pesos o %)", 12).setFilter(s -> s.matches("\\d*"));
             default -> { }
         }
     }
@@ -1953,20 +1954,41 @@ public class PhoneScreen extends Screen {
         });
     }
 
+    private int admTab;
+
     private void drawAdmin2(GuiGraphics g, int mx, int my) {
-        title(g, "Máquinas y tatuajes");
+        title(g, "Máquinas y tiendas");
         int cx = px + 8, cw = W - 16;
-        ListTag ls = list("shopPrices");
-        text(g, "Escribe el valor arriba y toca $ en la fila", cx, top + 20, 0xFF9aa3b5);
-        drawRows(g, ls.size(), 22, top + 32, bottom, mx, my, (i, y) -> {
-            CompoundTag c = ls.getCompound(i);
-            text(g, fit(c.getString("label"), W - 64), cx, y + 1, 0xFFFFFFFF);
-            text(g, Money.pesos(c.getLong("price")), cx, y + 11, 0xFF6fe39a);
-            String key = c.getString("key");
-            btn(g, cx + cw - 22, y + 3, 22, 14, "$", 0x2b7de0, () -> {
-                CompoundTag a = new CompoundTag(); a.putString("key", key); a.putLong("value", boxNum()); act("admin_set", a);
-            }, mx, my);
-        });
+        btn(g, cx, top + 36, cw / 2 - 2, 14, "Precios", admTab == 0 ? 0x2b7de0 : 0x444a58, () -> admTab = 0, mx, my);
+        btn(g, cx + cw / 2 + 2, top + 36, cw / 2 - 2, 14, "Estantes y carteles", admTab == 1 ? 0x2b7de0 : 0x444a58, () -> admTab = 1, mx, my);
+        if (admTab == 0) {
+            ListTag ls = list("shopPrices");
+            drawRows(g, ls.size(), 22, top + 54, bottom, mx, my, (i, y) -> {
+                CompoundTag c = ls.getCompound(i);
+                text(g, fit(c.getString("label"), W - 64), cx, y + 1, 0xFFFFFFFF);
+                text(g, Money.pesos(c.getLong("price")), cx, y + 11, 0xFF6fe39a);
+                String key = c.getString("key");
+                btn(g, cx + cw - 22, y + 3, 22, 14, "$", 0x2b7de0, () -> {
+                    CompoundTag a = new CompoundTag(); a.putString("key", key); a.putLong("value", boxNum()); act("admin_set", a);
+                }, mx, my);
+            });
+        } else {
+            ListTag ls = list("shopUnits");
+            if (ls.isEmpty()) text(g, "No hay estantes ni carteles cargados cerca.", cx, top + 58, 0xFF9aa3b5);
+            drawRows(g, ls.size(), 24, top + 54, bottom, mx, my, (i, y) -> {
+                CompoundTag c = ls.getCompound(i);
+                boolean shelf = c.getString("kind").equals("shelf");
+                text(g, (shelf ? "Estante " : "Cartel ") + c.getInt("x") + "," + c.getInt("y") + "," + c.getInt("z") + " (" + c.getInt("dist") + "m)", cx, y + 1, 0xFFFFFFFF);
+                text(g, fit(c.getString("info"), W - 70), cx, y + 12, 0xFF9aa3b5);
+                CompoundTag base = new CompoundTag(); base.putInt("x", c.getInt("x")); base.putInt("y", c.getInt("y")); base.putInt("z", c.getInt("z"));
+                if (shelf) {
+                    btn(g, cx + cw - 46, y + 4, 22, 14, "$", 0x2b7de0, () -> { CompoundTag a = base.copy(); a.putString("mode", "price"); a.putLong("value", boxNum()); act("admin_unit", a); }, mx, my);
+                    btn(g, cx + cw - 22, y + 4, 22, 14, "X", 0xa33a3a, () -> { CompoundTag a = base.copy(); a.putString("mode", "owner_clear"); act("admin_unit", a); }, mx, my);
+                } else {
+                    btn(g, cx + cw - 22, y + 4, 22, 14, "T", 0x2b7de0, () -> { CompoundTag a = base.copy(); a.putString("mode", "text"); a.putString("text", val("txt")); act("admin_unit", a); }, mx, my);
+                }
+            });
+        }
     }
 
     private void drawClock(GuiGraphics g) {
