@@ -31,7 +31,7 @@ public final class Addiction {
     /** Ticks sin dosis antes de la abstinencia (12.000 = medio dia de juego, 10 min reales). */
     public static final long GRACE_TICKS = 12_000L;
     /** Bajada de nivel por dia de juego (24.000 ticks) mientras esta limpio. */
-    public static final double DECAY_PER_DAY = 5;
+    public static final double DECAY_PER_DAY = 25;
     /** Dosis dentro de {@link #OVERDOSE_WINDOW} que provocan sobredosis. */
     public static final int OVERDOSE_DOSES = 5;
     public static final long OVERDOSE_WINDOW = 1_200L;
