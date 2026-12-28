@@ -95,8 +95,8 @@ def register(opened):
     for r in range(3):
         for c in range(5): e.append(box((3.6 + c * 1.8, 7.2, 5.2 + r * 1.9), (4.8 + c * 1.8, 7.5, 6.4 + r * 1.9), "white" if (r + c) % 4 else "green"))
     e.append(box((4, 6.4, 9.6), (12, 7.2, 11.4), "steel", None))
-    e.append(box((3, 7.0, 10.6), (13, 12.5, 11.6), "dark", ("x", -15, (8, 7, 11))))               # pantalla inclinada
-    e.append(box((3.5, 7.8, 10.3), (12.5, 11.9, 10.7), "led" if opened else "glass", ("x", -15, (8, 7, 11))))
+    e.append(box((3, 7.0, 10.6), (13, 12.5, 11.6), "dark", ("x", -22.5, (8, 7, 11))))               # pantalla inclinada
+    e.append(box((3.5, 7.8, 10.3), (12.5, 11.9, 10.7), "led" if opened else "glass", ("x", -22.5, (8, 7, 11))))
     e.append(box((5, 6.4, 11.8), (11, 8.8, 12.6), "paper")) if False else None
     e.append(box((5.5, 4.5, 11.8), (10.5, 5.8, 12.8), "black"))                                  # impresora de boleta
     e.append(box((6, 4.5, 12.8), (10, 5.6, 13.0), "paper")) if not opened else e.append(box((6.2, 3.0, 12.8), (9.8, 5.6, 13.1), "paper"))
