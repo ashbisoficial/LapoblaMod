@@ -201,6 +201,32 @@ public final class PhoneServer {
         }
     }
 
+
+    /** Alerta SOS (telefono o poste). Devuelve el mensaje; empieza con "!" si no se pudo enviar. */
+    public static String raiseSos(ServerPlayer p, String kindIn, String noteIn) {
+        PhoneData d = PhoneData.get(p.server);
+        long now = System.currentTimeMillis();
+        if (now - SOS_COOLDOWN.getOrDefault(p.getUUID(), 0L) < 20_000L) return "!Espera unos segundos antes de otra alerta.";
+        SOS_COOLDOWN.put(p.getUUID(), now);
+        String kind = switch (kindIn) { case "ems" -> "ems"; case "bomberos" -> "bomberos"; default -> "policia"; };
+        String label = switch (kind) { case "ems" -> "Ambulancia"; case "bomberos" -> "Bomberos"; default -> "Policía"; };
+        String note = clean(noteIn, 120);
+        int x = p.getBlockX(), y = p.getBlockY(), z = p.getBlockZ();
+        d.alerts.add(new PhoneData.Alert(kind, p.getGameProfile().getName(), x, y, z, note, now));
+        while (d.alerts.size() > PhoneData.MAX_ALERTS) d.alerts.remove(0);
+        d.setDirty();
+        int n = 0;
+        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
+            if (o != p && (o.getTags().contains(kind) || isStaff(o))) {
+                o.sendSystemMessage(Component.literal("[SOS " + label + "] " + p.getGameProfile().getName() + " en " + x + " " + y + " " + z
+                        + (note.isEmpty() ? "" : ": " + note)).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+                o.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.get(), SoundSource.PLAYERS, 1f, 0.8f);
+                n++;
+            }
+        }
+        return n > 0 ? "Alerta enviada a " + n + " persona(s)." : "No hay unidades conectadas. La alerta quedó registrada.";
+    }
+
     private static String clean(String s, int max) {
         if (s == null) return "";
         s = s.replaceAll("[\\p{Cntrl}&&[^\n]]", "").trim();
@@ -565,28 +591,8 @@ public final class PhoneServer {
                     else { int id = a.getInt("id"); d.news.removeIf(n -> n.id() == id); d.setDirty(); toast = "Eliminada."; }
                 }
                 case "sos" -> {
-                    long now = System.currentTimeMillis();
-                    if (now - SOS_COOLDOWN.getOrDefault(p.getUUID(), 0L) < 20_000L) { ok = false; toast = "Espera unos segundos antes de otra alerta."; }
-                    else {
-                        SOS_COOLDOWN.put(p.getUUID(), now);
-                        String kind = switch (a.getString("kind")) { case "ems" -> "ems"; case "bomberos" -> "bomberos"; default -> "policia"; };
-                        String label = switch (kind) { case "ems" -> "Ambulancia"; case "bomberos" -> "Bomberos"; default -> "Policía"; };
-                        String note = clean(a.getString("note"), 120);
-                        int x = p.getBlockX(), y = p.getBlockY(), z = p.getBlockZ();
-                        d.alerts.add(new PhoneData.Alert(kind, p.getGameProfile().getName(), x, y, z, note, now));
-                        while (d.alerts.size() > PhoneData.MAX_ALERTS) d.alerts.remove(0);
-                        d.setDirty();
-                        int n = 0;
-                        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
-                            if (o != p && (o.getTags().contains(kind) || isStaff(o))) {
-                                o.sendSystemMessage(Component.literal("[SOS " + label + "] " + p.getGameProfile().getName() + " en " + x + " " + y + " " + z
-                                        + (note.isEmpty() ? "" : ": " + note)).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-                                o.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.get(), SoundSource.PLAYERS, 1f, 0.8f);
-                                n++;
-                            }
-                        }
-                        toast = n > 0 ? "Alerta enviada a " + n + " persona(s)." : "No hay unidades conectadas. La alerta quedó registrada.";
-                    }
+                    String r = raiseSos(p, a.getString("kind"), a.getString("note"));
+                    if (r.startsWith("!")) { ok = false; toast = r.substring(1); } else toast = r;
                 }
                 case "case_buy" -> {
                     PhoneCase c = PhoneCase.of(a.getString("id"));

@@ -222,5 +222,6 @@
   "lapobla.pill.calm.tip": "Calma las ansias por 5 minutos",
   "lapobla.pill.rec.tip": "Baja la dependencia y quita la abstinencia",
   "lapobla.pill.sub.tip": "Quita las ansias sin subir la dependencia",
-  "item.lapobla.test_drogas": "Test de drogas"
+  "item.lapobla.test_drogas": "Test de drogas",
+  "block.lapobla.poste_sos": "Poste SOS"
 }

@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ESTANTE_GRANDE.get());
                 output.accept(ModItems.CARTEL_PIZARRA.get());
                 output.accept(ModItems.CARTEL_ETIQUETA.get());
+                output.accept(ModItems.SOS_POST.get());
                 output.accept(ModItems.COFFEE_BEANS.get());
                 output.accept(ModItems.PILL_CALM.get());
                 output.accept(ModItems.DRUG_TEST.get());
