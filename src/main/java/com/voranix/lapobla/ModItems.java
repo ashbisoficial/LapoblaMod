@@ -32,6 +32,7 @@ public final class ModItems {
     public static final RegistryObject<Item> PILL_CALM = ITEMS.register("pastilla_calmante", () -> new com.voranix.lapobla.addiction.PillItem(com.voranix.lapobla.addiction.PillItem.Kind.CALM));
     public static final RegistryObject<Item> PILL_RECOVERY = ITEMS.register("pastilla_recuperacion", () -> new com.voranix.lapobla.addiction.PillItem(com.voranix.lapobla.addiction.PillItem.Kind.RECOVERY));
     public static final RegistryObject<Item> PILL_SUBSTITUTE = ITEMS.register("pastilla_sustituto", () -> new com.voranix.lapobla.addiction.PillItem(com.voranix.lapobla.addiction.PillItem.Kind.SUBSTITUTE));
+    public static final RegistryObject<Item> DRUG_TEST = ITEMS.register("test_drogas", com.voranix.lapobla.addiction.DrugTestItem::new);
     public static final RegistryObject<Item> COFFEE_BEANS = ITEMS.register("grano_cafe", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BOLETA = ITEMS.register("boleta",
             () -> new com.voranix.lapobla.shop.BoletaItem(new Item.Properties().stacksTo(16)));

@@ -53,7 +53,8 @@ public class VendingBlock extends HorizontalDirectionalBlock {
     public static final Product[] PRODUCTS = {
             new Product("bebida_cola", 1_200), new Product("bebida_naranja", 1_200), new Product("agua_mineral", 900), new Product("jugo_caja_naranja", 1_000),
             new Product("energetica", 1_800), new Product("papas_bolsa", 1_300), new Product("galletas_chocolate", 1_000), new Product("chocolate_barra", 1_200),
-            new Product("lapobla:grano_cafe", 800)};
+            new Product("lapobla:grano_cafe", 800),
+            new Product("lapobla:pastilla_calmante", 3_500), new Product("lapobla:pastilla_sustituto", 4_000), new Product("lapobla:pastilla_recuperacion", 6_000)};
 
     public VendingBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(4.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
