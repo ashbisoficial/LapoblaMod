@@ -90,6 +90,9 @@
     "lapobla:caja_registradora",
     "lapobla:maquina_tatuar",
     "lapobla:poste_sos",
-    "lapobla:cabina_telefonica"
+    "lapobla:cabina_telefonica",
+    "lapobla:despacho_policia",
+    "lapobla:despacho_ems",
+    "lapobla:despacho_bomberos"
   ]
 }

@@ -221,6 +221,7 @@ public final class PhoneServer {
                 o.sendSystemMessage(Component.literal("[SOS " + label + "] " + p.getGameProfile().getName() + " en " + x + " " + y + " " + z
                         + (note.isEmpty() ? "" : ": " + note)).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
                 o.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.get(), SoundSource.PLAYERS, 1f, 0.8f);
+                o.displayClientMessage(Component.literal("⚠ Nueva alerta de " + label + " — revisa el computador de despacho").withStyle(ChatFormatting.RED), true);
                 n++;
             }
         }

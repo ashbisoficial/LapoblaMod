@@ -27,6 +27,9 @@ public final class ModBlocks {
     public static final RegistryObject<Block> ESTANTE_GRANDE = BLOCKS.register("estante_grande", () -> new com.voranix.lapobla.shop.ShelfBlock(com.voranix.lapobla.shop.ShelfType.GRANDE));
     public static final RegistryObject<Block> CARTEL_PIZARRA = BLOCKS.register("cartel_pizarra", () -> new com.voranix.lapobla.shop.PriceSignBlock(true));
     public static final RegistryObject<Block> BOOTH = BLOCKS.register("cabina_telefonica", com.voranix.lapobla.shop.PhoneBoothBlock::new);
+    public static final RegistryObject<Block> DESPACHO_POLICIA = BLOCKS.register("despacho_policia", () -> new com.voranix.lapobla.dispatch.DispatchBlock("policia"));
+    public static final RegistryObject<Block> DESPACHO_EMS = BLOCKS.register("despacho_ems", () -> new com.voranix.lapobla.dispatch.DispatchBlock("ems"));
+    public static final RegistryObject<Block> DESPACHO_BOMBEROS = BLOCKS.register("despacho_bomberos", () -> new com.voranix.lapobla.dispatch.DispatchBlock("bomberos"));
     public static final RegistryObject<Block> SOS_POST = BLOCKS.register("poste_sos", com.voranix.lapobla.shop.SosPostBlock::new);
     public static final RegistryObject<Block> CARTEL_ETIQUETA = BLOCKS.register("cartel_etiqueta", () -> new com.voranix.lapobla.shop.PriceSignBlock(false));
     public static final RegistryObject<Block> CASH_REGISTER = BLOCKS.register("caja_registradora", com.voranix.lapobla.shop.CashRegisterBlock::new);

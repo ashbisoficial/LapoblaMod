@@ -226,5 +226,9 @@
   "block.lapobla.poste_sos": "Poste SOS",
   "block.lapobla.cabina_telefonica": "Cabina telefónica",
   "lapobla.booth.paid": "Pagaste %s. Tienes 5 minutos: /cabina <jugador> <mensaje>",
-  "lapobla.booth.nopay": "Necesitas %s para usar la cabina."
+  "lapobla.booth.nopay": "Necesitas %s para usar la cabina.",
+  "block.lapobla.despacho_policia": "Computador de despacho (Policía)",
+  "block.lapobla.despacho_ems": "Computador de despacho (Salud)",
+  "block.lapobla.despacho_bomberos": "Computador de despacho (Bomberos)",
+  "item.lapobla.radio": "Radio (walkie-talkie)"
 }

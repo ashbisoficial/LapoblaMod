@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "lapobla:block/despacho_bomberos"
+  },
+  "facing=east": {
+   "model": "lapobla:block/despacho_bomberos",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "lapobla:block/despacho_bomberos",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "lapobla:block/despacho_bomberos",
+   "y": 270
+  }
+ }
+}

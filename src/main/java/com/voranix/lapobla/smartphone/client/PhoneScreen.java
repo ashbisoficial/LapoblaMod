@@ -597,13 +597,24 @@ public class PhoneScreen extends Screen {
         rrect(g, px + 8, py + 86, px + W - 8, py + 114, 8, 0x66101a33);
         text(g, "Saldo: " + Money.pesos(st().getLong("bal")), px + 16, py + 91, 0xFFFFFFFF);
         text(g, "Efectivo: " + Money.pesos(st().getLong("cash")), px + 16, py + 102, 0xFF9be0b5);
-        ListTag notes = list("notes");
-        text(g, "NOTAS", px + 12, py + 124, 0xFFB8C0E0);
-        for (int i = 0; i < Math.min(3, notes.size()); i++) {
-            rrect(g, px + 8, py + 136 + i * 20, px + W - 8, py + 154 + i * 20, 6, 0x44101a33);
-            text(g, fit(notes.getCompound(i).getString("a"), W - 28), px + 14, py + 141 + i * 20, 0xFFFFFFFF);
+        text(g, "ATAJOS", px + 12, py + 122, 0xFFB8C0E0);
+        Page[] quick = {Page.MSGS, Page.CALLS, Page.CAMERA, Page.GPS, Page.SOS, Page.NOTES};
+        int tw = (W - 16 - 8) / 3;
+        for (int i = 0; i < quick.length; i++) {
+            Page pg = quick[i];
+            App ap = null;
+            for (App a2 : APPS) if (a2.page == pg) ap = a2;
+            if (ap == null) continue;
+            final App app = ap;
+            int tx = px + 8 + (i % 3) * (tw + 4), ty = py + 134 + (i / 3) * 26;
+            btn(g, tx, ty, tw, 22, app.name, app.color, () -> openApp(app), mx, my);
         }
-        if (notes.isEmpty()) text(g, "Sin notas", px + 14, py + 138, 0xFF8791aa);
+        ListTag notes = list("notes");
+        text(g, "ÚLTIMA NOTA", px + 12, py + 185, 0xFFB8C0E0);
+        if (!notes.isEmpty()) {
+            rrect(g, px + 8, py + 195, px + W - 8, py + 207, 6, 0x44101a33);
+            text(g, fit(notes.getCompound(0).getString("a"), W - 28), px + 14, py + 198, 0xFFFFFFFF);
+        } else text(g, "Sin notas", px + 14, py + 198, 0xFF8791aa);
     }
 
     private void drawLockPanel(GuiGraphics g) {

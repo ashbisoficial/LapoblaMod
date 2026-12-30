@@ -27,6 +27,10 @@ public final class ModItems {
     public static final RegistryObject<Item> ESTANTE_GRANDE = ITEMS.register("estante_grande", () -> new BlockItem(ModBlocks.ESTANTE_GRANDE.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARTEL_PIZARRA = ITEMS.register("cartel_pizarra", () -> new BlockItem(ModBlocks.CARTEL_PIZARRA.get(), new Item.Properties()));
     public static final RegistryObject<Item> BOOTH = ITEMS.register("cabina_telefonica", () -> new BlockItem(ModBlocks.BOOTH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DESPACHO_POLICIA = ITEMS.register("despacho_policia", () -> new BlockItem(ModBlocks.DESPACHO_POLICIA.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DESPACHO_EMS = ITEMS.register("despacho_ems", () -> new BlockItem(ModBlocks.DESPACHO_EMS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DESPACHO_BOMBEROS = ITEMS.register("despacho_bomberos", () -> new BlockItem(ModBlocks.DESPACHO_BOMBEROS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RADIO = ITEMS.register("radio", com.voranix.lapobla.dispatch.RadioItem::new);
     public static final RegistryObject<Item> SOS_POST = ITEMS.register("poste_sos", () -> new BlockItem(ModBlocks.SOS_POST.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARTEL_ETIQUETA = ITEMS.register("cartel_etiqueta", () -> new BlockItem(ModBlocks.CARTEL_ETIQUETA.get(), new Item.Properties()));
     public static final RegistryObject<Item> CASH_REGISTER = ITEMS.register("caja_registradora",
