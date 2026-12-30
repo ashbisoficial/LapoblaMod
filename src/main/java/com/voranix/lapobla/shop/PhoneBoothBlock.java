@@ -108,11 +108,6 @@ public class PhoneBoothBlock extends HorizontalDirectionalBlock {
         super.playerWillDestroy(level, pos, state, player);
     }
 
-    private static Item itemOf(Product p) {
-        Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(p.id().contains(":") ? p.id() : "cocteleria:" + p.id()));
-        return it == null ? Items.AIR : it;
-    }
-
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
