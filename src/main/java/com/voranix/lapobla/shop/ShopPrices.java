@@ -15,6 +15,7 @@ public final class ShopPrices {
     static {
         for (VendingBlock.Product p : VendingBlock.PRODUCTS) ALL.put("vend_" + p.id().replace(':', '_'), new Object[]{"vend:" + p.id(), p.price()});
         for (Tattoos.Design d : Tattoos.ALL) ALL.put("tattoo_" + d.id(), new Object[]{"tattoo:" + d.id(), d.price()});
+        for (Tattoos.Design d : Tattoos.ALL) ALL.put("stencil_" + d.id(), new Object[]{"plantilla:" + d.id(), Math.max(1000L, d.price() / 5)});
         String[] cn = {"Café", "Café con leche", "Capuchino", "Té de menta", "Chocolate caliente"};
         for (int i = 0; i < cn.length; i++) ALL.put("cafe_" + i, new Object[]{"Cafetera: " + cn[i], 0L});
         ALL.put("cabina_llamada", new Object[]{"Cabina telefónica (5 min)", 300L});

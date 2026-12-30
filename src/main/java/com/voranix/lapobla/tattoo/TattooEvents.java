@@ -38,6 +38,22 @@ public final class TattooEvents {
                     else ctx.getSource().sendSuccess(() -> Component.translatable("lapobla.tattoo.list", String.join(", ", l)), false);
                     return 1;
                 }))
+                .then(Commands.literal("plantilla").then(Commands.argument("diseno", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "diseno");
+                    var item = com.voranix.lapobla.ModItems.STENCILS.get(id);
+                    boolean near = false;
+                    net.minecraft.core.BlockPos bp = p.blockPosition();
+                    for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(bp.offset(-6, -3, -6), bp.offset(6, 3, 6)))
+                        if (p.level().getBlockState(q).getBlock() instanceof TattooMachineBlock) { near = true; break; }
+                    if (item == null) { ctx.getSource().sendFailure(Component.literal("Diseño desconocido.")); return 0; }
+                    if (!near) { ctx.getSource().sendFailure(Component.literal("Debes estar junto a una máquina de tatuajes.")); return 0; }
+                    long price = com.voranix.lapobla.shop.ShopPrices.price(p.server, "stencil_" + id);
+                    if (com.voranix.lapobla.shop.Pay.charge(p, price, null) == null) { ctx.getSource().sendFailure(Component.literal("No te alcanza: cuesta " + com.voranix.lapobla.economy.Money.pesos(price))); return 0; }
+                    if (!p.getInventory().add(new net.minecraft.world.item.ItemStack(item.get()))) p.drop(new net.minecraft.world.item.ItemStack(item.get()), false);
+                    ctx.getSource().sendSuccess(() -> Component.literal("Compraste la plantilla por " + com.voranix.lapobla.economy.Money.pesos(price) + ". Úsala en la máquina."), false);
+                    return 1;
+                })))
                 .then(Commands.literal("quitar")
                         .then(Commands.literal("todo").executes(ctx -> {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();

@@ -56,6 +56,14 @@ public class TattooMachineBlock extends Block {
         Tattoos.Design d = id == null ? null : Tattoos.find(id);
         if (d == null) {
             player.displayClientMessage(Component.translatable("lapobla.tattoo.need_stencil"), true);
+            sp.sendSystemMessage(Component.literal("Plantillas a la venta (clic para comprar):").withStyle(ChatFormatting.YELLOW));
+            for (Tattoos.Design t : Tattoos.ALL) {
+                long pr = com.voranix.lapobla.shop.ShopPrices.price(sp.server, "stencil_" + t.id());
+                sp.sendSystemMessage(Component.literal(" ▸ ").withStyle(ChatFormatting.GRAY)
+                        .append(Component.translatable("lapobla.tattoo.name." + t.id()).withStyle(s2 -> s2.withColor(ChatFormatting.AQUA).withUnderlined(true)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/tatuaje plantilla " + t.id()))))
+                        .append(Component.literal("  " + com.voranix.lapobla.economy.Money.pesos(pr)).withStyle(ChatFormatting.GREEN)));
+            }
             return InteractionResult.CONSUME;
         }
         TattooData data = TattooData.get(sp.server);

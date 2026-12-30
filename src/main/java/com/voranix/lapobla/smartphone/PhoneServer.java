@@ -681,6 +681,8 @@ public final class PhoneServer {
                     String id = lab.substring(5);
                     net.minecraft.world.item.Item it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(id.contains(":") ? id : "cocteleria:" + id));
                     lab = "Expendedora: " + (it == null ? id : new ItemStack(it).getHoverName().getString());
+                } else if (lab.startsWith("plantilla:")) {
+                    lab = "Plantilla: " + net.minecraft.network.chat.Component.translatable("lapobla.tattoo.name." + lab.substring(10)).getString();
                 } else if (lab.startsWith("tattoo:")) {
                     lab = "Tatuaje: " + net.minecraft.network.chat.Component.translatable("lapobla.tattoo.name." + lab.substring(7)).getString();
                 }
