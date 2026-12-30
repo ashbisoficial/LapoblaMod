@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "lapobla:cabina_telefonica",
+     "conditions": [
+      {
+       "condition": "minecraft:block_state_property",
+       "block": "lapobla:cabina_telefonica",
+       "properties": {
+        "half": "lower"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

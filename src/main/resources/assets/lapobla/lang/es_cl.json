@@ -223,5 +223,8 @@
   "lapobla.pill.rec.tip": "Baja la dependencia y quita la abstinencia",
   "lapobla.pill.sub.tip": "Quita las ansias sin subir la dependencia",
   "item.lapobla.test_drogas": "Test de drogas",
-  "block.lapobla.poste_sos": "Poste SOS"
+  "block.lapobla.poste_sos": "Poste SOS",
+  "block.lapobla.cabina_telefonica": "Cabina telefónica",
+  "lapobla.booth.paid": "Pagaste %s. Tienes 5 minutos: /cabina <jugador> <mensaje>",
+  "lapobla.booth.nopay": "Necesitas %s para usar la cabina."
 }

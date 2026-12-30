@@ -26,6 +26,7 @@ public final class ModItems {
     public static final RegistryObject<Item> ESTANTE = ITEMS.register("estante", () -> new BlockItem(ModBlocks.ESTANTE.get(), new Item.Properties()));
     public static final RegistryObject<Item> ESTANTE_GRANDE = ITEMS.register("estante_grande", () -> new BlockItem(ModBlocks.ESTANTE_GRANDE.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARTEL_PIZARRA = ITEMS.register("cartel_pizarra", () -> new BlockItem(ModBlocks.CARTEL_PIZARRA.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BOOTH = ITEMS.register("cabina_telefonica", () -> new BlockItem(ModBlocks.BOOTH.get(), new Item.Properties()));
     public static final RegistryObject<Item> SOS_POST = ITEMS.register("poste_sos", () -> new BlockItem(ModBlocks.SOS_POST.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARTEL_ETIQUETA = ITEMS.register("cartel_etiqueta", () -> new BlockItem(ModBlocks.CARTEL_ETIQUETA.get(), new Item.Properties()));
     public static final RegistryObject<Item> CASH_REGISTER = ITEMS.register("caja_registradora",

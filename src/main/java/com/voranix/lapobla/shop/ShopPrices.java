@@ -17,6 +17,7 @@ public final class ShopPrices {
         for (Tattoos.Design d : Tattoos.ALL) ALL.put("tattoo_" + d.id(), new Object[]{"tattoo:" + d.id(), d.price()});
         String[] cn = {"Café", "Café con leche", "Capuchino", "Té de menta", "Chocolate caliente"};
         for (int i = 0; i < cn.length; i++) ALL.put("cafe_" + i, new Object[]{"Cafetera: " + cn[i], 0L});
+        ALL.put("cabina_llamada", new Object[]{"Cabina telefónica (5 min)", 300L});
         ALL.put("tattoo_remove", new Object[]{"Quitar tatuaje (láser)", Tattoos.REMOVE_COST});
     }
 

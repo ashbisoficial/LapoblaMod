@@ -89,6 +89,7 @@
     "lapobla:cafetera",
     "lapobla:caja_registradora",
     "lapobla:maquina_tatuar",
-    "lapobla:poste_sos"
+    "lapobla:poste_sos",
+    "lapobla:cabina_telefonica"
   ]
 }
