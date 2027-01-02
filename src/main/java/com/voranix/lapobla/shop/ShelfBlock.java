@@ -239,7 +239,7 @@ public class ShelfBlock extends HorizontalDirectionalBlock implements EntityBloc
             player.displayClientMessage(Component.translatable(owner ? "lapobla.shelf.noprice_owner" : "lapobla.shelf.notforsale").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
-        if (owner && be.owner != null) {
+        if (owner && be.owner != null && !be.infinite) {
             player.displayClientMessage(Component.translatable("lapobla.shelf.yours", s.getHoverName(), String.valueOf(s.getCount()), Money.pesos(price)), true);
             return InteractionResult.CONSUME;
         }
@@ -251,7 +251,7 @@ public class ShelfBlock extends HorizontalDirectionalBlock implements EntityBloc
         }
         ItemStack one = s.copy();
         one.setCount(1);
-        s.shrink(1);
+        if (!be.infinite) s.shrink(1);
         if (s.isEmpty()) {
             be.items[slot] = ItemStack.EMPTY;
             be.prices[slot] = 0;

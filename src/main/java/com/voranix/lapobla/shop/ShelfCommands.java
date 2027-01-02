@@ -63,7 +63,27 @@ public final class ShelfCommands {
                     }
                     src.sendFailure(Component.translatable("lapobla.shelf.notlooking"));
                     return 0;
-                }))));
+                })))
+                .then(Commands.literal("infinito").requires(src -> src.hasPermission(2)).executes(ctx -> {
+                    CommandSourceStack src = ctx.getSource();
+                    try {
+                        ServerPlayer p = src.getPlayerOrException();
+                        BlockHitResult b = look(p);
+                        if (b != null && p.level().getBlockState(b.getBlockPos()).getBlock() instanceof ShelfBlock) {
+                            BlockPos base = ShelfBlock.base(p.level().getBlockState(b.getBlockPos()), b.getBlockPos());
+                            if (p.level().getBlockEntity(base) instanceof ShelfBE be) {
+                                be.infinite = !be.infinite;
+                                be.sync();
+                                boolean on = be.infinite;
+                                src.sendSuccess(() -> Component.literal(on ? "Estante de tienda: stock infinito ACTIVADO." : "Estante de tienda: stock infinito desactivado."), false);
+                                return 1;
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    src.sendFailure(Component.translatable("lapobla.shelf.notlooking"));
+                    return 0;
+                })));
         event.getDispatcher().register(Commands.literal("cartel")
                 .then(Commands.literal("texto").then(Commands.argument("texto", StringArgumentType.greedyString()).executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();

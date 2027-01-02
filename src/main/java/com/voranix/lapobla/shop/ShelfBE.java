@@ -20,6 +20,8 @@ public class ShelfBE extends BlockEntity {
     public final long[] prices = new long[MAX];
     public UUID owner;
     public String ownerName = "";
+    /** Estante de tienda del servidor: el stock nunca se acaba (lo arma el staff). */
+    public boolean infinite;
 
     public ShelfBE(BlockPos pos, BlockState state) {
         super(ShopRegistry.SHELF_BE.get(), pos, state);
@@ -48,6 +50,7 @@ public class ShelfBE extends BlockEntity {
         super.saveAdditional(tag);
         if (owner != null) tag.putUUID("owner", owner);
         tag.putString("ownerName", ownerName);
+        tag.putBoolean("infinite", infinite);
         ListTag list = new ListTag();
         for (int i = 0; i < MAX; i++) {
             if (items[i].isEmpty()) continue;
@@ -65,6 +68,7 @@ public class ShelfBE extends BlockEntity {
         super.load(tag);
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         ownerName = tag.getString("ownerName");
+        infinite = tag.getBoolean("infinite");
         for (int i = 0; i < MAX; i++) {
             items[i] = ItemStack.EMPTY;
             prices[i] = 0;
